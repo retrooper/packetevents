@@ -29,6 +29,7 @@ import com.github.retrooper.packetevents.util.PacketEventsImplHelper;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerDisconnect;
 import io.github.retrooper.packetevents.injector.SpigotChannelInjector.PreViaState;
 import io.github.retrooper.packetevents.injector.connection.PacketHandlerRelocation;
+import io.github.retrooper.packetevents.injector.connection.PacketHandlerRelocation.Slot;
 import io.github.retrooper.packetevents.util.SpigotReflectionUtil;
 import io.github.retrooper.packetevents.util.folia.FoliaScheduler;
 import io.netty.buffer.ByteBuf;
@@ -46,6 +47,8 @@ import org.jspecify.annotations.Nullable;
 
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Queue;
 
 @ApiStatus.Internal
@@ -75,13 +78,23 @@ public class PacketEventsEncoder extends ChannelOutboundHandlerAdapter {
     private final Queue<QueuedMessage> queuedMessages = new ArrayDeque<>();
     private boolean hold = false;
 
+    // shared with copies of this encoder, as this encoder may get relocated while writing a packet
+    private final PreViaEventCollector preViaEventCollector;
+
     public PacketEventsEncoder(User user, PreViaState preVia) {
-        this.user = user;
-        this.preVia = preVia;
+        this(user, preVia, new PreViaEventCollector());
     }
 
-    private PacketEventsEncoder(User user, PreViaState preVia, PacketEventsEncoder source) {
-        this(user, preVia);
+    private PacketEventsEncoder(User user, PreViaState preVia, PreViaEventCollector preViaEventCollector) {
+        this.user = user;
+        this.preVia = preVia;
+        this.preViaEventCollector = preViaEventCollector;
+    }
+
+    private PacketEventsEncoder(
+            User user, PreViaState preVia, PacketEventsEncoder source, PreViaEventCollector preViaEventCollector
+    ) {
+        this(user, preVia, preViaEventCollector);
         this.player = source.player;
         this.relocateOnCompression = source.relocateOnCompression;
         this.compressionHandled = source.compressionHandled;
@@ -89,7 +102,7 @@ public class PacketEventsEncoder extends ChannelOutboundHandlerAdapter {
     }
 
     public PacketEventsEncoder(PacketEventsEncoder encoder) {
-        this(encoder.user, encoder.preVia, encoder);
+        this(encoder.user, encoder.preVia, encoder, encoder.preViaEventCollector);
         QueuedMessage entry;
         while ((entry = encoder.queuedMessages.poll()) != null) {
             this.queuedMessages.add(entry);
@@ -99,7 +112,7 @@ public class PacketEventsEncoder extends ChannelOutboundHandlerAdapter {
     public static PacketEventsEncoder forPreVia(User user, @Nullable PacketEventsEncoder normal) {
         return normal == null
                 ? new PacketEventsEncoder(user, PreViaState.PRE_VIA)
-                : new PacketEventsEncoder(user, PreViaState.PRE_VIA, normal);
+                : new PacketEventsEncoder(user, PreViaState.PRE_VIA, normal, new PreViaEventCollector());
     }
 
     public void setHold(Channel ch, boolean hold) throws Exception {
@@ -131,6 +144,7 @@ public class PacketEventsEncoder extends ChannelOutboundHandlerAdapter {
 
         PacketSendEvent packetSendEvent = null;
         PacketSendEvent fallbackSendEvent = null;
+        List<PacketSendEvent> preViaEvents = null;
         if (msg instanceof ByteBuf) {
             // Netty does not release an outbound message when a handler throws. Track whether we
             // handed ownership to the next handler (or released it) so failures don't leak it.
@@ -167,7 +181,7 @@ public class PacketEventsEncoder extends ChannelOutboundHandlerAdapter {
                     PacketHandlerRelocation.compressBuffer(ctx, (ByteBuf) msg);
                 }
 
-                ctx.write(msg, promise);
+                preViaEvents = this.writeAndCollectPreViaEvents(ctx, msg, promise);
                 handled = true;
             } finally {
                 if (!handled) {
@@ -175,11 +189,51 @@ public class PacketEventsEncoder extends ChannelOutboundHandlerAdapter {
                 }
             }
         } else {
-            ctx.write(msg, promise);
+            preViaEvents = this.writeAndCollectPreViaEvents(ctx, msg, promise);
+        }
+
+        if (this.preVia == PreViaState.PRE_VIA) {
+            if (packetSendEvent != null && packetSendEvent.hasTasksAfterSend()) {
+                // if this packet is being written as part of a write in the normal encoder, let the
+                // normal encoder run our tasks after its own tasks to keep the task order intact
+                PacketEventsEncoder normalEncoder = (PacketEventsEncoder) ctx.pipeline().get(Slot.NORMAL.encoderName());
+                if (normalEncoder == null || !normalEncoder.preViaEventCollector.collect(packetSendEvent)) {
+                    runTasksAfterSend(packetSendEvent);
+                }
+            }
+            return;
         }
 
         runTasksAfterSend(packetSendEvent);
         runTasksAfterSend(fallbackSendEvent);
+        if (preViaEvents != null) {
+            for (PacketSendEvent preViaEvent : preViaEvents) {
+                runTasksAfterSend(preViaEvent);
+            }
+        }
+    }
+
+    private @Nullable List<PacketSendEvent> writeAndCollectPreViaEvents(
+            ChannelHandlerContext ctx, Object msg, ChannelPromise promise
+    ) {
+        if (this.preVia == PreViaState.PRE_VIA) {
+            ctx.write(msg, promise);
+            return null;
+        }
+
+        // collect send events of the pre-via encoder while this packet is passing through it
+        PreViaEventCollector collector = this.preViaEventCollector;
+        boolean outerCollecting = collector.collecting;
+        List<PacketSendEvent> outerEvents = collector.events;
+        collector.collecting = true;
+        collector.events = null;
+        try {
+            ctx.write(msg, promise);
+            return collector.events;
+        } finally {
+            collector.collecting = outerCollecting;
+            collector.events = outerEvents;
+        }
     }
 
     private static void runTasksAfterSend(@Nullable PacketSendEvent event) {
@@ -258,6 +312,28 @@ public class PacketEventsEncoder extends ChannelOutboundHandlerAdapter {
         this.compressionHandled = true;
         return PacketHandlerRelocation.relocateForCompression(
                 ctx, this.user, PacketHandlerRelocation.slotOf(this.preVia), buffer);
+    }
+
+    /**
+     * Collects send events from the pre-via encoder while the normal encoder is writing a packet,
+     * so their tasks-after-send run after the normal encoder's tasks (in the same order as the
+     * packet passed through the pipeline), instead of while still nested inside the normal write.
+     */
+    private static final class PreViaEventCollector {
+
+        private boolean collecting;
+        private @Nullable List<PacketSendEvent> events;
+
+        private boolean collect(PacketSendEvent event) {
+            if (!this.collecting) {
+                return false;
+            }
+            if (this.events == null) {
+                this.events = new ArrayList<>(1);
+            }
+            this.events.add(event);
+            return true;
+        }
     }
 
     private static final class QueuedMessage {
