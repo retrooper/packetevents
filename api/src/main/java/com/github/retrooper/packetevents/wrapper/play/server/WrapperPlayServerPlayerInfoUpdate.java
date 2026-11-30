@@ -301,9 +301,12 @@ public class WrapperPlayServerPlayerInfoUpdate extends PacketWrapper<WrapperPlay
 
     @Override
     public void write() {
-        EnumSet<Action> supportedActions = this.actions.clone();
-        if (this.serverVersion.isOlderThan(ServerVersion.V_1_21_4)) {
+        EnumSet<Action> supportedActions;
+        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_4)) {
+            supportedActions = this.actions;
+        } else {
             // UPDATE_HAT is only present in 1.21.4+
+            supportedActions = this.actions.clone();
             supportedActions.remove(Action.UPDATE_HAT);
 
             // UPDATE_LIST_ORDER is only present in 1.21.2+
