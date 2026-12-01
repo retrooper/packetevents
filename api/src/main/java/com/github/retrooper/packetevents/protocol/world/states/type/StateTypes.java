@@ -336,9 +336,9 @@ public final class StateTypes {
     public static StateType STONE_BRICK_SLAB = StateTypes.builder().name("STONE_BRICK_SLAB").blastResistance(6.0f).hardness(2.0f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.STONE).build();
     public static StateType MUD_BRICK_SLAB = StateTypes.builder().name("MUD_BRICK_SLAB").blastResistance(3.0f).hardness(1.5f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.STONE).build();
     public static StateType NETHER_BRICK_SLAB = StateTypes.builder().name("NETHER_BRICK_SLAB").blastResistance(6.0f).hardness(2.0f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.STONE).build();
-    public static StateType QUARTZ_SLAB = StateTypes.builder().name("QUARTZ_SLAB").blastResistance(6.0f).hardness(2.0f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.STONE).build();
-    public static StateType RED_SANDSTONE_SLAB = StateTypes.builder().name("RED_SANDSTONE_SLAB").blastResistance(6.0f).hardness(2.0f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.STONE).build();
-    public static StateType CUT_RED_SANDSTONE_SLAB = StateTypes.builder().name("CUT_RED_SANDSTONE_SLAB").blastResistance(6.0f).hardness(2.0f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.STONE).build();
+    public static StateType QUARTZ_SLAB = StateTypes.builder().name("QUARTZ_SLAB").blastResistance(0.8f).blastResistanceBefore(ClientVersion.V_26_3, 6.0f).hardness(2.0f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.STONE).build();
+    public static StateType RED_SANDSTONE_SLAB = StateTypes.builder().name("RED_SANDSTONE_SLAB").blastResistance(0.8f).blastResistanceBefore(ClientVersion.V_26_3, 6.0f).hardness(2.0f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.STONE).build();
+    public static StateType CUT_RED_SANDSTONE_SLAB = StateTypes.builder().name("CUT_RED_SANDSTONE_SLAB").blastResistance(0.8f).blastResistanceBefore(ClientVersion.V_26_3, 6.0f).hardness(2.0f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.STONE).build();
     public static StateType PURPUR_SLAB = StateTypes.builder().name("PURPUR_SLAB").blastResistance(6.0f).hardness(2.0f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.STONE).build();
     public static StateType PRISMARINE_SLAB = StateTypes.builder().name("PRISMARINE_SLAB").blastResistance(6.0f).hardness(1.5f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.STONE).build();
     public static StateType PRISMARINE_BRICK_SLAB = StateTypes.builder().name("PRISMARINE_BRICK_SLAB").blastResistance(6.0f).hardness(1.5f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.STONE).build();
@@ -448,7 +448,7 @@ public final class StateTypes {
     public static StateType END_STONE_BRICKS = StateTypes.builder().name("END_STONE_BRICKS").blastResistance(9.0f).hardness(3.0f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.STONE).build();
     public static StateType DRAGON_EGG = StateTypes.builder().name("DRAGON_EGG").blastResistance(9.0f).hardness(3.0f).isBlocking(true).requiresCorrectTool(false).isSolid(true).setMaterial(MaterialType.EGG).build();
     public static StateType SANDSTONE_STAIRS = StateTypes.builder().name("SANDSTONE_STAIRS").blastResistance(0.8f).hardness(0.8f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.STONE).build();
-    public static StateType ENDER_CHEST = StateTypes.builder().name("ENDER_CHEST").blastResistance(600.0f).hardness(22.5f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.STONE).build();
+    public static StateType ENDER_CHEST = StateTypes.builder().name("ENDER_CHEST").blastResistance(600.0f).hardness(22.5f).isBlocking(true).requiresCorrectTool(false).requiresCorrectToolBefore(ClientVersion.V_1_21_4, true).isSolid(true).setMaterial(MaterialType.STONE).build();
     public static StateType EMERALD_BLOCK = StateTypes.builder().name("EMERALD_BLOCK").blastResistance(6.0f).hardness(5.0f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.METAL).build();
     public static StateType OAK_STAIRS = StateTypes.builder().name("OAK_STAIRS").blastResistance(3.0f).hardness(2.0f).isBlocking(true).requiresCorrectTool(false).isSolid(true).setMaterial(MaterialType.WOOD).build();
     public static StateType SPRUCE_STAIRS = StateTypes.builder().name("SPRUCE_STAIRS").blastResistance(3.0f).hardness(2.0f).isBlocking(true).requiresCorrectTool(false).isSolid(true).setMaterial(MaterialType.WOOD).build();
@@ -762,10 +762,10 @@ public final class StateTypes {
     public static StateType BAMBOO_BUTTON = StateTypes.builder().name("BAMBOO_BUTTON").blastResistance(0.5f).hardness(0.5f).isBlocking(false).requiresCorrectTool(false).isSolid(false).setMaterial(MaterialType.DECORATION).build();
     public static StateType CRIMSON_BUTTON = StateTypes.builder().name("CRIMSON_BUTTON").blastResistance(0.5f).hardness(0.5f).isBlocking(false).requiresCorrectTool(false).isSolid(false).setMaterial(MaterialType.DECORATION).build();
     public static StateType WARPED_BUTTON = StateTypes.builder().name("WARPED_BUTTON").blastResistance(0.5f).hardness(0.5f).isBlocking(false).requiresCorrectTool(false).isSolid(false).setMaterial(MaterialType.DECORATION).build();
-    public static StateType STONE_PRESSURE_PLATE = StateTypes.builder().name("STONE_PRESSURE_PLATE").blastResistance(0.5f).hardness(0.5f).isBlocking(true).requiresCorrectTool(true).isSolid(false).setMaterial(MaterialType.STONE).build();
-    public static StateType POLISHED_BLACKSTONE_PRESSURE_PLATE = StateTypes.builder().name("POLISHED_BLACKSTONE_PRESSURE_PLATE").blastResistance(0.5f).hardness(0.5f).isBlocking(true).requiresCorrectTool(true).isSolid(false).setMaterial(MaterialType.STONE).build();
-    public static StateType LIGHT_WEIGHTED_PRESSURE_PLATE = StateTypes.builder().name("LIGHT_WEIGHTED_PRESSURE_PLATE").blastResistance(0.5f).hardness(0.5f).isBlocking(true).requiresCorrectTool(true).isSolid(false).setMaterial(MaterialType.METAL).build();
-    public static StateType HEAVY_WEIGHTED_PRESSURE_PLATE = StateTypes.builder().name("HEAVY_WEIGHTED_PRESSURE_PLATE").blastResistance(0.5f).hardness(0.5f).isBlocking(true).requiresCorrectTool(true).isSolid(false).setMaterial(MaterialType.METAL).build();
+    public static StateType STONE_PRESSURE_PLATE = StateTypes.builder().name("STONE_PRESSURE_PLATE").blastResistance(0.5f).hardness(0.5f).isBlocking(true).requiresCorrectTool(false).requiresCorrectToolBefore(ClientVersion.V_1_21_4, true).isSolid(false).setMaterial(MaterialType.STONE).build();
+    public static StateType POLISHED_BLACKSTONE_PRESSURE_PLATE = StateTypes.builder().name("POLISHED_BLACKSTONE_PRESSURE_PLATE").blastResistance(0.5f).hardness(0.5f).isBlocking(true).requiresCorrectTool(false).requiresCorrectToolBefore(ClientVersion.V_1_21_4, true).isSolid(false).setMaterial(MaterialType.STONE).build();
+    public static StateType LIGHT_WEIGHTED_PRESSURE_PLATE = StateTypes.builder().name("LIGHT_WEIGHTED_PRESSURE_PLATE").blastResistance(0.5f).hardness(0.5f).isBlocking(true).requiresCorrectTool(false).requiresCorrectToolBefore(ClientVersion.V_1_21_4, true).isSolid(false).setMaterial(MaterialType.METAL).build();
+    public static StateType HEAVY_WEIGHTED_PRESSURE_PLATE = StateTypes.builder().name("HEAVY_WEIGHTED_PRESSURE_PLATE").blastResistance(0.5f).hardness(0.5f).isBlocking(true).requiresCorrectTool(false).requiresCorrectToolBefore(ClientVersion.V_1_21_4, true).isSolid(false).setMaterial(MaterialType.METAL).build();
     public static StateType OAK_PRESSURE_PLATE = StateTypes.builder().name("OAK_PRESSURE_PLATE").blastResistance(0.5f).hardness(0.5f).isBlocking(true).requiresCorrectTool(false).isSolid(false).setMaterial(MaterialType.WOOD).build();
     public static StateType SPRUCE_PRESSURE_PLATE = StateTypes.builder().name("SPRUCE_PRESSURE_PLATE").blastResistance(0.5f).hardness(0.5f).isBlocking(true).requiresCorrectTool(false).isSolid(false).setMaterial(MaterialType.WOOD).build();
     public static StateType BIRCH_PRESSURE_PLATE = StateTypes.builder().name("BIRCH_PRESSURE_PLATE").blastResistance(0.5f).hardness(0.5f).isBlocking(true).requiresCorrectTool(false).isSolid(false).setMaterial(MaterialType.WOOD).build();
@@ -777,7 +777,7 @@ public final class StateTypes {
     public static StateType BAMBOO_PRESSURE_PLATE = StateTypes.builder().name("BAMBOO_PRESSURE_PLATE").blastResistance(0.5f).hardness(0.5f).isBlocking(true).requiresCorrectTool(false).isSolid(false).setMaterial(MaterialType.WOOD).build();
     public static StateType CRIMSON_PRESSURE_PLATE = StateTypes.builder().name("CRIMSON_PRESSURE_PLATE").blastResistance(0.5f).hardness(0.5f).isBlocking(true).requiresCorrectTool(false).isSolid(false).setMaterial(MaterialType.NETHER_WOOD).build();
     public static StateType WARPED_PRESSURE_PLATE = StateTypes.builder().name("WARPED_PRESSURE_PLATE").blastResistance(0.5f).hardness(0.5f).isBlocking(true).requiresCorrectTool(false).isSolid(false).setMaterial(MaterialType.NETHER_WOOD).build();
-    public static StateType IRON_DOOR = StateTypes.builder().name("IRON_DOOR").blastResistance(5.0f).hardness(5.0f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.METAL).build();
+    public static StateType IRON_DOOR = StateTypes.builder().name("IRON_DOOR").blastResistance(5.0f).hardness(5.0f).isBlocking(true).requiresCorrectTool(false).requiresCorrectToolBefore(ClientVersion.V_1_21_4, true).isSolid(true).setMaterial(MaterialType.METAL).build();
     public static StateType OAK_DOOR = StateTypes.builder().name("OAK_DOOR").blastResistance(3.0f).hardness(3.0f).isBlocking(true).requiresCorrectTool(false).isSolid(true).setMaterial(MaterialType.WOOD).build();
     public static StateType SPRUCE_DOOR = StateTypes.builder().name("SPRUCE_DOOR").blastResistance(3.0f).hardness(3.0f).isBlocking(true).requiresCorrectTool(false).isSolid(true).setMaterial(MaterialType.WOOD).build();
     public static StateType BIRCH_DOOR = StateTypes.builder().name("BIRCH_DOOR").blastResistance(3.0f).hardness(3.0f).isBlocking(true).requiresCorrectTool(false).isSolid(true).setMaterial(MaterialType.WOOD).build();
@@ -860,7 +860,7 @@ public final class StateTypes {
     public static StateType RED_BED = StateTypes.builder().name("RED_BED").blastResistance(0.2f).hardness(0.2f).isBlocking(true).requiresCorrectTool(false).isSolid(true).setMaterial(MaterialType.WOOL).build();
     public static StateType BLACK_BED = StateTypes.builder().name("BLACK_BED").blastResistance(0.2f).hardness(0.2f).isBlocking(true).requiresCorrectTool(false).isSolid(true).setMaterial(MaterialType.WOOL).build();
     public static StateType NETHER_WART = StateTypes.builder().name("NETHER_WART").blastResistance(0.0f).hardness(0.0f).isBlocking(false).requiresCorrectTool(false).isSolid(false).setMaterial(MaterialType.PLANT).build();
-    public static StateType BREWING_STAND = StateTypes.builder().name("BREWING_STAND").blastResistance(0.5f).hardness(0.5f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.METAL).build();
+    public static StateType BREWING_STAND = StateTypes.builder().name("BREWING_STAND").blastResistance(0.5f).hardness(0.5f).isBlocking(true).requiresCorrectTool(false).requiresCorrectToolBefore(ClientVersion.V_1_21_4, true).isSolid(true).setMaterial(MaterialType.METAL).build();
     public static StateType CAULDRON = StateTypes.builder().name("CAULDRON").blastResistance(2.0f).hardness(2.0f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.METAL).build();
     public static StateType FLOWER_POT = StateTypes.builder().name("FLOWER_POT").blastResistance(0.0f).hardness(0.0f).isBlocking(false).requiresCorrectTool(false).isSolid(true).setMaterial(MaterialType.DECORATION).build();
     public static StateType SKELETON_SKULL = StateTypes.builder().name("SKELETON_SKULL").blastResistance(1.0f).hardness(1.0f).isBlocking(false).requiresCorrectTool(false).isSolid(true).setMaterial(MaterialType.DECORATION).build();
@@ -896,9 +896,9 @@ public final class StateTypes {
     public static StateType GRINDSTONE = StateTypes.builder().name("GRINDSTONE").blastResistance(6.0f).hardness(2.0f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.HEAVY_METAL).build();
     public static StateType SMITHING_TABLE = StateTypes.builder().name("SMITHING_TABLE").blastResistance(2.5f).hardness(2.5f).isBlocking(true).requiresCorrectTool(false).isSolid(true).setMaterial(MaterialType.WOOD).build();
     public static StateType STONECUTTER = StateTypes.builder().name("STONECUTTER").blastResistance(3.5f).hardness(3.5f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.STONE).build();
-    public static StateType BELL = StateTypes.builder().name("BELL").blastResistance(5.0f).hardness(5.0f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.METAL).build();
-    public static StateType LANTERN = StateTypes.builder().name("LANTERN").blastResistance(3.5f).hardness(3.5f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.METAL).build();
-    public static StateType SOUL_LANTERN = StateTypes.builder().name("SOUL_LANTERN").blastResistance(3.5f).hardness(3.5f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.METAL).build();
+    public static StateType BELL = StateTypes.builder().name("BELL").blastResistance(5.0f).hardness(5.0f).isBlocking(true).requiresCorrectTool(false).requiresCorrectToolBefore(ClientVersion.V_1_21_4, true).isSolid(true).setMaterial(MaterialType.METAL).build();
+    public static StateType LANTERN = StateTypes.builder().name("LANTERN").blastResistance(3.5f).hardness(3.5f).isBlocking(true).requiresCorrectTool(false).requiresCorrectToolBefore(ClientVersion.V_1_21_4, true).isSolid(true).setMaterial(MaterialType.METAL).build();
+    public static StateType SOUL_LANTERN = StateTypes.builder().name("SOUL_LANTERN").blastResistance(3.5f).hardness(3.5f).isBlocking(true).requiresCorrectTool(false).requiresCorrectToolBefore(ClientVersion.V_1_21_4, true).isSolid(true).setMaterial(MaterialType.METAL).build();
     public static StateType CAMPFIRE = StateTypes.builder().name("CAMPFIRE").blastResistance(2.0f).hardness(2.0f).isBlocking(true).requiresCorrectTool(false).isSolid(true).setMaterial(MaterialType.WOOD).build();
     public static StateType SOUL_CAMPFIRE = StateTypes.builder().name("SOUL_CAMPFIRE").blastResistance(2.0f).hardness(2.0f).isBlocking(true).requiresCorrectTool(false).isSolid(true).setMaterial(MaterialType.WOOD).build();
     public static StateType SHROOMLIGHT = StateTypes.builder().name("SHROOMLIGHT").blastResistance(1.0f).hardness(1.0f).isBlocking(true).requiresCorrectTool(false).isSolid(true).setMaterial(MaterialType.GRASS).build();
@@ -1129,14 +1129,14 @@ public final class StateTypes {
     public static StateType WAXED_WEATHERED_CHISELED_COPPER = StateTypes.builder().name("WAXED_WEATHERED_CHISELED_COPPER").blastResistance(6.0f).hardness(3.0f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.METAL).build();
     public static StateType WAXED_EXPOSED_CHISELED_COPPER = StateTypes.builder().name("WAXED_EXPOSED_CHISELED_COPPER").blastResistance(6.0f).hardness(3.0f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.METAL).build();
     public static StateType WAXED_CHISELED_COPPER = StateTypes.builder().name("WAXED_CHISELED_COPPER").blastResistance(6.0f).hardness(3.0f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.METAL).build();
-    public static StateType COPPER_DOOR = StateTypes.builder().name("COPPER_DOOR").blastResistance(3.0f).hardness(3.0f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.METAL).build();
-    public static StateType EXPOSED_COPPER_DOOR = StateTypes.builder().name("EXPOSED_COPPER_DOOR").blastResistance(3.0f).hardness(3.0f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.METAL).build();
-    public static StateType OXIDIZED_COPPER_DOOR = StateTypes.builder().name("OXIDIZED_COPPER_DOOR").blastResistance(3.0f).hardness(3.0f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.METAL).build();
-    public static StateType WEATHERED_COPPER_DOOR = StateTypes.builder().name("WEATHERED_COPPER_DOOR").blastResistance(3.0f).hardness(3.0f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.METAL).build();
-    public static StateType WAXED_COPPER_DOOR = StateTypes.builder().name("WAXED_COPPER_DOOR").blastResistance(3.0f).hardness(3.0f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.METAL).build();
-    public static StateType WAXED_EXPOSED_COPPER_DOOR = StateTypes.builder().name("WAXED_EXPOSED_COPPER_DOOR").blastResistance(3.0f).hardness(3.0f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.METAL).build();
-    public static StateType WAXED_OXIDIZED_COPPER_DOOR = StateTypes.builder().name("WAXED_OXIDIZED_COPPER_DOOR").blastResistance(3.0f).hardness(3.0f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.METAL).build();
-    public static StateType WAXED_WEATHERED_COPPER_DOOR = StateTypes.builder().name("WAXED_WEATHERED_COPPER_DOOR").blastResistance(3.0f).hardness(3.0f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.METAL).build();
+    public static StateType COPPER_DOOR = StateTypes.builder().name("COPPER_DOOR").blastResistance(3.0f).hardness(3.0f).isBlocking(true).requiresCorrectTool(false).requiresCorrectToolBefore(ClientVersion.V_1_21_4, true).isSolid(true).setMaterial(MaterialType.METAL).build();
+    public static StateType EXPOSED_COPPER_DOOR = StateTypes.builder().name("EXPOSED_COPPER_DOOR").blastResistance(3.0f).hardness(3.0f).isBlocking(true).requiresCorrectTool(false).requiresCorrectToolBefore(ClientVersion.V_1_21_4, true).isSolid(true).setMaterial(MaterialType.METAL).build();
+    public static StateType OXIDIZED_COPPER_DOOR = StateTypes.builder().name("OXIDIZED_COPPER_DOOR").blastResistance(3.0f).hardness(3.0f).isBlocking(true).requiresCorrectTool(false).requiresCorrectToolBefore(ClientVersion.V_1_21_4, true).isSolid(true).setMaterial(MaterialType.METAL).build();
+    public static StateType WEATHERED_COPPER_DOOR = StateTypes.builder().name("WEATHERED_COPPER_DOOR").blastResistance(3.0f).hardness(3.0f).isBlocking(true).requiresCorrectTool(false).requiresCorrectToolBefore(ClientVersion.V_1_21_4, true).isSolid(true).setMaterial(MaterialType.METAL).build();
+    public static StateType WAXED_COPPER_DOOR = StateTypes.builder().name("WAXED_COPPER_DOOR").blastResistance(3.0f).hardness(3.0f).isBlocking(true).requiresCorrectTool(false).requiresCorrectToolBefore(ClientVersion.V_1_21_4, true).isSolid(true).setMaterial(MaterialType.METAL).build();
+    public static StateType WAXED_EXPOSED_COPPER_DOOR = StateTypes.builder().name("WAXED_EXPOSED_COPPER_DOOR").blastResistance(3.0f).hardness(3.0f).isBlocking(true).requiresCorrectTool(false).requiresCorrectToolBefore(ClientVersion.V_1_21_4, true).isSolid(true).setMaterial(MaterialType.METAL).build();
+    public static StateType WAXED_OXIDIZED_COPPER_DOOR = StateTypes.builder().name("WAXED_OXIDIZED_COPPER_DOOR").blastResistance(3.0f).hardness(3.0f).isBlocking(true).requiresCorrectTool(false).requiresCorrectToolBefore(ClientVersion.V_1_21_4, true).isSolid(true).setMaterial(MaterialType.METAL).build();
+    public static StateType WAXED_WEATHERED_COPPER_DOOR = StateTypes.builder().name("WAXED_WEATHERED_COPPER_DOOR").blastResistance(3.0f).hardness(3.0f).isBlocking(true).requiresCorrectTool(false).requiresCorrectToolBefore(ClientVersion.V_1_21_4, true).isSolid(true).setMaterial(MaterialType.METAL).build();
     public static StateType COPPER_TRAPDOOR = StateTypes.builder().name("COPPER_TRAPDOOR").blastResistance(3.0f).hardness(3.0f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.METAL).build();
     public static StateType EXPOSED_COPPER_TRAPDOOR = StateTypes.builder().name("EXPOSED_COPPER_TRAPDOOR").blastResistance(3.0f).hardness(3.0f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.METAL).build();
     public static StateType OXIDIZED_COPPER_TRAPDOOR = StateTypes.builder().name("OXIDIZED_COPPER_TRAPDOOR").blastResistance(3.0f).hardness(3.0f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.METAL).build();
@@ -1162,10 +1162,10 @@ public final class StateTypes {
     public static StateType WAXED_WEATHERED_COPPER_BULB = StateTypes.builder().name("WAXED_WEATHERED_COPPER_BULB").blastResistance(6.0f).hardness(3.0f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.METAL).build();
     public static StateType WAXED_OXIDIZED_COPPER_BULB = StateTypes.builder().name("WAXED_OXIDIZED_COPPER_BULB").blastResistance(6.0f).hardness(3.0f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.METAL).build();
     public static StateType CRAFTER = StateTypes.builder().name("CRAFTER").blastResistance(3.5f).hardness(1.5f).isBlocking(true).requiresCorrectTool(false).isSolid(true).setMaterial(MaterialType.STONE).build();
-    public static StateType TRIAL_SPAWNER = StateTypes.builder().name("TRIAL_SPAWNER").blastResistance(50.0f).hardness(50.0f).isBlocking(true).requiresCorrectTool(false).isSolid(true).setMaterial(MaterialType.STONE).build();
+    public static StateType TRIAL_SPAWNER = StateTypes.builder().name("TRIAL_SPAWNER").blastResistance(50.0f).hardness(50.0f).isBlocking(true).requiresCorrectTool(false).requiresCorrectToolBefore(ClientVersion.V_1_21, true).isSolid(true).setMaterial(MaterialType.STONE).build();
 
     // 1.20.5 added types
-    public static StateType VAULT = StateTypes.builder().name("VAULT").blastResistance(50.0f).hardness(50.0f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.STONE).build();
+    public static StateType VAULT = StateTypes.builder().name("VAULT").blastResistance(50.0f).hardness(50.0f).isBlocking(true).requiresCorrectTool(false).requiresCorrectToolBefore(ClientVersion.V_1_21, true).isSolid(true).setMaterial(MaterialType.STONE).build();
     public static StateType HEAVY_CORE = StateTypes.builder().name("HEAVY_CORE").blastResistance(1200.0f).hardness(10.0f).isBlocking(true).requiresCorrectTool(false).isSolid(false).setMaterial(MaterialType.METAL).build();
 
     // 1.21.2 added types
@@ -1176,7 +1176,7 @@ public final class StateTypes {
     public static StateType STRIPPED_PALE_OAK_LOG = StateTypes.builder().name("STRIPPED_PALE_OAK_LOG").blastResistance(2.0f).hardness(2.0f).isBlocking(true).requiresCorrectTool(false).isSolid(true).setMaterial(MaterialType.WOOD).build();
     public static StateType STRIPPED_PALE_OAK_WOOD = StateTypes.builder().name("STRIPPED_PALE_OAK_WOOD").blastResistance(2.0f).hardness(2.0f).isBlocking(true).requiresCorrectTool(false).isSolid(true).setMaterial(MaterialType.WOOD).build();
     public static StateType PALE_OAK_LEAVES = StateTypes.builder().name("PALE_OAK_LEAVES").blastResistance(0.2f).hardness(0.2f).isBlocking(true).requiresCorrectTool(false).isSolid(true).setMaterial(MaterialType.LEAVES).build();
-    public static StateType CREAKING_HEART = StateTypes.builder().name("CREAKING_HEART").blastResistance(5.0f).hardness(5.0f).isBlocking(true).requiresCorrectTool(false).isSolid(true).setMaterial(MaterialType.WOOD).build();
+    public static StateType CREAKING_HEART = StateTypes.builder().name("CREAKING_HEART").blastResistance(10.0f).blastResistanceBefore(ClientVersion.V_1_21_4, 5.0f).hardness(10.0f).hardnessBefore(ClientVersion.V_1_21_4, 5.0f).isBlocking(true).requiresCorrectTool(false).isSolid(true).setMaterial(MaterialType.WOOD).build();
     public static StateType PALE_OAK_SIGN = StateTypes.builder().name("PALE_OAK_SIGN").blastResistance(1.0f).hardness(1.0f).isBlocking(true).requiresCorrectTool(false).isSolid(false).setMaterial(MaterialType.WOOD).build();
     public static StateType PALE_OAK_WALL_SIGN = StateTypes.builder().name("PALE_OAK_WALL_SIGN").blastResistance(1.0f).hardness(1.0f).isBlocking(true).requiresCorrectTool(false).isSolid(false).setMaterial(MaterialType.WOOD).build();
     public static StateType PALE_OAK_HANGING_SIGN = StateTypes.builder().name("PALE_OAK_HANGING_SIGN").blastResistance(1.0f).hardness(1.0f).isBlocking(true).requiresCorrectTool(false).isSolid(false).setMaterial(MaterialType.WOOD).build();
@@ -1192,7 +1192,7 @@ public final class StateTypes {
     public static StateType PALE_OAK_DOOR = StateTypes.builder().name("PALE_OAK_DOOR").blastResistance(3.0f).hardness(3.0f).isBlocking(true).requiresCorrectTool(false).isSolid(true).setMaterial(MaterialType.WOOD).build();
     public static StateType PALE_MOSS_BLOCK = StateTypes.builder().name("PALE_MOSS_BLOCK").blastResistance(0.1f).hardness(0.1f).isBlocking(true).requiresCorrectTool(false).isSolid(true).setMaterial(MaterialType.MOSS).build();
     public static StateType PALE_MOSS_CARPET = StateTypes.builder().name("PALE_MOSS_CARPET").blastResistance(0.1f).hardness(0.1f).isBlocking(false).requiresCorrectTool(false).isSolid(true).setMaterial(MaterialType.PLANT).build();
-    public static StateType PALE_HANGING_MOSS = StateTypes.builder().name("PALE_HANGING_MOSS").blastResistance(0.1f).hardness(0.1f).isBlocking(false).requiresCorrectTool(false).isSolid(false).setMaterial(MaterialType.PLANT).build();
+    public static StateType PALE_HANGING_MOSS = StateTypes.builder().name("PALE_HANGING_MOSS").blastResistance(0.0f).blastResistanceBefore(ClientVersion.V_1_21_4, 0.1f).hardness(0.0f).hardnessBefore(ClientVersion.V_1_21_4, 0.1f).isBlocking(false).requiresCorrectTool(false).isSolid(false).setMaterial(MaterialType.PLANT).build();
 
     // 1.21.4 added types
     public static StateType RESIN_CLUMP = StateTypes.builder().name("RESIN_CLUMP").blastResistance(0.0f).hardness(0.0f).isBlocking(false).requiresCorrectTool(false).isSolid(false).setMaterial(MaterialType.RESIN).build();
@@ -1977,6 +1977,9 @@ public final class StateTypes {
         boolean requiresCorrectTool = false;
         boolean isShapeExceedsCube;
         MaterialType materialType;
+        @Nullable List<StateType.VersionedFloat> blastResistanceOverrides;
+        @Nullable List<StateType.VersionedFloat> hardnessOverrides;
+        @Nullable List<StateType.VersionedBoolean> requiresCorrectToolOverrides;
 
         public Builder name(String name) {
             this.name = new ResourceLocation(name.toLowerCase(Locale.ROOT));
@@ -1988,8 +1991,34 @@ public final class StateTypes {
             return this;
         }
 
+        /**
+         * Overrides the blast resistance for client versions strictly older than {@code beforeVersion}
+         * (exclusive). When multiple overrides are registered, the nearest threshold newer than the queried
+         * version wins.
+         */
+        public Builder blastResistanceBefore(ClientVersion beforeVersion, float blastResistance) {
+            if (this.blastResistanceOverrides == null) {
+                this.blastResistanceOverrides = new ArrayList<>();
+            }
+            this.blastResistanceOverrides.add(new StateType.VersionedFloat(beforeVersion, blastResistance));
+            return this;
+        }
+
         public Builder hardness(float hardness) {
             this.hardness = hardness;
+            return this;
+        }
+
+        /**
+         * Overrides the hardness for client versions strictly older than {@code beforeVersion}
+         * (exclusive). When multiple overrides are registered, the nearest threshold newer than the queried
+         * version wins.
+         */
+        public Builder hardnessBefore(ClientVersion beforeVersion, float hardness) {
+            if (this.hardnessOverrides == null) {
+                this.hardnessOverrides = new ArrayList<>();
+            }
+            this.hardnessOverrides.add(new StateType.VersionedFloat(beforeVersion, hardness));
             return this;
         }
 
@@ -2013,6 +2042,19 @@ public final class StateTypes {
             return this;
         }
 
+        /**
+         * Overrides whether the correct tool is required for client versions strictly older than
+         * {@code beforeVersion} (exclusive). When multiple overrides are registered, the nearest threshold
+         * newer than the queried version wins.
+         */
+        public Builder requiresCorrectToolBefore(ClientVersion beforeVersion, boolean requiresCorrectTool) {
+            if (this.requiresCorrectToolOverrides == null) {
+                this.requiresCorrectToolOverrides = new ArrayList<>();
+            }
+            this.requiresCorrectToolOverrides.add(new StateType.VersionedBoolean(beforeVersion, requiresCorrectTool));
+            return this;
+        }
+
         public Builder setMaterial(MaterialType materialType) {
             this.materialType = materialType;
             return this;
@@ -2024,9 +2066,13 @@ public final class StateTypes {
         }
 
         public StateType build() {
+            StateType.VersionedFloat @Nullable [] blastOverrides = StateType.sortFloatOverrides(this.blastResistanceOverrides);
+            StateType.VersionedFloat @Nullable [] hardOverrides = StateType.sortFloatOverrides(this.hardnessOverrides);
+            StateType.VersionedBoolean @Nullable [] toolOverrides = StateType.sortBooleanOverrides(this.requiresCorrectToolOverrides);
             return REGISTRY.define(name.getKey(), data -> new StateType(
                     data, this.blastResistance, this.hardness, this.isSolid, this.isBlocking, this.isAir,
-                    this.requiresCorrectTool, this.isShapeExceedsCube, this.materialType
+                    this.requiresCorrectTool, this.isShapeExceedsCube, this.materialType,
+                    blastOverrides, hardOverrides, toolOverrides
             ).getMapped()).getStateType();
         }
     }
