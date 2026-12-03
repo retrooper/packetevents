@@ -52,6 +52,10 @@ public class WrapperPlayServerEntityPositionSync extends PacketWrapper<WrapperPl
      * @versions 26.3+
      */
     private float xRot;
+    /**
+     * @versions 26.4+
+     */
+    private float yHeadRot;
     private boolean onGround;
 
     public WrapperPlayServerEntityPositionSync(PacketSendEvent event) {
@@ -77,11 +81,20 @@ public class WrapperPlayServerEntityPositionSync extends PacketWrapper<WrapperPl
      * @versions 26.3+
      */
     public WrapperPlayServerEntityPositionSync(int id, PositionPath position, float yRot, float xRot, boolean onGround) {
+        this(id, position, yRot, xRot, yRot, onGround);
+    }
+
+    /**
+     * @versions 26.4+
+     */
+    public WrapperPlayServerEntityPositionSync(int id, PositionPath position, float yRot, float xRot,
+                                               float yHeadRot, boolean onGround) {
         super(PacketType.Play.Server.ENTITY_POSITION_SYNC);
         this.id = id;
         this.position = position;
         this.yRot = yRot;
         this.xRot = xRot;
+        this.yHeadRot = yHeadRot;
         this.onGround = onGround;
     }
 
@@ -92,6 +105,11 @@ public class WrapperPlayServerEntityPositionSync extends PacketWrapper<WrapperPl
             this.position = PositionPath.read(this);
             this.yRot = this.readFloat();
             this.xRot = this.readFloat();
+            if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_26_4)) {
+                this.yHeadRot = this.readFloat();
+            } else {
+                this.yHeadRot = this.yRot;
+            }
         } else {
             this.setValues(EntityPositionData.read(this));
         }
@@ -105,6 +123,9 @@ public class WrapperPlayServerEntityPositionSync extends PacketWrapper<WrapperPl
             PositionPath.write(this, this.getPosition());
             this.writeFloat(this.yRot);
             this.writeFloat(this.xRot);
+            if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_26_4)) {
+                this.writeFloat(this.yHeadRot);
+            }
         } else {
             EntityPositionData.write(this, this.getValues());
         }
@@ -118,6 +139,7 @@ public class WrapperPlayServerEntityPositionSync extends PacketWrapper<WrapperPl
         this.position = wrapper.position;
         this.yRot = wrapper.yRot;
         this.xRot = wrapper.xRot;
+        this.yHeadRot = wrapper.yHeadRot;
         this.onGround = wrapper.onGround;
     }
 
@@ -150,6 +172,7 @@ public class WrapperPlayServerEntityPositionSync extends PacketWrapper<WrapperPl
         this.values = values;
         this.yRot = values.getYaw();
         this.xRot = values.getPitch();
+        this.yHeadRot = values.getYaw();
     }
 
     /**
@@ -195,6 +218,20 @@ public class WrapperPlayServerEntityPositionSync extends PacketWrapper<WrapperPl
      */
     public void setXRot(float xRot) {
         this.xRot = xRot;
+    }
+
+    /**
+     * @versions 26.4+
+     */
+    public float getYHeadRot() {
+        return this.yHeadRot;
+    }
+
+    /**
+     * @versions 26.4+
+     */
+    public void setYHeadRot(float yHeadRot) {
+        this.yHeadRot = yHeadRot;
     }
 
     public boolean isOnGround() {

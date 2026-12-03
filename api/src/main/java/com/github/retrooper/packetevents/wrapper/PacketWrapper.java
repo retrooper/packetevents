@@ -60,6 +60,8 @@ import com.github.retrooper.packetevents.protocol.chat.Parsers;
 import com.github.retrooper.packetevents.protocol.chat.Parsers.Parser;
 import com.github.retrooper.packetevents.protocol.chat.RemoteChatSession;
 import com.github.retrooper.packetevents.protocol.chat.SignedCommandArgument;
+import com.github.retrooper.packetevents.protocol.chat.SuggestionType;
+import com.github.retrooper.packetevents.protocol.chat.SuggestionTypes;
 import com.github.retrooper.packetevents.protocol.chat.filter.FilterMask;
 import com.github.retrooper.packetevents.protocol.chat.filter.FilterMaskType;
 import com.github.retrooper.packetevents.protocol.entity.data.EntityData;
@@ -117,6 +119,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.BitSet;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -1269,8 +1272,24 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
                     ? this.readMappedEntity(Parsers::getById)
                     : Parsers.getByName(this.readIdentifier().toString());
             List<Object> properties = parser.readProperties(this).orElse(null);
-            ResourceLocation suggestionType = ((flags & 0x10) != 0) ? this.readIdentifier() : null;
-            return new Node(flags, children, redirectNodeIndex, name, parser, properties, suggestionType);
+            ResourceLocation suggestionType = null;
+            List<String> suggestionValues = null;
+            if ((flags & 0x10) != 0) {
+                if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_26_4)) {
+                    SuggestionType type = this.readMappedEntity(SuggestionTypes.getRegistry());
+                    suggestionType = type.getName();
+                    if (SuggestionTypes.LITERAL.equals(type)) {
+                        int valueCount = this.readVarInt();
+                        suggestionValues = new ArrayList<>(valueCount);
+                        for (int i = 0; i < valueCount; i++) {
+                            suggestionValues.add(this.readString());
+                        }
+                    }
+                } else {
+                    suggestionType = this.readIdentifier();
+                }
+            }
+            return new Node(flags, children, redirectNodeIndex, name, parser, properties, suggestionType, suggestionValues);
         } else if (nodeType == 1) {
             String name = this.readString();
             return new Node(flags, children, redirectNodeIndex, name, (Parser) null, null, null);
@@ -1297,7 +1316,26 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
                 parser.writeProperties(this, node.getProperties().get());
             }
         }
-        node.getSuggestionsType().ifPresent(this::writeIdentifier);
+        if (node.getSuggestionsType().isPresent()) {
+            ResourceLocation suggestionType = node.getSuggestionsType().get();
+            if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_26_4)) {
+                SuggestionType type = SuggestionTypes.getRegistry()
+                        .getByName(this.serverVersion.toClientVersion(), suggestionType);
+                if (type == null) {
+                    throw new IllegalStateException("Unknown suggestion type " + suggestionType);
+                }
+                this.writeMappedEntity(type);
+                if (SuggestionTypes.LITERAL.equals(type)) {
+                    List<String> values = node.getSuggestionValues().orElse(Collections.emptyList());
+                    this.writeVarInt(values.size());
+                    for (String value : values) {
+                        this.writeString(value);
+                    }
+                }
+            } else {
+                this.writeIdentifier(suggestionType);
+            }
+        }
     }
 
     public KnownPack readKnownPack() {

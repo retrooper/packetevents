@@ -127,6 +127,16 @@ public final class SulfurCubeArchtypes {
             .setBuoyant(false)
             .setKnockbackModifiers(new SulfurCubeKnockbackModifiers(0.4125f, 0.09f))
             .setSoundSettings(new SulfurCubeSoundSettings(Sounds.ENTITY_SULFUR_CUBE_STICKY_HIT, Sounds.ENTITY_SULFUR_CUBE_STICKY_PUSH, 0.05f, 0.5f)));
+    /**
+     * @versions 26.4+
+     */
+    public static final SulfurCubeArchtype COLD = REGISTRY.defineWithBuilder("cold", sulfurCubeArchtypeBuilder()
+            .setItems(ItemTags.SULFUR_CUBE_ARCHETYPE_COLD)
+            .setAttributeModifiers(createAttributes("cold", -0.5f, 0.1f, 0.05f, 0.01f))
+            .setBuoyant(false)
+            .setKnockbackModifiers(new SulfurCubeKnockbackModifiers(0.6625f, 0.09f))
+            .setSoundSettings(new SulfurCubeSoundSettings(Sounds.ENTITY_SULFUR_CUBE_FAST_SLIDING_HIT, Sounds.ENTITY_SULFUR_CUBE_FAST_SLIDING_PUSH, 0.05f, 1f)));
+
 
     public static VersionedRegistry<SulfurCubeArchtype> getRegistry() {
         return REGISTRY;

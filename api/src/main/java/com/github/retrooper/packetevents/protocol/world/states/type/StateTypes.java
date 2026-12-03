@@ -1951,6 +1951,106 @@ public final class StateTypes {
      * @versions 26.3+
      */
     public static StateType BLACK_CONCRETE_SLAB = StateTypes.builder().name("BLACK_CONCRETE_SLAB").blastResistance(1.8f).hardness(1.8f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.STONE).build();
+    /**
+     * @versions 26.4+
+     */
+    public static StateType SNOW_BRICKS = StateTypes.builder().name("SNOW_BRICKS").blastResistance(0.6f).hardness(0.6f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.SNOW).build();
+    /**
+     * @versions 26.4+
+     */
+    public static StateType SNOW_BRICK_SLAB = StateTypes.builder().name("SNOW_BRICK_SLAB").blastResistance(0.6f).hardness(0.6f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.SNOW).build();
+    /**
+     * @versions 26.4+
+     */
+    public static StateType SNOW_BRICK_STAIRS = StateTypes.builder().name("SNOW_BRICK_STAIRS").blastResistance(0.6f).hardness(0.6f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.SNOW).build();
+    /**
+     * @versions 26.4+
+     */
+    public static StateType SNOW_BRICK_WALL = StateTypes.builder().name("SNOW_BRICK_WALL").blastResistance(0.6f).hardness(0.6f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.SNOW).isShapeExceedsCube(true).build();
+    /**
+     * @versions 26.4+
+     */
+    public static StateType PACKED_ICE_BRICKS = StateTypes.builder().name("PACKED_ICE_BRICKS").blastResistance(0.5f).hardness(0.5f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.ICE_SOLID).build();
+    /**
+     * @versions 26.4+
+     */
+    public static StateType PACKED_ICE_BRICK_SLAB = StateTypes.builder().name("PACKED_ICE_BRICK_SLAB").blastResistance(0.5f).hardness(0.5f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.ICE_SOLID).build();
+    /**
+     * @versions 26.4+
+     */
+    public static StateType PACKED_ICE_BRICK_STAIRS = StateTypes.builder().name("PACKED_ICE_BRICK_STAIRS").blastResistance(0.5f).hardness(0.5f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.ICE_SOLID).build();
+    /**
+     * @versions 26.4+
+     */
+    public static StateType PACKED_ICE_BRICK_WALL = StateTypes.builder().name("PACKED_ICE_BRICK_WALL").blastResistance(0.5f).hardness(0.5f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.ICE_SOLID).isShapeExceedsCube(true).build();
+    /**
+     * @versions 26.4+
+     */
+    public static StateType CHISELED_PACKED_ICE = StateTypes.builder().name("CHISELED_PACKED_ICE").blastResistance(0.5f).hardness(0.5f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.ICE_SOLID).build();
+    /**
+     * @versions 26.4+
+     */
+    public static StateType BRITTLE_ICE = StateTypes.builder().name("BRITTLE_ICE").blastResistance(0.5f).hardness(0.5f).isBlocking(true).requiresCorrectTool(false).isSolid(true).setMaterial(MaterialType.ICE_SOLID).build();
+    /**
+     * @versions 26.4+
+     */
+    public static StateType ICE_CRYSTAL = StateTypes.builder().name("ICE_CRYSTAL").blastResistance(1.5f).hardness(1.5f).isBlocking(true).requiresCorrectTool(false).isSolid(true).setMaterial(MaterialType.AMETHYST).build();
+    /**
+     * @versions 26.4+
+     */
+    public static StateType CALCITE_PILLAR = StateTypes.builder().name("CALCITE_PILLAR").blastResistance(0.75f).hardness(0.75f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.STONE).build();
+    /**
+     * @versions 26.4+
+     */
+    public static StateType CALCITE_SLAB = StateTypes.builder().name("CALCITE_SLAB").blastResistance(0.75f).hardness(0.75f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.STONE).build();
+    /**
+     * @versions 26.4+
+     */
+    public static StateType CALCITE_STAIRS = StateTypes.builder().name("CALCITE_STAIRS").blastResistance(0.75f).hardness(0.75f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.STONE).build();
+    /**
+     * @versions 26.4+
+     */
+    public static StateType CALCITE_WALL = StateTypes.builder().name("CALCITE_WALL").blastResistance(0.75f).hardness(0.75f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.STONE).isShapeExceedsCube(true).build();
+    /**
+     * @versions 26.4+
+     */
+    public static StateType POLISHED_CALCITE = StateTypes.builder().name("POLISHED_CALCITE").blastResistance(0.75f).hardness(0.75f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.STONE).build();
+    /**
+     * @versions 26.4+
+     */
+    public static StateType POLISHED_CALCITE_SLAB = StateTypes.builder().name("POLISHED_CALCITE_SLAB").blastResistance(0.75f).hardness(0.75f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.STONE).build();
+    /**
+     * @versions 26.4+
+     */
+    public static StateType POLISHED_CALCITE_STAIRS = StateTypes.builder().name("POLISHED_CALCITE_STAIRS").blastResistance(0.75f).hardness(0.75f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.STONE).build();
+    /**
+     * @versions 26.4+
+     */
+    public static StateType POLISHED_CALCITE_WALL = StateTypes.builder().name("POLISHED_CALCITE_WALL").blastResistance(0.75f).hardness(0.75f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.STONE).isShapeExceedsCube(true).build();
+    /**
+     * @versions 26.4+
+     */
+    public static StateType POLISHED_CALCITE_BRICKS = StateTypes.builder().name("POLISHED_CALCITE_BRICKS").blastResistance(0.75f).hardness(0.75f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.STONE).build();
+    /**
+     * @versions 26.4+
+     */
+    public static StateType POLISHED_CALCITE_BRICK_SLAB = StateTypes.builder().name("POLISHED_CALCITE_BRICK_SLAB").blastResistance(0.75f).hardness(0.75f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.STONE).build();
+    /**
+     * @versions 26.4+
+     */
+    public static StateType POLISHED_CALCITE_BRICK_STAIRS = StateTypes.builder().name("POLISHED_CALCITE_BRICK_STAIRS").blastResistance(0.75f).hardness(0.75f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.STONE).build();
+    /**
+     * @versions 26.4+
+     */
+    public static StateType POLISHED_CALCITE_BRICK_WALL = StateTypes.builder().name("POLISHED_CALCITE_BRICK_WALL").blastResistance(0.75f).hardness(0.75f).isBlocking(true).requiresCorrectTool(true).isSolid(true).setMaterial(MaterialType.STONE).isShapeExceedsCube(true).build();
+    /**
+     * @versions 26.4+
+     */
+    public static StateType CHISELED_SOULSHALE = StateTypes.builder().name("CHISELED_SOULSHALE").blastResistance(6.0f).hardness(2.0f).isBlocking(true).requiresCorrectTool(false).isSolid(true).setMaterial(MaterialType.STONE).build();
+    /**
+     * @versions 26.4+
+     */
+    public static StateType ICICLE = StateTypes.builder().name("ICICLE").blastResistance(0.5f).hardness(0.5f).isBlocking(true).requiresCorrectTool(false).isSolid(true).setMaterial(MaterialType.ICE_SOLID).isShapeExceedsCube(true).build();
     // </editor-fold>
 
     static {

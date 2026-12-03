@@ -18,9 +18,12 @@
 
 package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
+import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.item.consumables.ConsumeEffect;
 import com.github.retrooper.packetevents.protocol.sound.Sound;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.UnknownNullability;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.Objects;
@@ -29,12 +32,18 @@ public class ItemConsumable {
 
     private float consumeSeconds;
     private Animation animation;
-    private Sound sound;
+    /**
+     * Note: can't be null for versions before 26.4
+     */
+    private @UnknownNullability Sound sound;
     private boolean consumeParticles;
     private List<ConsumeEffect<?>> effects;
 
+    /**
+     * @param sound can't be null for versions before 26.4
+     */
     public ItemConsumable(
-            float consumeSeconds, Animation animation, Sound sound,
+            float consumeSeconds, Animation animation, @UnknownNullability Sound sound,
             boolean consumeParticles, List<ConsumeEffect<?>> effects
     ) {
         this.consumeSeconds = consumeSeconds;
@@ -47,7 +56,8 @@ public class ItemConsumable {
     public static ItemConsumable read(PacketWrapper<?> wrapper) {
         float consumeSeconds = wrapper.readFloat();
         Animation animation = wrapper.readEnum(Animation.values());
-        Sound sound = Sound.read(wrapper);
+        Sound sound = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_4)
+                ? wrapper.readOptional(Sound::read) : Sound.read(wrapper);
         boolean consumeParticles = wrapper.readBoolean();
         List<ConsumeEffect<?>> effects = wrapper.readList(ConsumeEffect::readFull);
         return new ItemConsumable(consumeSeconds, animation, sound, consumeParticles, effects);
@@ -56,7 +66,11 @@ public class ItemConsumable {
     public static void write(PacketWrapper<?> wrapper, ItemConsumable consumable) {
         wrapper.writeFloat(consumable.consumeSeconds);
         wrapper.writeEnum(consumable.animation);
-        Sound.write(wrapper, consumable.sound);
+        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_4)) {
+            wrapper.writeOptional(consumable.sound, Sound::write);
+        } else {
+            Sound.write(wrapper, consumable.sound);
+        }
         wrapper.writeBoolean(consumable.consumeParticles);
         wrapper.writeList(consumable.effects, ConsumeEffect::writeFull);
     }
@@ -77,11 +91,17 @@ public class ItemConsumable {
         this.animation = animation;
     }
 
-    public Sound getSound() {
+    /**
+     * Note: can't be null for versions before 26.4
+     */
+    public @UnknownNullability Sound getSound() {
         return this.sound;
     }
 
-    public void setSound(Sound sound) {
+    /**
+     * @param sound can't be null for versions before 26.4
+     */
+    public void setSound(@UnknownNullability Sound sound) {
         this.sound = sound;
     }
 
@@ -109,7 +129,7 @@ public class ItemConsumable {
         if (Float.compare(that.consumeSeconds, this.consumeSeconds) != 0) return false;
         if (this.consumeParticles != that.consumeParticles) return false;
         if (this.animation != that.animation) return false;
-        if (!this.sound.equals(that.sound)) return false;
+        if (!Objects.equals(this.sound, that.sound)) return false;
         return this.effects.equals(that.effects);
     }
 
