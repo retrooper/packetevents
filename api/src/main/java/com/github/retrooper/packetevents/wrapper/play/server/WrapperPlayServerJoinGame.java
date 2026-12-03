@@ -427,10 +427,10 @@ public class WrapperPlayServerJoinGame extends PacketWrapper<WrapperPlayServerJo
             writeByte(gameModeId);
         }
         if (v1_16) {
-            if (previousGameMode == null) {
-                previousGameMode = gameMode;
-            }
             if (!v1_20_2) {
+                if (previousGameMode == null) {
+                    previousGameMode = gameMode;
+                }
                 writeGameMode(previousGameMode);
             }
             writeVarInt(worldNames.size());
