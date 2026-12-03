@@ -924,11 +924,11 @@
       "powered": false
     },
     "27:6": {
-      "shape": "south_east",
+      "shape": "north_south",
       "powered": false
     },
     "27:7": {
-      "shape": "south_west",
+      "shape": "north_south",
       "powered": false
     },
     "27:8": {
@@ -956,12 +956,12 @@
       "powered": true
     },
     "27:14": {
-      "shape": "south_east",
-      "powered": true
+      "shape": "north_south",
+      "powered": false
     },
     "27:15": {
-      "shape": "south_west",
-      "powered": true
+      "shape": "north_south",
+      "powered": false
     }
   },
   "detector_rail": {
@@ -990,11 +990,11 @@
       "powered": false
     },
     "28:6": {
-      "shape": "south_east",
+      "shape": "north_south",
       "powered": false
     },
     "28:7": {
-      "shape": "south_west",
+      "shape": "north_south",
       "powered": false
     },
     "28:8": {
@@ -1022,12 +1022,12 @@
       "powered": true
     },
     "28:14": {
-      "shape": "south_east",
-      "powered": true
+      "shape": "north_south",
+      "powered": false
     },
     "28:15": {
-      "shape": "south_west",
-      "powered": true
+      "shape": "north_south",
+      "powered": false
     }
   },
   "sticky_piston": {
@@ -1701,42 +1701,18 @@
     "49:15": {}
   },
   "torch": {
-    "50:0": {
-      "facing": "up"
-    },
-    "50:5": {
-      "facing": "up"
-    },
-    "50:6": {
-      "facing": "up"
-    },
-    "50:7": {
-      "facing": "up"
-    },
-    "50:8": {
-      "facing": "up"
-    },
-    "50:9": {
-      "facing": "up"
-    },
-    "50:10": {
-      "facing": "up"
-    },
-    "50:11": {
-      "facing": "up"
-    },
-    "50:12": {
-      "facing": "up"
-    },
-    "50:13": {
-      "facing": "up"
-    },
-    "50:14": {
-      "facing": "up"
-    },
-    "50:15": {
-      "facing": "up"
-    }
+    "50:0": {},
+    "50:5": {},
+    "50:6": {},
+    "50:7": {},
+    "50:8": {},
+    "50:9": {},
+    "50:10": {},
+    "50:11": {},
+    "50:12": {},
+    "50:13": {},
+    "50:14": {},
+    "50:15": {}
   },
   "wall_torch": {
     "50:1": {
@@ -2958,99 +2934,75 @@
   },
   "redstone_torch": {
     "75:0": {
-      "facing": "up",
       "lit": false
     },
     "75:5": {
-      "facing": "up",
       "lit": false
     },
     "75:6": {
-      "facing": "up",
       "lit": false
     },
     "75:7": {
-      "facing": "up",
       "lit": false
     },
     "75:8": {
-      "facing": "up",
       "lit": false
     },
     "75:9": {
-      "facing": "up",
       "lit": false
     },
     "75:10": {
-      "facing": "up",
       "lit": false
     },
     "75:11": {
-      "facing": "up",
       "lit": false
     },
     "75:12": {
-      "facing": "up",
       "lit": false
     },
     "75:13": {
-      "facing": "up",
       "lit": false
     },
     "75:14": {
-      "facing": "up",
       "lit": false
     },
     "75:15": {
-      "facing": "up",
       "lit": false
     },
     "76:0": {
-      "facing": "up",
       "lit": true
     },
     "76:5": {
-      "facing": "up",
       "lit": true
     },
     "76:6": {
-      "facing": "up",
       "lit": true
     },
     "76:7": {
-      "facing": "up",
       "lit": true
     },
     "76:8": {
-      "facing": "up",
       "lit": true
     },
     "76:9": {
-      "facing": "up",
       "lit": true
     },
     "76:10": {
-      "facing": "up",
       "lit": true
     },
     "76:11": {
-      "facing": "up",
       "lit": true
     },
     "76:12": {
-      "facing": "up",
       "lit": true
     },
     "76:13": {
-      "facing": "up",
       "lit": true
     },
     "76:14": {
-      "facing": "up",
       "lit": true
     },
     "76:15": {
-      "facing": "up",
       "lit": true
     }
   },
@@ -3751,162 +3703,162 @@
   },
   "repeater": {
     "93:0": {
-      "facing": "north",
+      "facing": "south",
       "delay": 1,
       "powered": false
     },
     "93:1": {
-      "facing": "east",
+      "facing": "west",
       "delay": 1,
       "powered": false
     },
     "93:2": {
-      "facing": "south",
+      "facing": "north",
       "delay": 1,
       "powered": false
     },
     "93:3": {
-      "facing": "west",
+      "facing": "east",
       "delay": 1,
       "powered": false
     },
     "93:4": {
-      "facing": "north",
+      "facing": "south",
       "delay": 2,
       "powered": false
     },
     "93:5": {
-      "facing": "east",
+      "facing": "west",
       "delay": 2,
       "powered": false
     },
     "93:6": {
-      "facing": "south",
+      "facing": "north",
       "delay": 2,
       "powered": false
     },
     "93:7": {
-      "facing": "west",
+      "facing": "east",
       "delay": 2,
       "powered": false
     },
     "93:8": {
-      "facing": "north",
+      "facing": "south",
       "delay": 3,
       "powered": false
     },
     "93:9": {
-      "facing": "east",
+      "facing": "west",
       "delay": 3,
       "powered": false
     },
     "93:10": {
-      "facing": "south",
+      "facing": "north",
       "delay": 3,
       "powered": false
     },
     "93:11": {
-      "facing": "west",
+      "facing": "east",
       "delay": 3,
       "powered": false
     },
     "93:12": {
-      "facing": "north",
+      "facing": "south",
       "delay": 4,
       "powered": false
     },
     "93:13": {
-      "facing": "east",
+      "facing": "west",
       "delay": 4,
       "powered": false
     },
     "93:14": {
-      "facing": "south",
+      "facing": "north",
       "delay": 4,
       "powered": false
     },
     "93:15": {
-      "facing": "west",
+      "facing": "east",
       "delay": 4,
       "powered": false
     },
     "94:0": {
-      "facing": "north",
+      "facing": "south",
       "delay": 1,
       "powered": true
     },
     "94:1": {
-      "facing": "east",
+      "facing": "west",
       "delay": 1,
       "powered": true
     },
     "94:2": {
-      "facing": "south",
+      "facing": "north",
       "delay": 1,
       "powered": true
     },
     "94:3": {
-      "facing": "west",
+      "facing": "east",
       "delay": 1,
       "powered": true
     },
     "94:4": {
-      "facing": "north",
+      "facing": "south",
       "delay": 2,
       "powered": true
     },
     "94:5": {
-      "facing": "east",
+      "facing": "west",
       "delay": 2,
       "powered": true
     },
     "94:6": {
-      "facing": "south",
+      "facing": "north",
       "delay": 2,
       "powered": true
     },
     "94:7": {
-      "facing": "west",
+      "facing": "east",
       "delay": 2,
       "powered": true
     },
     "94:8": {
-      "facing": "north",
+      "facing": "south",
       "delay": 3,
       "powered": true
     },
     "94:9": {
-      "facing": "east",
+      "facing": "west",
       "delay": 3,
       "powered": true
     },
     "94:10": {
-      "facing": "south",
+      "facing": "north",
       "delay": 3,
       "powered": true
     },
     "94:11": {
-      "facing": "west",
+      "facing": "east",
       "delay": 3,
       "powered": true
     },
     "94:12": {
-      "facing": "north",
-      "delay": 4,
-      "powered": true
-    },
-    "94:13": {
-      "facing": "east",
-      "delay": 4,
-      "powered": true
-    },
-    "94:14": {
       "facing": "south",
       "delay": 4,
       "powered": true
     },
-    "94:15": {
+    "94:13": {
       "facing": "west",
+      "delay": 4,
+      "powered": true
+    },
+    "94:14": {
+      "facing": "north",
+      "delay": 4,
+      "powered": true
+    },
+    "94:15": {
+      "facing": "east",
       "delay": 4,
       "powered": true
     }
@@ -4998,39 +4950,39 @@
       "has_bottle_2": false
     },
     "117:1": {
-      "has_bottle_0": false,
+      "has_bottle_0": true,
       "has_bottle_1": false,
       "has_bottle_2": false
     },
     "117:2": {
       "has_bottle_0": false,
-      "has_bottle_1": false,
+      "has_bottle_1": true,
       "has_bottle_2": false
     },
     "117:3": {
-      "has_bottle_0": false,
-      "has_bottle_1": false,
+      "has_bottle_0": true,
+      "has_bottle_1": true,
       "has_bottle_2": false
     },
     "117:4": {
       "has_bottle_0": false,
       "has_bottle_1": false,
-      "has_bottle_2": false
+      "has_bottle_2": true
     },
     "117:5": {
-      "has_bottle_0": false,
+      "has_bottle_0": true,
       "has_bottle_1": false,
-      "has_bottle_2": false
+      "has_bottle_2": true
     },
     "117:6": {
       "has_bottle_0": false,
-      "has_bottle_1": false,
-      "has_bottle_2": false
+      "has_bottle_1": true,
+      "has_bottle_2": true
     },
     "117:7": {
-      "has_bottle_0": false,
-      "has_bottle_1": false,
-      "has_bottle_2": false
+      "has_bottle_0": true,
+      "has_bottle_1": true,
+      "has_bottle_2": true
     },
     "117:8": {
       "has_bottle_0": false,
@@ -6585,162 +6537,162 @@
   },
   "comparator": {
     "149:0": {
-      "facing": "north",
+      "facing": "south",
       "mode": "compare",
       "powered": false
     },
     "149:1": {
-      "facing": "east",
+      "facing": "west",
       "mode": "compare",
       "powered": false
     },
     "149:2": {
-      "facing": "south",
+      "facing": "north",
       "mode": "compare",
       "powered": false
     },
     "149:3": {
-      "facing": "west",
+      "facing": "east",
       "mode": "compare",
       "powered": false
     },
     "149:4": {
-      "facing": "north",
+      "facing": "south",
       "mode": "subtract",
       "powered": false
     },
     "149:5": {
-      "facing": "east",
+      "facing": "west",
       "mode": "subtract",
       "powered": false
     },
     "149:6": {
-      "facing": "south",
+      "facing": "north",
       "mode": "subtract",
       "powered": false
     },
     "149:7": {
-      "facing": "west",
+      "facing": "east",
       "mode": "subtract",
       "powered": false
     },
     "149:8": {
-      "facing": "north",
+      "facing": "south",
       "mode": "compare",
       "powered": true
     },
     "149:9": {
-      "facing": "east",
+      "facing": "west",
       "mode": "compare",
       "powered": true
     },
     "149:10": {
-      "facing": "south",
+      "facing": "north",
       "mode": "compare",
       "powered": true
     },
     "149:11": {
-      "facing": "west",
+      "facing": "east",
       "mode": "compare",
       "powered": true
     },
     "149:12": {
-      "facing": "north",
+      "facing": "south",
       "mode": "subtract",
       "powered": true
     },
     "149:13": {
-      "facing": "east",
+      "facing": "west",
       "mode": "subtract",
       "powered": true
     },
     "149:14": {
-      "facing": "south",
+      "facing": "north",
       "mode": "subtract",
       "powered": true
     },
     "149:15": {
-      "facing": "west",
+      "facing": "east",
       "mode": "subtract",
       "powered": true
     },
     "150:0": {
-      "facing": "north",
+      "facing": "south",
       "mode": "compare",
-      "powered": true
+      "powered": false
     },
     "150:1": {
-      "facing": "east",
+      "facing": "west",
       "mode": "compare",
-      "powered": true
+      "powered": false
     },
     "150:2": {
-      "facing": "south",
+      "facing": "north",
       "mode": "compare",
-      "powered": true
+      "powered": false
     },
     "150:3": {
-      "facing": "west",
+      "facing": "east",
       "mode": "compare",
-      "powered": true
+      "powered": false
     },
     "150:4": {
-      "facing": "north",
-      "mode": "subtract",
-      "powered": true
-    },
-    "150:5": {
-      "facing": "east",
-      "mode": "subtract",
-      "powered": true
-    },
-    "150:6": {
       "facing": "south",
       "mode": "subtract",
-      "powered": true
+      "powered": false
     },
-    "150:7": {
+    "150:5": {
       "facing": "west",
       "mode": "subtract",
-      "powered": true
+      "powered": false
+    },
+    "150:6": {
+      "facing": "north",
+      "mode": "subtract",
+      "powered": false
+    },
+    "150:7": {
+      "facing": "east",
+      "mode": "subtract",
+      "powered": false
     },
     "150:8": {
-      "facing": "north",
+      "facing": "south",
       "mode": "compare",
       "powered": true
     },
     "150:9": {
-      "facing": "east",
+      "facing": "west",
       "mode": "compare",
       "powered": true
     },
     "150:10": {
-      "facing": "south",
+      "facing": "north",
       "mode": "compare",
       "powered": true
     },
     "150:11": {
-      "facing": "west",
+      "facing": "east",
       "mode": "compare",
       "powered": true
     },
     "150:12": {
-      "facing": "north",
-      "mode": "subtract",
-      "powered": true
-    },
-    "150:13": {
-      "facing": "east",
-      "mode": "subtract",
-      "powered": true
-    },
-    "150:14": {
       "facing": "south",
       "mode": "subtract",
       "powered": true
     },
-    "150:15": {
+    "150:13": {
       "facing": "west",
+      "mode": "subtract",
+      "powered": true
+    },
+    "150:14": {
+      "facing": "north",
+      "mode": "subtract",
+      "powered": true
+    },
+    "150:15": {
+      "facing": "east",
       "mode": "subtract",
       "powered": true
     }
@@ -6913,47 +6865,47 @@
   },
   "hopper": {
     "154:0": {
-      "enabled": false,
+      "enabled": true,
       "facing": "down"
     },
     "154:2": {
-      "enabled": false,
+      "enabled": true,
       "facing": "north"
     },
     "154:3": {
-      "enabled": false,
+      "enabled": true,
       "facing": "south"
     },
     "154:4": {
-      "enabled": false,
+      "enabled": true,
       "facing": "west"
     },
     "154:5": {
-      "enabled": false,
+      "enabled": true,
       "facing": "east"
     },
     "154:6": {
-      "enabled": false,
+      "enabled": true,
       "facing": "down"
     },
     "154:8": {
-      "enabled": true,
+      "enabled": false,
       "facing": "down"
     },
     "154:10": {
-      "enabled": true,
+      "enabled": false,
       "facing": "north"
     },
     "154:11": {
-      "enabled": true,
+      "enabled": false,
       "facing": "south"
     },
     "154:12": {
-      "enabled": true,
+      "enabled": false,
       "facing": "west"
     },
     "154:13": {
-      "enabled": true,
+      "enabled": false,
       "facing": "east"
     },
     "154:14": {
@@ -7073,52 +7025,68 @@
   },
   "activator_rail": {
     "157:0": {
-      "shape": "north_south"
+      "shape": "north_south",
+      "powered": false
     },
     "157:1": {
-      "shape": "east_west"
+      "shape": "east_west",
+      "powered": false
     },
     "157:2": {
-      "shape": "ascending_east"
+      "shape": "ascending_east",
+      "powered": false
     },
     "157:3": {
-      "shape": "ascending_west"
+      "shape": "ascending_west",
+      "powered": false
     },
     "157:4": {
-      "shape": "ascending_north"
+      "shape": "ascending_north",
+      "powered": false
     },
     "157:5": {
-      "shape": "ascending_south"
+      "shape": "ascending_south",
+      "powered": false
     },
     "157:6": {
-      "shape": "south_east"
+      "shape": "north_south",
+      "powered": false
     },
     "157:7": {
-      "shape": "south_west"
+      "shape": "north_south",
+      "powered": false
     },
     "157:8": {
-      "shape": "north_west"
+      "shape": "north_south",
+      "powered": true
     },
     "157:9": {
-      "shape": "north_east"
+      "shape": "east_west",
+      "powered": true
     },
     "157:10": {
-      "shape": "north_south"
+      "shape": "ascending_east",
+      "powered": true
     },
     "157:11": {
-      "shape": "north_south"
+      "shape": "ascending_west",
+      "powered": true
     },
     "157:12": {
-      "shape": "north_south"
+      "shape": "ascending_north",
+      "powered": true
     },
     "157:13": {
-      "shape": "north_south"
+      "shape": "ascending_south",
+      "powered": true
     },
     "157:14": {
-      "shape": "north_south"
+      "shape": "north_south",
+      "powered": false
     },
     "157:15": {
-      "shape": "north_south"
+      "shape": "north_south",
+      "powered": false
     }
   },
   "dropper": {
@@ -7826,6 +7794,9 @@
     },
     "175:7": {
       "half": "lower"
+    },
+    "175:8": {
+      "half": "upper"
     }
   },
   "lilac": {
@@ -7855,9 +7826,6 @@
   "peony": {
     "175:5": {
       "half": "lower"
-    },
-    "175:8": {
-      "half": "upper"
     },
     "175:13": {
       "half": "upper"
@@ -9770,27 +9738,27 @@
     },
     "218:8": {
       "facing": "down",
-      "powered": false
+      "powered": true
     },
     "218:9": {
       "facing": "up",
-      "powered": false
+      "powered": true
     },
     "218:10": {
       "facing": "north",
-      "powered": false
+      "powered": true
     },
     "218:11": {
       "facing": "south",
-      "powered": false
+      "powered": true
     },
     "218:12": {
       "facing": "west",
-      "powered": false
+      "powered": true
     },
     "218:13": {
       "facing": "east",
-      "powered": false
+      "powered": true
     },
     "218:14": {
       "facing": "down",
