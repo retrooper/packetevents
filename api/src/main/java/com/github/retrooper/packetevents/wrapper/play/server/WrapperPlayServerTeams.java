@@ -304,16 +304,7 @@ public class WrapperPlayServerTeams extends PacketWrapper<WrapperPlayServerTeams
                     if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)) {
                         collisionRule = CollisionRule.fromID(wrapper.readString(32));
                     }
-                    if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_17)) {
-                        // starting from 1.17, the color is sent with ColorFormatting enum ordinal
-                        int colorId = wrapper.readVarInt();
-                        if (colorId == 21) {
-                            colorId = -1;
-                        }
-                        color = ColorUtil.fromId(colorId);
-                    } else {
-                        color = ColorUtil.fromId(wrapper.readByte());
-                    }
+                    color = ColorUtil.fromId(wrapper.readByte());
                 }
                 return new ScoreBoardTeamInfo(displayName, prefix, suffix, tagVisibility, collisionRule, color, optionData);
             }
@@ -331,7 +322,17 @@ public class WrapperPlayServerTeams extends PacketWrapper<WrapperPlayServerTeams
                     nameTagVisibility = NameTagVisibility.fromID(wrapper.readString(40));
                     collisionRule = CollisionRule.fromID(wrapper.readString(40));
                 }
-                NamedTextColor color = ColorUtil.fromId(wrapper.readByte());
+                NamedTextColor color;
+                if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_17)) {
+                    // starting from 1.17, the color is sent with ColorFormatting enum ordinal
+                    int colorId = wrapper.readVarInt();
+                    if (colorId == 21) {
+                        colorId = -1;
+                    }
+                    color = ColorUtil.fromId(colorId);
+                } else {
+                    color = ColorUtil.fromId(wrapper.readByte());
+                }
                 LegacyComponent prefix = LegacyComponent.wrapOrEmpty(wrapper.readComponent());
                 LegacyComponent suffix = LegacyComponent.wrapOrEmpty(wrapper.readComponent());
 
