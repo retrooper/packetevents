@@ -21,13 +21,9 @@ package com.github.retrooper.packetevents.protocol.item.dispense;
 import com.github.retrooper.packetevents.protocol.mapper.CopyableEntity;
 import com.github.retrooper.packetevents.protocol.mapper.DeepComparableEntity;
 import com.github.retrooper.packetevents.protocol.mapper.MappedEntity;
-import com.github.retrooper.packetevents.protocol.nbt.NBT;
-import com.github.retrooper.packetevents.protocol.nbt.NBTString;
 import com.github.retrooper.packetevents.protocol.util.NbtCodec;
-import com.github.retrooper.packetevents.protocol.util.NbtCodecException;
 import com.github.retrooper.packetevents.protocol.util.NbtCodecs;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
-import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.List;
@@ -40,35 +36,7 @@ public interface DispenseBehaviorEntry extends MappedEntity, CopyableEntity<Disp
 
     NbtCodec<DispenseBehaviorEntry> DIRECT_CODEC = DispenseBehavior.DIRECT_CODEC.applyList()
             .apply(StaticDispenseBehaviorEntry::new, DispenseBehaviorEntry::getBehaviors);
-    NbtCodec<DispenseBehaviorEntry> CODEC = new NbtCodec<DispenseBehaviorEntry>() {
-        private @MonotonicNonNull NbtCodec<DispenseBehaviorEntry> registryCodec;
-
-        // resolve lazily to fix class loading order
-        private NbtCodec<DispenseBehaviorEntry> registryCodec() {
-            NbtCodec<DispenseBehaviorEntry> codec = this.registryCodec;
-            if (codec == null) {
-                codec = NbtCodecs.forRegistry(DispenseBehaviors.getRegistry());
-                this.registryCodec = codec;
-            }
-            return codec;
-        }
-
-        @Override
-        public DispenseBehaviorEntry decode(NBT nbt, PacketWrapper<?> wrapper) throws NbtCodecException {
-            if (nbt instanceof NBTString) {
-                return this.registryCodec().decode(nbt, wrapper);
-            }
-            return DIRECT_CODEC.decode(nbt, wrapper);
-        }
-
-        @Override
-        public NBT encode(PacketWrapper<?> wrapper, DispenseBehaviorEntry value) throws NbtCodecException {
-            if (value.isRegistered()) {
-                return this.registryCodec().encode(wrapper, value);
-            }
-            return DIRECT_CODEC.encode(wrapper, value);
-        }
-    };
+    NbtCodec<DispenseBehaviorEntry> CODEC = NbtCodecs.registryOrDirect(DIRECT_CODEC, DispenseBehaviors::getRegistry);
 
     static DispenseBehaviorEntry read(PacketWrapper<?> wrapper) {
         return CODEC.decode(wrapper.readNBTRaw(), wrapper);

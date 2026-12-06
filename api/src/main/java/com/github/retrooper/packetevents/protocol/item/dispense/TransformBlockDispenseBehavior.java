@@ -20,14 +20,12 @@ package com.github.retrooper.packetevents.protocol.item.dispense;
 
 import com.github.retrooper.packetevents.protocol.item.blocktransformer.BlockTransformer;
 import com.github.retrooper.packetevents.protocol.item.blocktransformer.BlockTransformers;
-import com.github.retrooper.packetevents.protocol.nbt.NBT;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
 import com.github.retrooper.packetevents.protocol.util.NbtCodec;
 import com.github.retrooper.packetevents.protocol.util.NbtCodecException;
 import com.github.retrooper.packetevents.protocol.util.NbtCodecs;
 import com.github.retrooper.packetevents.protocol.util.NbtMapCodec;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
-import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.Objects;
@@ -38,29 +36,8 @@ import java.util.Objects;
 @NullMarked
 public final class TransformBlockDispenseBehavior implements DispenseBehavior {
 
-    private static final NbtCodec<BlockTransformer> TRANSFORMER_CODEC = new NbtCodec<BlockTransformer>() {
-        private @MonotonicNonNull NbtCodec<BlockTransformer> registryCodec;
-
-        // resolve lazily to fix class loading order
-        private NbtCodec<BlockTransformer> registryCodec() {
-            NbtCodec<BlockTransformer> codec = this.registryCodec;
-            if (codec == null) {
-                codec = NbtCodecs.forRegistry(BlockTransformers.getRegistry());
-                this.registryCodec = codec;
-            }
-            return codec;
-        }
-
-        @Override
-        public BlockTransformer decode(NBT nbt, PacketWrapper<?> wrapper) throws NbtCodecException {
-            return this.registryCodec().decode(nbt, wrapper);
-        }
-
-        @Override
-        public NBT encode(PacketWrapper<?> wrapper, BlockTransformer value) throws NbtCodecException {
-            return this.registryCodec().encode(wrapper, value);
-        }
-    };
+    private static final NbtCodec<BlockTransformer> TRANSFORMER_CODEC =
+            NbtCodecs.forRegistry(BlockTransformers::getRegistry);
 
     public static final NbtMapCodec<TransformBlockDispenseBehavior> MAP_CODEC = new NbtMapCodec<TransformBlockDispenseBehavior>() {
         @Override

@@ -38,7 +38,7 @@ public final class StaticDispenseBehaviorEntry extends AbstractMappedEntity impl
     }
 
     @ApiStatus.Internal
-    StaticDispenseBehaviorEntry(@Nullable TypesBuilderData data, List<DispenseBehavior> behaviors) {
+    public StaticDispenseBehaviorEntry(@Nullable TypesBuilderData data, List<DispenseBehavior> behaviors) {
         super(data);
         this.behaviors = Collections.unmodifiableList(behaviors);
     }

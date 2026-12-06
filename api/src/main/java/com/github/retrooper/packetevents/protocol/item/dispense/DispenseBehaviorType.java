@@ -30,7 +30,7 @@ import org.jspecify.annotations.NullMarked;
 @NullMarked
 public interface DispenseBehaviorType<T extends DispenseBehavior> extends MappedEntity {
 
-    NbtCodec<DispenseBehaviorType<?>> CODEC = NbtCodecs.forRegistry(DispenseBehaviorTypes.getRegistry());
+    NbtCodec<DispenseBehaviorType<?>> CODEC = NbtCodecs.forRegistry(DispenseBehaviorTypes::getRegistry);
 
     NbtMapCodec<T> getCodec();
 }
