@@ -18,7 +18,6 @@
 
 package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.item.enchantment.type.EnchantmentType;
 import com.github.retrooper.packetevents.protocol.item.enchantment.type.EnchantmentTypes;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
@@ -70,8 +69,7 @@ public class ItemEnchantments implements Iterable<Map.Entry<EnchantmentType, Int
                 ew -> wrapper.readMappedEntity(EnchantmentTypes.getRegistry()),
                 PacketWrapper::readVarInt
         );
-        boolean showInTooltip = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_5) || wrapper.readBoolean();
-        return new ItemEnchantments(enchantments, showInTooltip);
+        return new ItemEnchantments(enchantments);
     }
 
     public static void write(PacketWrapper<?> wrapper, ItemEnchantments enchantments) {
@@ -80,9 +78,6 @@ public class ItemEnchantments implements Iterable<Map.Entry<EnchantmentType, Int
                 (ew, enchantment) -> ew.writeVarInt(enchantment.getId(version)),
                 PacketWrapper::writeVarInt
         );
-        if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_21_5)) {
-            wrapper.writeBoolean(enchantments.isShowInTooltip());
-        }
     }
 
     public int getEnchantmentLevel(EnchantmentType enchantment) {

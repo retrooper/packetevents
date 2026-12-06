@@ -18,7 +18,6 @@
 
 package com.github.retrooper.packetevents.protocol.particle.data;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.color.Color;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
 import com.github.retrooper.packetevents.protocol.nbt.NBTFloat;
@@ -60,27 +59,13 @@ public class ParticleDustData extends ParticleData {
     }
 
     public static ParticleDustData read(PacketWrapper<?> wrapper) {
-        Color color;
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-            color = new Color(wrapper.readInt());
-        } else {
-            float red = wrapper.readFloat();
-            float green = wrapper.readFloat();
-            float blue = wrapper.readFloat();
-            color = new Color(red, green, blue);
-        }
+        Color color = new Color(wrapper.readInt());
         float scale = wrapper.readFloat();
         return new ParticleDustData(scale, color);
     }
 
     public static void write(PacketWrapper<?> wrapper, ParticleDustData data) {
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-            wrapper.writeInt(data.color.asRGB());
-        } else {
-            wrapper.writeFloat(data.getRed());
-            wrapper.writeFloat(data.getGreen());
-            wrapper.writeFloat(data.getBlue());
-        }
+        wrapper.writeInt(data.color.asRGB());
         wrapper.writeFloat(data.scale);
     }
 

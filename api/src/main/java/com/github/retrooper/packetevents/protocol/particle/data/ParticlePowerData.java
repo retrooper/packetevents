@@ -18,7 +18,6 @@
 
 package com.github.retrooper.packetevents.protocol.particle.data;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
 import com.github.retrooper.packetevents.protocol.nbt.NBTFloat;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
@@ -41,14 +40,11 @@ public class ParticlePowerData extends ParticleData {
     }
 
     public static ParticlePowerData read(PacketWrapper<?> wrapper) {
-        float power = wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_21_9) ? 1f : wrapper.readFloat();
-        return new ParticlePowerData(power);
+        return new ParticlePowerData(wrapper.readFloat());
     }
 
     public static void write(PacketWrapper<?> wrapper, ParticlePowerData data) {
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_9)) {
-            wrapper.writeFloat(data.power);
-        }
+        wrapper.writeFloat(data.power);
     }
 
     @ApiStatus.Internal
@@ -59,7 +55,7 @@ public class ParticlePowerData extends ParticleData {
 
     @ApiStatus.Internal
     public static void encode(ParticlePowerData data, ClientVersion version, NBTCompound tag) {
-        if (version.isNewerThanOrEquals(ClientVersion.V_1_21_9) && data.power != 1f) {
+        if (data.power != 1f) {
             tag.setTag("power", new NBTFloat(data.power));
         }
     }

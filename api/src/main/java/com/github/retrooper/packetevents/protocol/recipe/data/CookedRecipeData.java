@@ -18,7 +18,6 @@
 
 package com.github.retrooper.packetevents.protocol.recipe.data;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.protocol.recipe.CookingCategory;
 import com.github.retrooper.packetevents.protocol.recipe.Ingredient;
@@ -57,8 +56,7 @@ public class CookedRecipeData implements RecipeData {
 
     public static CookedRecipeData read(PacketWrapper<?> wrapper) {
         String group = wrapper.readString();
-        CookingCategory category = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_19_3) ?
-                wrapper.readEnum(CookingCategory.values()) : CookingCategory.MISC;
+        CookingCategory category = wrapper.readEnum(CookingCategory.values());
         Ingredient ingredient = Ingredient.read(wrapper);
         ItemStack result = wrapper.readItemStack();
         float experience = wrapper.readFloat();
@@ -68,9 +66,7 @@ public class CookedRecipeData implements RecipeData {
 
     public static void write(PacketWrapper<?> wrapper, CookedRecipeData data) {
         wrapper.writeString(data.group);
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_19_3)) {
-            wrapper.writeEnum(data.category);
-        }
+        wrapper.writeEnum(data.category);
         Ingredient.write(wrapper, data.ingredient);
         wrapper.writeItemStack(data.result);
         wrapper.writeFloat(data.experience);

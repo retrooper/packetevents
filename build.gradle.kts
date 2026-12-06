@@ -2,6 +2,8 @@ plugins {
     packetevents.`publish-conventions`
 }
 
+apply(from = "gradle/project-checks.gradle.kts")
+
 // properties are all set as string, convert to boolean
 ext["snapshot"] = ext["snapshot"].toString().toBooleanStrict()
 
@@ -10,9 +12,9 @@ ext["commitHash"] = providers.exec {
 }.standardOutput.asText.map { it.trim() }.getOrElse("unknown")
 ext["versionMeta"] = if (ext["snapshot"] == true) "-SNAPSHOT" else ""
 ext["versionMetaWithHash"] = "+${ext["commitHash"]}${ext["versionMeta"]}"
-ext["versionNoHash"] = "${ext["fullVersion"]}${ext["versionMeta"]}"
+ext["versionNoHash"] = providers.environmentVariable("VERSION").orElse("${ext["fullVersion"]}${ext["versionMeta"]}").get()
 
-group = "com.github.retrooper"
+group = providers.environmentVariable("GROUP").orElse("com.github.danielmillar").get()
 description = rootProject.name
 version = "${ext["fullVersion"]}${ext[if (ext["snapshot"] == true) "versionMetaWithHash" else "versionMeta"]}"
 

@@ -19,7 +19,6 @@
 package com.github.retrooper.packetevents.wrapper.play.server;
 
 import com.github.retrooper.packetevents.event.PacketSendEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 
@@ -49,25 +48,13 @@ public class WrapperPlayServerProjectilePower extends PacketWrapper<WrapperPlayS
     @Override
     public void read() {
         this.entityId = this.readVarInt();
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21)) {
-            this.setPower(this.readDouble());
-        } else {
-            this.powerX = this.readDouble();
-            this.powerY = this.readDouble();
-            this.powerZ = this.readDouble();
-        }
+        this.setPower(this.readDouble());
     }
 
     @Override
     public void write() {
         this.writeVarInt(this.entityId);
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21)) {
-            this.writeDouble(this.getPower());
-        } else {
-            this.writeDouble(this.powerX);
-            this.writeDouble(this.powerY);
-            this.writeDouble(this.powerZ);
-        }
+        this.writeDouble(this.getPower());
     }
 
     @Override

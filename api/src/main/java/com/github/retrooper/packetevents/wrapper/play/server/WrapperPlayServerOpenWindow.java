@@ -19,7 +19,6 @@
 package com.github.retrooper.packetevents.wrapper.play.server;
 
 import com.github.retrooper.packetevents.event.PacketSendEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import net.kyori.adventure.text.Component;
@@ -73,76 +72,16 @@ public class WrapperPlayServerOpenWindow extends PacketWrapper<WrapperPlayServer
 
     @Override
     public void read() {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)
-                || this.serverVersion.isOlderThan(ServerVersion.V_1_14)) {
-            this.containerId = this.readContainerId();
-        } else {
-            this.containerId = this.readVarInt();
-        }
-
-        // 1.7 has a very different packet format
-        if (serverVersion.isOlderThanOrEquals(ServerVersion.V_1_7_10)) {
-            this.type = readUnsignedByte();
-            this.title = this.getSerializers().fromLegacy(this.readString(32));
-            this.legacySlots = readUnsignedByte();
-            this.useProvidedWindowTitle = readBoolean();
-
-            if (this.type == 11) { // AnimalChest type ID
-                this.horseId = readInt();
-            }
-            return;
-        }
-
-        // Known to be 1.8 or above
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_14)) {
-            this.type = readVarInt();
-            this.title = readComponent();
-        } else {
-            this.legacyType = readString();
-            this.title = readComponent();
-            this.legacySlots = readUnsignedByte();
-            // This is only sent for horses
-            if (legacyType.equals("EntityHorse")) {
-                this.horseId = readInt();
-            }
-        }
+        this.containerId = this.readContainerId();
+        this.type = readVarInt();
+        this.title = readComponent();
     }
 
     @Override
     public void write() {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)
-                || this.serverVersion.isOlderThan(ServerVersion.V_1_14)) {
-            this.writeContainerId(this.containerId);
-        } else {
-            this.writeVarInt(this.containerId);
-        }
-
-        // 1.7 has a very different packet format
-        if (serverVersion.isOlderThanOrEquals(ServerVersion.V_1_7_10)) {
-            writeByte(this.type);
-            writeString(this.getSerializers().asLegacy(this.title));
-            writeByte(this.legacySlots);
-            writeBoolean(this.useProvidedWindowTitle);
-
-            if (this.type == 11) { // AnimalChest type ID
-                writeInt(this.horseId);
-            }
-            return;
-        }
-
-        // Known to be 1.8 or above
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_14)) {
-            writeVarInt(this.type);
-            writeComponent(this.title);
-        } else {
-            writeString(this.legacyType);
-            writeComponent(this.title);
-            writeByte(this.legacySlots);
-            // This is only sent for horses
-            if (legacyType.equals("EntityHorse")) {
-                writeInt(this.horseId);
-            }
-        }
+        this.writeContainerId(this.containerId);
+        writeVarInt(this.type);
+        writeComponent(this.title);
     }
 
     @Override

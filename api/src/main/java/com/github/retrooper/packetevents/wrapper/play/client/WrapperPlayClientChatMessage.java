@@ -19,10 +19,8 @@
 package com.github.retrooper.packetevents.wrapper.play.client;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.chat.LastSeenMessages;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
-import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.util.crypto.MessageSignData;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jetbrains.annotations.Nullable;
@@ -34,8 +32,6 @@ import java.util.Optional;
  * This packet is used to send a chat message to the server.
  */
 public class WrapperPlayClientChatMessage extends PacketWrapper<WrapperPlayClientChatMessage> {
-
-    private static final int LEGACY_MAX_LENGTH = Integer.getInteger("packetevents.legacy-chat-max-length", 100);
 
     private String message;
     private MessageSignData messageSignData;
@@ -62,44 +58,19 @@ public class WrapperPlayClientChatMessage extends PacketWrapper<WrapperPlayClien
 
     @Override
     public void read() {
-        int maxMessageLength = serverVersion.isNewerThanOrEquals(ServerVersion.V_1_11) ? 256 : LEGACY_MAX_LENGTH;
-        this.message = readString(maxMessageLength);
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19)) {
-            Instant timestamp = readTimestamp();
-            this.messageSignData = new MessageSignData(readSaltSignature(), timestamp);
-
-            if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19_3)) {
-                this.lastSeenMessages = readLastSeenMessagesUpdate();
-            } else {
-                boolean signedPreview = readBoolean();
-                this.messageSignData.setSignedPreview(signedPreview);
-
-                if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19_1)) {
-                    this.legacyLastSeenMessages = readLegacyLastSeenMessagesUpdate();
-                }
-            }
-        }
+        this.message = readString(256);
+        Instant timestamp = readTimestamp();
+        this.messageSignData = new MessageSignData(readSaltSignature(), timestamp);
+        this.lastSeenMessages = readLastSeenMessagesUpdate();
     }
 
     @Override
     public void write() {
-        int maxMessageLength = serverVersion.isNewerThanOrEquals(ServerVersion.V_1_11) ? 256 : LEGACY_MAX_LENGTH;
-        writeString(this.message, maxMessageLength);
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19)) {
-            writeTimestamp(messageSignData.getTimestamp());
-            writeSaltSignature(messageSignData.getSaltSignature());
-
-
-            if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19_3)) {
-                if (lastSeenMessages != null)
-                    writeLastSeenMessagesUpdate(lastSeenMessages);
-            } else {
-                writeBoolean(messageSignData.isSignedPreview());
-
-                if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19_1) && legacyLastSeenMessages != null) {
-                    writeLegacyLastSeenMessagesUpdate(legacyLastSeenMessages);
-                }
-            }
+        writeString(this.message, 256);
+        writeTimestamp(messageSignData.getTimestamp());
+        writeSaltSignature(messageSignData.getSaltSignature());
+        if (lastSeenMessages != null) {
+            writeLastSeenMessagesUpdate(lastSeenMessages);
         }
     }
 
@@ -112,9 +83,7 @@ public class WrapperPlayClientChatMessage extends PacketWrapper<WrapperPlayClien
     }
 
     /**
-     * The message.
-     * On {@link ClientVersion#V_1_10} and older clients, the message should never exceed 100 characters.
-     * On {@link ClientVersion#V_1_11} and newer clients, the message should never exceed 256 characters.
+     * The message (max 256 characters).
      *
      * @return Message
      */
@@ -123,9 +92,7 @@ public class WrapperPlayClientChatMessage extends PacketWrapper<WrapperPlayClien
     }
 
     /**
-     * Modify the message.
-     * On {@link ClientVersion#V_1_10} and older clients, the message should never exceed 100 characters.
-     * On {@link ClientVersion#V_1_11} and newer clients, the message should never exceed 256 characters.
+     * Modify the message (max 256 characters).
      *
      * @param message Message
      */

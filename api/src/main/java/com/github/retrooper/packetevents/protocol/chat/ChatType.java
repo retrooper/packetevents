@@ -24,7 +24,6 @@ import com.github.retrooper.packetevents.protocol.mapper.DeepComparableEntity;
 import com.github.retrooper.packetevents.protocol.mapper.MappedEntity;
 import com.github.retrooper.packetevents.protocol.nbt.NBT;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
-import com.github.retrooper.packetevents.protocol.nbt.NBTString;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.util.mappings.TypesBuilderData;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
@@ -36,8 +35,6 @@ import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;
-
-import static com.github.retrooper.packetevents.util.adventure.AdventureIndexUtil.indexValueOrThrow;
 
 @NullMarked
 public interface ChatType extends MappedEntity, CopyableEntity<ChatType>, DeepComparableEntity {
@@ -66,40 +63,13 @@ public interface ChatType extends MappedEntity, CopyableEntity<ChatType>, DeepCo
     }
 
     static ChatType decode(NBT nbt, ClientVersion version, @Nullable TypesBuilderData data) {
-        // everything is nullable in 1.19, even the chat format!
         NBTCompound compound = (NBTCompound) nbt;
-        NBTCompound chatTag = compound.getCompoundTagOrNull("chat");
-        NBTCompound narrationTag = compound.getCompoundTagOrNull("narration");
+        NBTCompound chatTag = Objects.requireNonNull(compound.getCompoundTagOrNull("chat"), "NBT chat does not exist");
+        NBTCompound narrationTag = Objects.requireNonNull(compound.getCompoundTagOrNull("narration"), "NBT narration does not exist");
 
-        ChatTypeDecoration overlay = null;
-        NarrationPriority narrationPriority = null;
-        if (version.isOlderThan(ClientVersion.V_1_19_1)) {
-            NBTCompound overlayTag = compound.getCompoundTagOrNull("overlay");
-            if (overlayTag != null) {
-                // why is this nullable? why is this wrapped? There is no reason to wrap this...
-                overlayTag = overlayTag.getCompoundTagOrNull("description");
-                if (overlayTag != null) {
-                    overlay = ChatTypeDecoration.decode(overlayTag, version);
-                }
-            }
-            if (chatTag != null) {
-                chatTag = chatTag.getCompoundTagOrNull("description");
-            }
-            if (narrationTag != null) {
-                // the priority is the ONLY value which isn't nullable!
-                narrationPriority = indexValueOrThrow(NarrationPriority.ID_INDEX,
-                        narrationTag.getStringTagValueOrThrow("priority"));
-                narrationTag = narrationTag.getCompoundTagOrNull("description");
-            }
-        } else {
-            // ensure this isn't null in everything but 1.19
-            Objects.requireNonNull(chatTag, "NBT chat does not exist");
-            Objects.requireNonNull(narrationTag, "NBT narration does not exist");
-        }
-
-        ChatTypeDecoration chat = chatTag == null ? null : ChatTypeDecoration.decode(chatTag, version);
-        ChatTypeDecoration narration = narrationTag == null ? null : ChatTypeDecoration.decode(narrationTag, version);
-        return new StaticChatType(data, chat, overlay, narration, narrationPriority);
+        ChatTypeDecoration chat = ChatTypeDecoration.decode(chatTag, version);
+        ChatTypeDecoration narration = ChatTypeDecoration.decode(narrationTag, version);
+        return new StaticChatType(data, chat, null, narration, null);
     }
 
     static NBT encode(ChatType chatType, ClientVersion version) {
@@ -108,29 +78,6 @@ public interface ChatType extends MappedEntity, CopyableEntity<ChatType>, DeepCo
                 ChatTypeDecoration.encode(chatType.getChatDecoration(), version);
         NBT narrationTag = chatType.getNarrationDecoration() == null ? null :
                 ChatTypeDecoration.encode(chatType.getNarrationDecoration(), version);
-
-        if (version.isOlderThan(ClientVersion.V_1_19_1)) {
-            ChatTypeDecoration overlayDeco = chatType.getOverlayDecoration();
-            if (overlayDeco != null) {
-                NBTCompound overlayCompound = new NBTCompound();
-                overlayCompound.setTag("description",
-                        ChatTypeDecoration.encode(overlayDeco, version));
-                compound.setTag("overlay", overlayCompound);
-            }
-            if (narrationTag != null) {
-                NBTCompound narrationCompound = new NBTCompound();
-                narrationCompound.setTag("description", narrationTag);
-                if (chatType.getNarrationPriority() != null) {
-                    narrationCompound.setTag("priority", new NBTString(chatType.getNarrationPriority().getId()));
-                }
-                narrationTag = narrationCompound;
-            }
-            if (chatTag != null) {
-                NBTCompound chatCompound = new NBTCompound();
-                chatCompound.setTag("description", chatTag);
-                chatTag = chatCompound;
-            }
-        }
 
         if (chatTag != null) {
             compound.setTag("chat", chatTag);

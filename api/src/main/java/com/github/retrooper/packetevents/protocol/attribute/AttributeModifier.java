@@ -1,6 +1,5 @@
 package com.github.retrooper.packetevents.protocol.attribute;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
 import com.github.retrooper.packetevents.protocol.nbt.NBTDouble;
 import com.github.retrooper.packetevents.protocol.util.NbtCodecException;
@@ -21,9 +20,6 @@ public final class AttributeModifier {
     public static final NbtMapCodec<AttributeModifier> MAP_CODEC = new NbtMapCodec<AttributeModifier>() {
         @Override
         public AttributeModifier decode(NBTCompound tag, PacketWrapper<?> wrapper) throws NbtCodecException {
-            if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_21)) {
-                throw new NbtCodecException(wrapper.getServerVersion() + " is not supported");
-            }
             ResourceLocation id = tag.getOrThrow("id", ResourceLocation.CODEC, wrapper);
             double amount = tag.getNumberTagValueOrThrow("amount").doubleValue();
             AttributeOperation operation = tag.getOrThrow("operation", AttributeOperation.CODEC, wrapper);
@@ -32,9 +28,6 @@ public final class AttributeModifier {
 
         @Override
         public void encode(NBTCompound tag, PacketWrapper<?> wrapper, AttributeModifier value) throws NbtCodecException {
-            if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_21)) {
-                throw new NbtCodecException(wrapper.getServerVersion() + " is not supported");
-            }
             tag.set("id", value.id, ResourceLocation.CODEC, wrapper);
             tag.setTag("amount", new NBTDouble(value.amount));
             tag.set("operation", value.operation, AttributeOperation.CODEC, wrapper);
@@ -75,12 +68,6 @@ public final class AttributeModifier {
     }
 
     public static AttributeModifier read(PacketWrapper<?> wrapper) {
-        if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_21)) {
-            UUID uniqueId = wrapper.readUUID();
-            double amount = wrapper.readDouble();
-            AttributeOperation operation = wrapper.readEnum(AttributeOperation.values());
-            return new AttributeModifier(uniqueId, amount, operation);
-        }
         ResourceLocation id = ResourceLocation.read(wrapper);
         double amount = wrapper.readDouble();
         AttributeOperation operation = wrapper.readEnum(AttributeOperation.values());
@@ -88,11 +75,7 @@ public final class AttributeModifier {
     }
 
     public static void write(PacketWrapper<?> wrapper, AttributeModifier modifier) {
-        if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_21)) {
-            wrapper.writeUUID(modifier.uniqueId);
-        } else {
-            ResourceLocation.write(wrapper, modifier.id);
-        }
+        ResourceLocation.write(wrapper, modifier.id);
         wrapper.writeDouble(modifier.amount);
         wrapper.writeEnum(modifier.operation);
     }

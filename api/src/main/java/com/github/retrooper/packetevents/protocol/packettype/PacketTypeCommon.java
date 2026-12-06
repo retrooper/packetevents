@@ -31,6 +31,10 @@ public interface PacketTypeCommon {
 
     int getId(ClientVersion version);
 
+    default boolean isSupported(ClientVersion version) {
+        return this.getId(version) != -1;
+    }
+
     PacketSide getSide();
 
     @Nullable Class<? extends PacketWrapper<?>> getWrapperClass();

@@ -32,11 +32,9 @@ import com.github.retrooper.packetevents.util.LogManager;
 import com.github.retrooper.packetevents.util.PEVersion;
 import com.github.retrooper.packetevents.util.PEVersions;
 import com.github.retrooper.packetevents.util.updatechecker.UpdateChecker;
-import io.github.retrooper.packetevents.bukkit.InternalBukkitListener;
 import io.github.retrooper.packetevents.bukkit.InternalBukkitLoginListener;
 import io.github.retrooper.packetevents.bukkit.InternalGlobalBukkitListener;
 import io.github.retrooper.packetevents.bukkit.InternalPaperJoinListener;
-import io.github.retrooper.packetevents.bukkit.InternalPaperListener;
 import io.github.retrooper.packetevents.injector.SpigotChannelInjector;
 import io.github.retrooper.packetevents.injector.connection.ServerConnectionInitializer;
 import io.github.retrooper.packetevents.manager.InternalBukkitPacketListener;
@@ -47,7 +45,6 @@ import io.github.retrooper.packetevents.netty.NettyManagerImpl;
 import io.github.retrooper.packetevents.util.BukkitLogManager;
 import io.github.retrooper.packetevents.util.SpigotReflectionUtil;
 import io.github.retrooper.packetevents.util.folia.FoliaScheduler;
-import io.github.retrooper.packetevents.util.protocolsupport.ProtocolSupportUtil;
 import io.github.retrooper.packetevents.util.viaversion.CustomPipelineUtil;
 import io.github.retrooper.packetevents.util.viaversion.ViaVersionUtil;
 import org.bstats.bukkit.Metrics;
@@ -169,7 +166,7 @@ public class SpigotPacketEventsBuilder {
                     AtomicBoolean stopping = new AtomicBoolean(false);
                     BiConsumer<PEVersion, UpdateChecker.UpdateCheckerStatus> unsupportedSoftwareLogic = (peVersion, status) -> {
                         if (minecraftVersion.contains("Unknown")) {
-                            ServerVersion fallbackVersion = ServerVersion.V_1_8_8;
+                            ServerVersion fallbackVersion = ServerVersion.V_1_21_11;
                             String failureToDetectVersionMsg = "Your server software is preventing us from checking the Minecraft Server version. This is what we found: " + minecraftVersion + ". We will assume the Server version is " + fallbackVersion.name() + "... If you need assistance, join our Discord server: https://discord.gg/DVHxPPxHZc";
                             getLogManager().warn(failureToDetectVersionMsg);
                         } else {
@@ -223,18 +220,9 @@ public class SpigotPacketEventsBuilder {
                     try {
                         // register paper listener to support 1.21.7+ configuration api
                         Class.forName("io.papermc.paper.connection.PlayerConnection");
-                        if (this.serverManager.getVersion().isNewerThanOrEquals(ServerVersion.V_1_21_9)) {
-                            Bukkit.getPluginManager().registerEvents(new InternalPaperJoinListener(plugin), plugin);
-                        } else {
-                            Bukkit.getPluginManager().registerEvents(new InternalPaperListener(plugin), plugin);
-                        }
+                        Bukkit.getPluginManager().registerEvents(new InternalPaperJoinListener(plugin), plugin);
                     } catch (ClassNotFoundException ignored) {
-                        if (this.serverManager.getVersion().isNewerThanOrEquals(ServerVersion.V_1_20_5)) {
-                            // register instant-login listener for 1.20.5+
-                            Bukkit.getPluginManager().registerEvents(new InternalBukkitLoginListener(), plugin);
-                        } else {
-                            Bukkit.getPluginManager().registerEvents(new InternalBukkitListener(plugin), plugin);
-                        }
+                        Bukkit.getPluginManager().registerEvents(new InternalBukkitLoginListener(), plugin);
                     }
 
                     if (lateBind) {
@@ -266,7 +254,6 @@ public class SpigotPacketEventsBuilder {
             private void checkCompatibility() {
                 // PacketEvents is now enabled, we can now check
                 ViaVersionUtil.checkIfViaIsPresent();
-                ProtocolSupportUtil.isAvailable(); // load
                 //If ViaVersion is present, it must be 4.5.0 or higher
                 Plugin viaPlugin = Bukkit.getPluginManager().getPlugin("ViaVersion");
                 if (viaPlugin != null) {

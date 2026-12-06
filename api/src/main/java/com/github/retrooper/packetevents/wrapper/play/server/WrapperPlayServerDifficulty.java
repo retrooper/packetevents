@@ -19,7 +19,6 @@
 package com.github.retrooper.packetevents.wrapper.play.server;
 
 import com.github.retrooper.packetevents.event.PacketSendEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.world.Difficulty;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
@@ -41,27 +40,14 @@ public class WrapperPlayServerDifficulty extends PacketWrapper<WrapperPlayServer
 
     @Override
     public void read() {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_6)) {
-            this.difficulty = this.readEnum(Difficulty.class);
-        } else {
-            this.difficulty = Difficulty.getById(this.readUnsignedByte());
-        }
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_14)) {
-            locked = readBoolean();
-        }
-        //TODO: On 1.8 locked theoretically is true? Confirm
+        this.difficulty = this.readEnum(Difficulty.class);
+        locked = readBoolean();
     }
 
     @Override
     public void write() {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_6)) {
-            this.writeEnum(this.difficulty);
-        } else {
-            this.writeByte(this.difficulty.getId());
-        }
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_14)) {
-            writeBoolean(locked);
-        }
+        this.writeEnum(this.difficulty);
+        writeBoolean(locked);
     }
 
     @Override

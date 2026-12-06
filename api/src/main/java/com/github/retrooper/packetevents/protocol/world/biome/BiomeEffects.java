@@ -18,7 +18,6 @@
 
 package com.github.retrooper.packetevents.protocol.world.biome;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.color.Color;
 import com.github.retrooper.packetevents.protocol.nbt.NBT;
 import com.github.retrooper.packetevents.protocol.nbt.NBTByte;
@@ -68,7 +67,7 @@ public class BiomeEffects {
                 Color grassColor = compound.getOrNull("grass_color", NbtCodecs.RGB_COLOR, wrapper);
                 GrassColorModifier grassColorModifier = compound.getOr("grass_color_modifier", GrassColorModifier.CODEC, GrassColorModifier.NONE, wrapper);
 
-                Color dryFoliageColor = null;
+                Color dryFoliageColor = compound.getOrNull("dry_foliage_color", NbtCodecs.RGB_COLOR, wrapper);
                 Color fogColor = null;
                 Color waterFogColor = null;
                 Color skyColor = null;
@@ -78,42 +77,22 @@ public class BiomeEffects {
                 AdditionsSettings additionsSound = null;
                 float musicVolume;
                 RandomWeightedList<MusicSettings> music;
-                if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_11)) {
-                    dryFoliageColor = compound.getOrNull("dry_foliage_color", NbtCodecs.RGB_COLOR, wrapper);
-                    if (attributes != null) {
-                        // set legacy fields using new attribute values (if present)
-                        fogColor = attributes.getOrDefault(EnvironmentAttributes.VISUAL_FOG_COLOR);
-                        waterFogColor = attributes.getOrDefault(EnvironmentAttributes.VISUAL_WATER_FOG_COLOR);
-                        skyColor = attributes.getOrDefault(EnvironmentAttributes.VISUAL_SKY_COLOR);
-                        List<ParticleSettings> particles = attributes.getOrDefault(EnvironmentAttributes.VISUAL_AMBIENT_PARTICLES);
-                        particle = particles.isEmpty() ? null : particles.get(0);
-                        AmbientSounds ambientSounds = attributes.getOrDefault(EnvironmentAttributes.AUDIO_AMBIENT_SOUNDS);
-                        ambientSound = ambientSounds.getLoop();
-                        moodSound = ambientSounds.getMood();
-                        additionsSound = ambientSounds.getAdditions().isEmpty() ? null : ambientSounds.getAdditions().get(0);
-                        musicVolume = attributes.getOrDefault(EnvironmentAttributes.AUDIO_MUSIC_VOLUME);
-                        music = attributes.getOrDefault(EnvironmentAttributes.AUDIO_BACKGROUND_MUSIC).asList();
-                    } else {
-                        musicVolume = FALLBACK_MUSIC_VOLUME;
-                        music = new RandomWeightedList<>();
-                    }
+                if (attributes != null) {
+                    // set legacy fields using new attribute values (if present)
+                    fogColor = attributes.getOrDefault(EnvironmentAttributes.VISUAL_FOG_COLOR);
+                    waterFogColor = attributes.getOrDefault(EnvironmentAttributes.VISUAL_WATER_FOG_COLOR);
+                    skyColor = attributes.getOrDefault(EnvironmentAttributes.VISUAL_SKY_COLOR);
+                    List<ParticleSettings> particles = attributes.getOrDefault(EnvironmentAttributes.VISUAL_AMBIENT_PARTICLES);
+                    particle = particles.isEmpty() ? null : particles.get(0);
+                    AmbientSounds ambientSounds = attributes.getOrDefault(EnvironmentAttributes.AUDIO_AMBIENT_SOUNDS);
+                    ambientSound = ambientSounds.getLoop();
+                    moodSound = ambientSounds.getMood();
+                    additionsSound = ambientSounds.getAdditions().isEmpty() ? null : ambientSounds.getAdditions().get(0);
+                    musicVolume = attributes.getOrDefault(EnvironmentAttributes.AUDIO_MUSIC_VOLUME);
+                    music = attributes.getOrDefault(EnvironmentAttributes.AUDIO_BACKGROUND_MUSIC).asList();
                 } else {
-                    fogColor = compound.getOrThrow("fog_color", NbtCodecs.RGB_COLOR, wrapper);
-                    waterFogColor = compound.getOrThrow("water_fog_color", NbtCodecs.RGB_COLOR, wrapper);
-                    skyColor = compound.getOrThrow("sky_color", NbtCodecs.RGB_COLOR, wrapper);
-                    particle = compound.getOrNull("particle", ParticleSettings.CODEC, wrapper);
-                    ambientSound = compound.getOrNull("ambient_sound", Sound.CODEC, wrapper);
-                    moodSound = compound.getOrNull("mood_sound", MoodSettings.CODEC, wrapper);
-                    additionsSound = compound.getOrNull("additions_sound", AdditionsSettings.CODEC, wrapper);
-
-                    if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_4)) {
-                        musicVolume = compound.getOr("music_volume", NbtCodecs.FLOAT, FALLBACK_MUSIC_VOLUME, wrapper);
-                        music = compound.getOrSupply("music", MusicSettings.LIST_CODEC, RandomWeightedList::new, wrapper);
-                    } else {
-                        MusicSettings entry = compound.getOrNull("music", MusicSettings.CODEC, wrapper);
-                        music = entry != null ? new RandomWeightedList<>(entry, 1) : new RandomWeightedList<>();
-                        musicVolume = FALLBACK_MUSIC_VOLUME;
-                    }
+                    musicVolume = FALLBACK_MUSIC_VOLUME;
+                    music = new RandomWeightedList<>();
                 }
 
                 if (fogColor == null) {
@@ -142,35 +121,8 @@ public class BiomeEffects {
                 if (value.grassColorModifier != GrassColorModifier.NONE) {
                     compound.set("grass_color_modifier", value.grassColorModifier, GrassColorModifier.CODEC, wrapper);
                 }
-                if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_11)) {
-                    if (value.dryFoliageColor != null) {
-                        compound.set("dry_foliage_color", value.dryFoliageColor, NbtCodecs.RGB_COLOR, wrapper);
-                    }
-                } else {
-                    compound.set("fog_color", value.fogColor, NbtCodecs.RGB_COLOR, wrapper);
-                    compound.set("water_fog_color", value.waterFogColor, NbtCodecs.RGB_COLOR, wrapper);
-                    compound.set("sky_color", value.skyColor, NbtCodecs.RGB_COLOR, wrapper);
-                    if (value.particle != null) {
-                        compound.set("particle", value.particle, ParticleSettings.CODEC, wrapper);
-                    }
-                    if (value.ambientSound != null) {
-                        compound.set("ambient_sound", value.ambientSound, Sound.CODEC, wrapper);
-                    }
-                    if (value.moodSound != null) {
-                        compound.set("mood_sound", value.moodSound, MoodSettings.CODEC, wrapper);
-                    }
-                    if (value.additionsSound != null) {
-                        compound.set("additions_sound", value.additionsSound, AdditionsSettings.CODEC, wrapper);
-                    }
-                    if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_4)) {
-                        compound.set("music_volume", value.musicVolume, NbtCodecs.FLOAT, wrapper);
-                        compound.set("music", value.music, MusicSettings.LIST_CODEC, wrapper);
-                    } else {
-                        if (!value.music.isEmpty()) {
-                            RandomWeightedList.Entry<MusicSettings> entry = value.music.getEntries().get(0);
-                            compound.set("music", entry.getData(), MusicSettings.CODEC, wrapper);
-                        }
-                    }
+                if (value.dryFoliageColor != null) {
+                    compound.set("dry_foliage_color", value.dryFoliageColor, NbtCodecs.RGB_COLOR, wrapper);
                 }
             }
         }.codec();
@@ -432,16 +384,14 @@ public class BiomeEffects {
         public static final NbtCodec<ParticleSettings> CODEC = new NbtMapCodec<ParticleSettings>() {
             @Override
             public ParticleSettings decode(NBTCompound compound, PacketWrapper<?> wrapper) throws NbtCodecException {
-                String key = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_11) ? "particle" : "options";
-                Particle<?> particle = Particle.CODEC.decode(compound.getTagOrThrow(key), wrapper);
+                Particle<?> particle = Particle.CODEC.decode(compound.getTagOrThrow("particle"), wrapper);
                 float probability = compound.getNumberTagOrThrow("probability").getAsFloat();
                 return new ParticleSettings(particle, probability);
             }
 
             @Override
             public void encode(NBTCompound compound, PacketWrapper<?> wrapper, ParticleSettings value) throws NbtCodecException {
-                String key = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_11) ? "particle" : "options";
-                compound.set(key, value.particle, Particle.CODEC, wrapper);
+                compound.set("particle", value.particle, Particle.CODEC, wrapper);
                 compound.setTag("probability", new NBTFloat(value.probability));
             }
         }.codec();

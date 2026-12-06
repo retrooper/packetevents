@@ -18,7 +18,6 @@
 
 package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.entity.type.EntityType;
 import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
 import com.github.retrooper.packetevents.protocol.mapper.MappedEntitySet;
@@ -123,16 +122,9 @@ public class ItemEquippable {
         boolean dispensable = wrapper.readBoolean();
         boolean swappable = wrapper.readBoolean();
         boolean damageOnHurt = wrapper.readBoolean();
-        boolean equipOnInteract = false;
-        boolean canBeSheared = false;
-        Sound shearingSound = Sounds.ITEM_SHEARS_SNIP;
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_5)) {
-            equipOnInteract = wrapper.readBoolean();
-            if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_6)) {
-                canBeSheared = wrapper.readBoolean();
-                shearingSound = Sound.read(wrapper);
-            }
-        }
+        boolean equipOnInteract = wrapper.readBoolean();
+        boolean canBeSheared = wrapper.readBoolean();
+        Sound shearingSound = Sound.read(wrapper);
         return new ItemEquippable(slot, equipSound, assetId,
                 cameraOverlay, allowedEntities, dispensable, swappable,
                 damageOnHurt, equipOnInteract, canBeSheared, shearingSound);
@@ -147,13 +139,9 @@ public class ItemEquippable {
         wrapper.writeBoolean(equippable.dispensable);
         wrapper.writeBoolean(equippable.swappable);
         wrapper.writeBoolean(equippable.damageOnHurt);
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_5)) {
-            wrapper.writeBoolean(equippable.equipOnInteract);
-            if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_6)) {
-                wrapper.writeBoolean(equippable.canBeSheared);
-                Sound.write(wrapper, equippable.shearingSound);
-            }
-        }
+        wrapper.writeBoolean(equippable.equipOnInteract);
+        wrapper.writeBoolean(equippable.canBeSheared);
+        Sound.write(wrapper, equippable.shearingSound);
     }
 
     public EquipmentSlot getSlot() {

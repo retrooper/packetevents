@@ -48,19 +48,9 @@ public class WrapperPlayClientUpdateSign extends PacketWrapper<WrapperPlayClient
 
     @Override
     public void read() {
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_8)) {
-            this.blockPosition = new Vector3i(readLong(), this.serverVersion);
-        } else {
-            int x = readInt();
-            int y = readShort();
-            int z = readInt();
-            this.blockPosition = new Vector3i(x, y, z);
-        }
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_20)
-                && this.serverVersion.isOlderThan(ServerVersion.V_26_3)) {
+        this.blockPosition = new Vector3i(readLong(), this.serverVersion);
+        if (this.serverVersion.isOlderThan(ServerVersion.V_26_3)) {
             this.isFrontText = this.readBoolean();
-        } else {
-            this.isFrontText = true;
         }
         textLines = new String[4];
         for (int i = 0; i < 4; i++) {
@@ -73,16 +63,9 @@ public class WrapperPlayClientUpdateSign extends PacketWrapper<WrapperPlayClient
 
     @Override
     public void write() {
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_8)) {
-            long positionVector = blockPosition.getSerializedPosition(this.serverVersion);
-            writeLong(positionVector);
-        } else {
-            writeInt(blockPosition.x);
-            writeShort(blockPosition.y);
-            writeInt(blockPosition.z);
-        }
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_20)
-                && this.serverVersion.isOlderThan(ServerVersion.V_26_3)) {
+        long positionVector = blockPosition.getSerializedPosition(this.serverVersion);
+        writeLong(positionVector);
+        if (this.serverVersion.isOlderThan(ServerVersion.V_26_3)) {
             writeBoolean(isFrontText);
         }
         for (int i = 0; i < 4; i++) {

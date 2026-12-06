@@ -18,7 +18,6 @@
 
 package com.github.retrooper.packetevents.protocol.color;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.nbt.NBT;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.util.NbtCodec;
@@ -51,10 +50,7 @@ public class Color implements RGBLike {
 
         @Override
         public NBT encode(PacketWrapper<?> wrapper, Color value) throws NbtCodecException {
-            if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-                return INT_CODEC.encode(wrapper, value);
-            }
-            return FLOATS_CODEC.encode(wrapper, value);
+            return INT_CODEC.encode(wrapper, value);
         }
     };
 

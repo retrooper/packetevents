@@ -412,7 +412,7 @@ public class AdventureNBTSerializer implements ComponentSerializer<Component, Co
                 writer.writeUTF("storage", storage.asString());
             }
         } else if (component instanceof ObjectComponent) {
-            if (BackwardCompatUtil.IS_4_25_0_OR_NEWER && this.version.isNewerThanOrEquals(ClientVersion.V_1_21_9)) {
+            if (BackwardCompatUtil.IS_4_25_0_OR_NEWER) {
                 // object contents
                 ObjectContents objectContents = ((ObjectComponent) component).contents();
                 if (objectContents instanceof PlayerHeadObjectContents) {
@@ -458,7 +458,6 @@ public class AdventureNBTSerializer implements ComponentSerializer<Component, Co
         return writer.compound;
     }
 
-    // -------------------- Style --------------------
     @Deprecated
     public @NotNull Style deserializeStyle(NBTCompound input) {
         return this.deserializeStyle(input, PacketWrapper.createDummyWrapper(this.version));
@@ -493,28 +492,25 @@ public class AdventureNBTSerializer implements ComponentSerializer<Component, Co
         String insertion = reader.getUTF("insertion");
         if (insertion != null) style.insertion(insertion);
 
-        boolean modernEvents = this.version.isNewerThanOrEquals(ClientVersion.V_1_21_5);
-        NBTReader clickEvent = reader.child(modernEvents ? "click_event" : "clickEvent");
+        NBTReader clickEvent = reader.child("click_event");
         if (clickEvent != null) {
             ClickEvent.Action action = clickEvent.readUTF("action", ClickEvent.Action.NAMES::value);
             ClickEvent value;
             switch (action.toString()) {
                 case "open_url":
-                    value = ClickEvent.openUrl(clickEvent.readUTF(modernEvents ? "url" : "value", Function.identity()));
+                    value = ClickEvent.openUrl(clickEvent.readUTF("url", Function.identity()));
                     break;
                 case "open_file":
-                    value = ClickEvent.openFile(clickEvent.readUTF(modernEvents ? "path" : "value", Function.identity()));
+                    value = ClickEvent.openFile(clickEvent.readUTF("path", Function.identity()));
                     break;
                 case "run_command":
-                    value = ClickEvent.runCommand(clickEvent.readUTF(modernEvents ? "command" : "value", Function.identity()));
+                    value = ClickEvent.runCommand(clickEvent.readUTF("command", Function.identity()));
                     break;
                 case "suggest_command":
-                    value = ClickEvent.suggestCommand(clickEvent.readUTF(modernEvents ? "command" : "value", Function.identity()));
+                    value = ClickEvent.suggestCommand(clickEvent.readUTF("command", Function.identity()));
                     break;
                 case "change_page":
-                    value = ClickEvent.changePage(modernEvents
-                            ? clickEvent.readNumber("page", Number::intValue)
-                            : clickEvent.readUTF("value", Integer::parseInt));
+                    value = ClickEvent.changePage(clickEvent.readNumber("page", Number::intValue));
                     break;
                 case "copy_to_clipboard":
                     value = ClickEvent.copyToClipboard(clickEvent.readUTF("value", Function.identity()));
@@ -534,31 +530,24 @@ public class AdventureNBTSerializer implements ComponentSerializer<Component, Co
             style.clickEvent(value);
         }
 
-        NBTReader hoverEvent = reader.child(modernEvents ? "hover_event" : "hoverEvent");
+        NBTReader hoverEvent = reader.child("hover_event");
         if (hoverEvent != null) {
             HoverEvent.Action action = hoverEvent.readUTF("action", HoverEvent.Action.NAMES::value);
             switch (action.toString()) {
                 case "show_text":
-                    style.hoverEvent(HoverEvent.showText(hoverEvent.read(modernEvents ? "value" : "contents",
+                    style.hoverEvent(HoverEvent.showText(hoverEvent.read("value",
                             tag -> this.deserialize(tag, wrapper))));
                     break;
                 case "show_item":
-                    if (!modernEvents && hoverEvent.type("contents") == NBTType.STRING) {
-                        style.hoverEvent(HoverEvent.showItem(hoverEvent.readUTF("contents", Key::key), 1));
-                        break;
-                    }
-
-                    NBTReader item = modernEvents ? hoverEvent : hoverEvent.child("contents");
-                    if (item == null) break;
-                    Key itemId = item.readUTF("id", Key::key);
-                    Integer count = item.readNumber("count", Number::intValue);
+                    Key itemId = hoverEvent.readUTF("id", Key::key);
+                    Integer count = hoverEvent.readNumber("count", Number::intValue);
                     int nonNullCount = count == null ? 1 : count;
 
-                    BinaryTagHolder tag = item.readUTF("tag", BinaryTagHolder::binaryTagHolder);
+                    BinaryTagHolder tag = hoverEvent.readUTF("tag", BinaryTagHolder::binaryTagHolder);
                     if (tag != null || !BackwardCompatUtil.IS_4_17_0_OR_NEWER) {
                         style.hoverEvent(HoverEvent.showItem(itemId, nonNullCount, tag));
                     } else {
-                        Map<Key, DataComponentValue> components = item.readCompound("components", nbt -> {
+                        Map<Key, DataComponentValue> components = hoverEvent.readCompound("components", nbt -> {
                             Map<Key, DataComponentValue> map = new HashMap<>(nbt.size());
                             for (Map.Entry<String, NBT> entry : nbt.getTags().entrySet()) {
                                 if (entry.getKey().startsWith("!")) { // removed component
@@ -576,13 +565,10 @@ public class AdventureNBTSerializer implements ComponentSerializer<Component, Co
                     }
                     break;
                 case "show_entity":
-                    NBTReader entity = modernEvents ? hoverEvent : hoverEvent.child("contents");
-                    if (entity != null) {
-                        style.hoverEvent(HoverEvent.showEntity(
-                                entity.readUTF(modernEvents ? "id" : "type", Key::key),
-                                entity.read(modernEvents ? "uuid" : "id", NbtCodecs.LENIENT_UUID),
-                                entity.read("name", name -> this.deserialize(name, wrapper))));
-                    }
+                    style.hoverEvent(HoverEvent.showEntity(
+                            hoverEvent.readUTF("id", Key::key),
+                            hoverEvent.read("uuid", NbtCodecs.LENIENT_UUID),
+                            hoverEvent.read("name", name -> this.deserialize(name, wrapper))));
                     break;
             }
         }
@@ -623,70 +609,60 @@ public class AdventureNBTSerializer implements ComponentSerializer<Component, Co
 
         ClickEvent clickEvent = style.clickEvent();
         if (clickEvent != null) {
-            boolean modern = this.version.isNewerThanOrEquals(ClientVersion.V_1_21_5);
-            NBTWriter child = writer.child(modern ? "click_event" : "clickEvent");
+            NBTWriter child = writer.child("click_event");
             child.writeUTF("action", clickEvent.action().toString());
-            if (!modern) {
-                if (clickEvent.action() != ClickEvent.Action.CHANGE_PAGE) {
+            switch (clickEvent.action().name().toLowerCase(Locale.ROOT)) {
+                case "open_url":
+                    child.writeUTF("url", AdventureSupportUtil.getStringValue(clickEvent));
+                    break;
+                case "open_file":
+                    child.writeUTF("path", AdventureSupportUtil.getStringValue(clickEvent));
+                    break;
+                case "run_command":
+                case "suggest_command":
+                    child.writeUTF("command", AdventureSupportUtil.getStringValue(clickEvent));
+                    break;
+                case "change_page":
+                    child.writeInt("page", AdventureSupportUtil.getIntValue(clickEvent));
+                    break;
+                case "copy_to_clipboard":
                     child.writeUTF("value", AdventureSupportUtil.getStringValue(clickEvent));
-                } else {
-                    child.writeUTF("value", Integer.toString(AdventureSupportUtil.getIntValue(clickEvent)));
-                }
-            } else {
-                switch (clickEvent.action().name().toLowerCase(Locale.ROOT)) {
-                    case "open_url":
-                        child.writeUTF("url", AdventureSupportUtil.getStringValue(clickEvent));
-                        break;
-                    case "open_file":
-                        child.writeUTF("path", AdventureSupportUtil.getStringValue(clickEvent));
-                        break;
-                    case "run_command":
-                    case "suggest_command":
-                        child.writeUTF("command", AdventureSupportUtil.getStringValue(clickEvent));
-                        break;
-                    case "change_page":
-                        child.writeInt("page", AdventureSupportUtil.getIntValue(clickEvent));
-                        break;
-                    case "copy_to_clipboard":
-                        child.writeUTF("value", AdventureSupportUtil.getStringValue(clickEvent));
-                        break;
-                    case "show_dialog":
-                        Dialog dialog = (Dialog) ((ClickEvent.Payload.Dialog) clickEvent.payload()).dialog();
-                        child.write("dialog", Dialog.encode(wrapper, dialog));
-                        break;
-                    case "custom":
-                        ClickEvent.Payload.Custom customPayload = (ClickEvent.Payload.Custom) clickEvent.payload();
-                        child.writeUTF("id", customPayload.key().asString());
-                        BinaryTagHolder nbtHolder = customPayload.nbt();
-                        if (nbtHolder instanceof NbtTagHolder) {
-                            NBT payloadTag = ((NbtTagHolder) nbtHolder).getTag();
-                            // nbt end tag means there is no payload
-                            if (!(payloadTag instanceof NBTEnd)) {
-                                child.write("payload", payloadTag);
-                            }
-                        } else if (nbtHolder != null) {
-                            String nbtString = nbtHolder.string();
-                            // as adventure doesn't want to make the nbt payload nullable (though it actually is),
-                            // we use an empty nbt string to mark a null payload
-                            if (!nbtString.isEmpty()) {
-                                child.write("payload", AdventureNbtUtil.fromString(nbtString));
-                            }
+                    break;
+                case "show_dialog":
+                    Dialog dialog = (Dialog) ((ClickEvent.Payload.Dialog) clickEvent.payload()).dialog();
+                    child.write("dialog", Dialog.encode(wrapper, dialog));
+                    break;
+                case "custom":
+                    ClickEvent.Payload.Custom customPayload = (ClickEvent.Payload.Custom) clickEvent.payload();
+                    child.writeUTF("id", customPayload.key().asString());
+                    BinaryTagHolder nbtHolder = customPayload.nbt();
+                    if (nbtHolder instanceof NbtTagHolder) {
+                        NBT payloadTag = ((NbtTagHolder) nbtHolder).getTag();
+                        // nbt end tag means there is no payload
+                        if (!(payloadTag instanceof NBTEnd)) {
+                            child.write("payload", payloadTag);
                         }
-                        break;
-                    default:
-                        throw new UnsupportedOperationException("Unsupported clickevent: " + clickEvent);
-                }
+                    } else if (nbtHolder != null) {
+                        String nbtString = nbtHolder.string();
+                        // as adventure doesn't want to make the nbt payload nullable (though it actually is),
+                        // we use an empty nbt string to mark a null payload
+                        if (!nbtString.isEmpty()) {
+                            child.write("payload", AdventureNbtUtil.fromString(nbtString));
+                        }
+                    }
+                    break;
+                default:
+                    throw new UnsupportedOperationException("Unsupported clickevent: " + clickEvent);
             }
         }
 
         HoverEvent<?> hoverEvent = style.hoverEvent();
         if (hoverEvent != null) {
-            boolean modern = this.version.isNewerThanOrEquals(ClientVersion.V_1_21_5);
-            NBTWriter child = writer.child(modern ? "hover_event" : "hoverEvent");
+            NBTWriter child = writer.child("hover_event");
             child.writeUTF("action", hoverEvent.action().toString());
             switch (hoverEvent.action().toString()) {
                 case "show_text":
-                    child.write(modern ? "value" : "contents", this.serialize((Component) hoverEvent.value(), wrapper));
+                    child.write("value", this.serialize((Component) hoverEvent.value(), wrapper));
                     break;
                 case "show_item":
                     HoverEvent.ShowItem item = (HoverEvent.ShowItem) hoverEvent.value();
@@ -695,54 +671,45 @@ public class AdventureNBTSerializer implements ComponentSerializer<Component, Co
                     BinaryTagHolder nbt = item.nbt();
                     boolean emptyComps = !BackwardCompatUtil.IS_4_17_0_OR_NEWER || item.dataComponents().isEmpty();
 
-                    // "modern" item stacks are no longer allowed to be inlined
-                    if (!modern && count == 1 && nbt == null && emptyComps) {
-                        child.writeUTF("contents", itemId.asString());
-                    } else {
-                        NBTWriter itemNBT = modern ? child : child.child("contents");
-                        itemNBT.writeUTF("id", itemId.asString());
-                        if (!modern || count != 1) {
-                            itemNBT.writeInt("count", count);
-                        }
-                        if (nbt != null) {
-                            itemNBT.writeUTF("tag", nbt.string());
-                        }
-                        if (!emptyComps) {
-                            NBTWriter compsNbt = itemNBT.child("components");
-                            for (Map.Entry<Key, DataComponentValue> entry : item.dataComponents().entrySet()) {
-                                if (entry.getValue() == DataComponentValue.removed()) {
-                                    // I don't think value matters here
-                                    compsNbt.writeCompound("!" + entry.getKey(), new NBTCompound());
-                                    continue;
-                                }
-                                if (entry.getValue() instanceof NbtTagHolder) {
-                                    NBT compNbt = ((NbtTagHolder) entry.getValue()).getTag();
-                                    compsNbt.write(entry.getKey().toString(), compNbt);
-                                } else if (entry.getValue() instanceof DataComponentValue.TagSerializable) {
-                                    DataComponentValue.TagSerializable tagSerializable = (DataComponentValue.TagSerializable) entry.getValue();
-                                    NBT tag = AdventureNbtUtil.fromString(tagSerializable.asBinaryTag().string());
-                                    compsNbt.write(entry.getKey().toString(), tag);
-                                } else if (entry.getValue() instanceof GsonDataComponentValue) {
-                                    // there is no way to recover 100% of the actual information
-                                    // without implementing JSON data serialization for every
-                                    // available component
-                                    JsonElement element = ((GsonDataComponentValue) entry.getValue()).element();
-                                    compsNbt.write(entry.getKey().toString(), NBTCodec.jsonToNBT(element));
-                                }
-                                // else: unsupported entry component value, skip
+                    child.writeUTF("id", itemId.asString());
+                    if (count != 1) {
+                        child.writeInt("count", count);
+                    }
+                    if (nbt != null) {
+                        child.writeUTF("tag", nbt.string());
+                    }
+                    if (!emptyComps) {
+                        NBTWriter compsNbt = child.child("components");
+                        for (Map.Entry<Key, DataComponentValue> entry : item.dataComponents().entrySet()) {
+                            if (entry.getValue() == DataComponentValue.removed()) {
+                                // I don't think value matters here
+                                compsNbt.writeCompound("!" + entry.getKey(), new NBTCompound());
+                                continue;
                             }
+                            if (entry.getValue() instanceof NbtTagHolder) {
+                                NBT compNbt = ((NbtTagHolder) entry.getValue()).getTag();
+                                compsNbt.write(entry.getKey().toString(), compNbt);
+                            } else if (entry.getValue() instanceof DataComponentValue.TagSerializable) {
+                                DataComponentValue.TagSerializable tagSerializable = (DataComponentValue.TagSerializable) entry.getValue();
+                                NBT tag = AdventureNbtUtil.fromString(tagSerializable.asBinaryTag().string());
+                                compsNbt.write(entry.getKey().toString(), tag);
+                            } else if (entry.getValue() instanceof GsonDataComponentValue) {
+                                // there is no way to recover 100% of the actual information
+                                // without implementing JSON data serialization for every
+                                // available component
+                                JsonElement element = ((GsonDataComponentValue) entry.getValue()).element();
+                                compsNbt.write(entry.getKey().toString(), NBTCodec.jsonToNBT(element));
+                            }
+                            // else: unsupported entry component value, skip
                         }
                     }
                     break;
                 case "show_entity":
                     HoverEvent.ShowEntity showEntity = (HoverEvent.ShowEntity) hoverEvent.value();
-                    NBTWriter entity = modern ? child : child.child("contents");
-                    if (entity != null) {
-                        entity.writeUTF(modern ? "id" : "type", showEntity.type().asString());
-                        entity.writeIntArray(modern ? "uuid" : "id", UniqueIdUtil.toIntArray(showEntity.id()));
-                        if (showEntity.name() != null) {
-                            entity.write("name", this.serialize(showEntity.name(), wrapper));
-                        }
+                    child.writeUTF("id", showEntity.type().asString());
+                    child.writeIntArray("uuid", UniqueIdUtil.toIntArray(showEntity.id()));
+                    if (showEntity.name() != null) {
+                        child.write("name", this.serialize(showEntity.name(), wrapper));
                     }
                     break;
             }
@@ -750,9 +717,7 @@ public class AdventureNBTSerializer implements ComponentSerializer<Component, Co
 
         return writer.compound;
     }
-    // -------------------------------------------------
 
-    // ------------------- TextColor -------------------
     private @Nullable TextColor deserializeColor(final @NotNull String value) {
         final TextColor color;
         if (value.startsWith(TextColor.HEX_PREFIX)) {
@@ -776,9 +741,7 @@ public class AdventureNBTSerializer implements ComponentSerializer<Component, Co
             return String.format(Locale.ROOT, "%c%06X", TextColor.HEX_CHARACTER, value.value());
         }
     }
-    // -------------------------------------------------
 
-    // ---------------- Component List -----------------
     private @NotNull List<Component> deserializeComponentList(List<?> value, PacketWrapper<?> wrapper) {
         if (value.isEmpty()) return Collections.emptyList();
 
@@ -797,9 +760,7 @@ public class AdventureNBTSerializer implements ComponentSerializer<Component, Co
         }
         return components;
     }
-    // -------------------------------------------------
 
-    // ------------ TranslationArgument List ------------
     private @NotNull List<TranslationArgument> deserializeTranslationArgumentList(List<?> value, PacketWrapper<?> wrapper) {
         if (value.isEmpty()) return Collections.emptyList();
 
@@ -826,7 +787,6 @@ public class AdventureNBTSerializer implements ComponentSerializer<Component, Co
         }
         return arguments;
     }
-    // -------------------------------------------------
 
     static class NBTReader {
 

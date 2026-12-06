@@ -19,7 +19,6 @@
 package com.github.retrooper.packetevents.wrapper.play.client;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 
@@ -45,30 +44,14 @@ public class WrapperPlayClientClickWindowButton extends PacketWrapper<WrapperPla
 
     @Override
     public void read() {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-            this.windowID = this.readContainerId();
-            this.buttonID = this.readVarInt();
-        } else if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_20_5)) {
-            this.windowID = this.readVarInt();
-            this.buttonID = this.readVarInt();
-        } else {
-            this.windowID = this.readByte();
-            this.buttonID = this.readByte();
-        }
+        this.windowID = this.readContainerId();
+        this.buttonID = this.readVarInt();
     }
 
     @Override
     public void write() {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-            this.writeContainerId(this.windowID);
-            this.writeVarInt(this.buttonID);
-        } else if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_20_5)) {
-            this.writeVarInt(this.windowID);
-            this.writeVarInt(this.buttonID);
-        } else {
-            this.writeByte(this.windowID);
-            this.writeByte(this.buttonID);
-        }
+        this.writeContainerId(this.windowID);
+        this.writeVarInt(this.buttonID);
     }
 
     @Override

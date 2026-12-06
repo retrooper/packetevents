@@ -18,7 +18,6 @@
 
 package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.protocol.potion.PotionEffect;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
@@ -77,27 +76,13 @@ public class FoodProperties {
         int nutrition = wrapper.readVarInt();
         float saturation = wrapper.readFloat();
         boolean canAlwaysEat = wrapper.readBoolean();
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-            return new FoodProperties(nutrition, saturation, canAlwaysEat);
-        }
-        float eatSeconds = wrapper.readFloat();
-        ItemStack usingConvertsTo = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21)
-                ? wrapper.readOptional(PacketWrapper::readItemStack) : null;
-        List<PossibleEffect> effects = wrapper.readList(PossibleEffect::read);
-        return new FoodProperties(nutrition, saturation, canAlwaysEat, eatSeconds, effects, usingConvertsTo);
+        return new FoodProperties(nutrition, saturation, canAlwaysEat);
     }
 
     public static void write(PacketWrapper<?> wrapper, FoodProperties props) {
         wrapper.writeVarInt(props.nutrition);
         wrapper.writeFloat(props.saturation);
         wrapper.writeBoolean(props.canAlwaysEat);
-        if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_21_2)) {
-            wrapper.writeFloat(props.eatSeconds);
-            if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21)) {
-                wrapper.writeOptional(props.usingConvertsTo, PacketWrapper::writeItemStack);
-            }
-            wrapper.writeList(props.effects, PossibleEffect::write);
-        }
     }
 
     public int getNutrition() {

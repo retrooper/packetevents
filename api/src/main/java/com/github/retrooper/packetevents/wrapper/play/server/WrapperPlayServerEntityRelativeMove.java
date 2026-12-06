@@ -33,7 +33,6 @@ import org.jetbrains.annotations.ApiStatus;
 public class WrapperPlayServerEntityRelativeMove extends PacketWrapper<WrapperPlayServerEntityRelativeMove> {
 
     private static final double MODERN_DELTA_DIVISOR = 4096.0;
-    private static final double LEGACY_DELTA_DIVISOR = 32.0;
 
     private int entityID;
     /**
@@ -96,15 +95,9 @@ public class WrapperPlayServerEntityRelativeMove extends PacketWrapper<WrapperPl
             this.deltaY = totalDelta.y;
             this.deltaZ = totalDelta.z;
         } else {
-            if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_9)) {
-                this.deltaX = this.readShort() / MODERN_DELTA_DIVISOR;
-                this.deltaY = this.readShort() / MODERN_DELTA_DIVISOR;
-                this.deltaZ = this.readShort() / MODERN_DELTA_DIVISOR;
-            } else {
-                this.deltaX = this.readByte() / LEGACY_DELTA_DIVISOR;
-                this.deltaY = this.readByte() / LEGACY_DELTA_DIVISOR;
-                this.deltaZ = this.readByte() / LEGACY_DELTA_DIVISOR;
-            }
+            this.deltaX = this.readShort() / MODERN_DELTA_DIVISOR;
+            this.deltaY = this.readShort() / MODERN_DELTA_DIVISOR;
+            this.deltaZ = this.readShort() / MODERN_DELTA_DIVISOR;
             this.onGround = this.readBoolean();
         }
     }
@@ -117,15 +110,9 @@ public class WrapperPlayServerEntityRelativeMove extends PacketWrapper<WrapperPl
             this.writeVarInt((delta.getStepCount() << 1) | (this.onGround ? 1 : 0)); // properties
             VecDelta.write(this, delta);
         } else {
-            if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_9)) {
-                this.writeShort((short) (this.deltaX * MODERN_DELTA_DIVISOR));
-                this.writeShort((short) (this.deltaY * MODERN_DELTA_DIVISOR));
-                this.writeShort((short) (this.deltaZ * MODERN_DELTA_DIVISOR));
-            } else {
-                this.writeByte((byte) (this.deltaX * LEGACY_DELTA_DIVISOR));
-                this.writeByte((byte) (this.deltaY * LEGACY_DELTA_DIVISOR));
-                this.writeByte((byte) (this.deltaZ * LEGACY_DELTA_DIVISOR));
-            }
+            this.writeShort((short) (this.deltaX * MODERN_DELTA_DIVISOR));
+            this.writeShort((short) (this.deltaY * MODERN_DELTA_DIVISOR));
+            this.writeShort((short) (this.deltaZ * MODERN_DELTA_DIVISOR));
             this.writeBoolean(this.onGround);
         }
     }

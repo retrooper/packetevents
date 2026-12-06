@@ -18,7 +18,6 @@
 
 package com.github.retrooper.packetevents.protocol.recipe;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.recipe.data.RecipeData;
 import com.github.retrooper.packetevents.resources.ResourceLocation;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
@@ -51,15 +50,8 @@ public class Recipe<T extends RecipeData> {
     }
 
     public static Recipe<?> read(PacketWrapper<?> wrapper) {
-        ResourceLocation key;
-        RecipeSerializer<?> serializer;
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_20_5)) {
-            key = wrapper.readIdentifier();
-            serializer = wrapper.readMappedEntity(RecipeSerializers::getById);
-        } else {
-            serializer = RecipeSerializers.getByName(wrapper.readIdentifier().toString());
-            key = wrapper.readIdentifier();
-        }
+        ResourceLocation key = wrapper.readIdentifier();
+        RecipeSerializer<?> serializer = wrapper.readMappedEntity(RecipeSerializers::getById);
         return read(wrapper, key, serializer);
     }
 
@@ -73,13 +65,8 @@ public class Recipe<T extends RecipeData> {
     }
 
     public static <T extends RecipeData> void write(PacketWrapper<?> wrapper, Recipe<T> recipe) {
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_20_5)) {
-            wrapper.writeIdentifier(recipe.key);
-            wrapper.writeMappedEntity(recipe.serializer);
-        } else {
-            wrapper.writeIdentifier(recipe.serializer.getName());
-            wrapper.writeIdentifier(recipe.key);
-        }
+        wrapper.writeIdentifier(recipe.key);
+        wrapper.writeMappedEntity(recipe.serializer);
         recipe.serializer.write(wrapper, recipe.data);
     }
 

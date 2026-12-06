@@ -28,7 +28,6 @@ import java.util.Collection;
 public final class EntityTypes {
 
     private static final VersionedRegistry<EntityType> REGISTRY = new VersionedRegistry<>("entity_type");
-    private static final VersionedRegistry<EntityType> LEGACY_SPAWN_REGISTRY = new VersionedRegistry<>("legacy_spawn_entity_type");
 
     private EntityTypes() {
     }
@@ -37,16 +36,9 @@ public final class EntityTypes {
         return REGISTRY;
     }
 
-    @ApiStatus.Obsolete
-    public static VersionedRegistry<EntityType> getLegacySpawnRegistry() {
-        return LEGACY_SPAWN_REGISTRY;
-    }
-
     @ApiStatus.Internal
     public static EntityType define(String name, @Nullable EntityType parent) {
-        StaticEntityType type = REGISTRY.define(name, data ->
-                new StaticEntityType(data, parent));
-        return LEGACY_SPAWN_REGISTRY.define(name, type::setLegacyData);
+        return REGISTRY.define(name, data -> new StaticEntityType(data, parent));
     }
 
     public static boolean isTypeInstanceOf(EntityType type, EntityType parent) {
@@ -59,14 +51,6 @@ public final class EntityTypes {
 
     public static EntityType getById(ClientVersion version, int id) {
         return REGISTRY.getById(version, id);
-    }
-
-    @ApiStatus.Obsolete
-    public static EntityType getByLegacyId(ClientVersion version, int id) {
-        if (version.isNewerThanOrEquals(ClientVersion.V_1_14)) {
-            return null;
-        }
-        return LEGACY_SPAWN_REGISTRY.getById(version, id);
     }
 
     // Credit to ViaVersion for these categories
@@ -454,6 +438,5 @@ public final class EntityTypes {
 
     static {
         REGISTRY.unloadMappings();
-        LEGACY_SPAWN_REGISTRY.unloadMappings();
     }
 }

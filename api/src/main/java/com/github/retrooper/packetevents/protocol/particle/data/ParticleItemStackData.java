@@ -18,11 +18,9 @@
 
 package com.github.retrooper.packetevents.protocol.particle.data;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.protocol.item.ItemStackCodec;
 import com.github.retrooper.packetevents.protocol.item.ItemStackSerialization;
-import com.github.retrooper.packetevents.protocol.item.type.ItemTypes;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.util.NbtCodec;
@@ -52,13 +50,7 @@ public class ParticleItemStackData extends ParticleData implements LegacyConvert
     }
 
     public static ParticleItemStackData read(PacketWrapper<?> wrapper) {
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
-            return new ParticleItemStackData(ItemStackSerialization.readTemplate(wrapper));
-        } else {
-            return new ParticleItemStackData(ItemStack.builder()
-                    .type(ItemTypes.getRegistry().getByIdOrThrow(wrapper.getClientVersion(), wrapper.readVarInt()))
-                    .wrapper(wrapper).build());
-        }
+        return new ParticleItemStackData(ItemStackSerialization.readTemplate(wrapper));
     }
 
     public static void write(PacketWrapper<?> wrapper, ParticleItemStackData data) {
@@ -66,18 +58,16 @@ public class ParticleItemStackData extends ParticleData implements LegacyConvert
     }
 
     public static ParticleItemStackData decode(NBTCompound compound, ClientVersion version) {
-        String key = version.isNewerThanOrEquals(ClientVersion.V_1_20_5) ? "item" : "value";
         NbtCodec<ItemStack> codec = version.isNewerThanOrEquals(ClientVersion.V_26_1)
                 ? ItemStackCodec.TEMPLATE_CODEC : PRE_26_1_ITEM_CODEC;
-        ItemStack stack = compound.getOrThrow(key, codec, PacketWrapper.createDummyWrapper(version));
+        ItemStack stack = compound.getOrThrow("item", codec, PacketWrapper.createDummyWrapper(version));
         return new ParticleItemStackData(stack);
     }
 
     public static void encode(ParticleItemStackData data, ClientVersion version, NBTCompound compound) {
-        String key = version.isNewerThanOrEquals(ClientVersion.V_1_20_5) ? "item" : "value";
         NbtCodec<ItemStack> codec = version.isNewerThanOrEquals(ClientVersion.V_26_1)
                 ? ItemStackCodec.TEMPLATE_CODEC : PRE_26_1_ITEM_CODEC;
-        compound.set(key, data.itemStack, codec, PacketWrapper.createDummyWrapper(version));
+        compound.set("item", data.itemStack, codec, PacketWrapper.createDummyWrapper(version));
     }
 
     @Override

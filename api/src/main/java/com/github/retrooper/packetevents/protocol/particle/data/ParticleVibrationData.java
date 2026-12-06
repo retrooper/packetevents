@@ -19,11 +19,9 @@
 package com.github.retrooper.packetevents.protocol.particle.data;
 
 import com.github.retrooper.packetevents.PacketEvents;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.mapper.MappedEntity;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
 import com.github.retrooper.packetevents.protocol.nbt.NBTInt;
-import com.github.retrooper.packetevents.protocol.nbt.NBTIntArray;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.world.positionsource.PositionSource;
 import com.github.retrooper.packetevents.protocol.world.positionsource.PositionSourceType;
@@ -118,60 +116,28 @@ public class ParticleVibrationData extends ParticleData {
     }
 
     public static ParticleVibrationData read(PacketWrapper<?> wrapper) {
-        Vector3i startingPos = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_19_4)
-                ? Vector3i.zero() : wrapper.readBlockPosition();
-
-        PositionSourceType<?> sourceType;
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_20_3)) {
-            sourceType = wrapper.readMappedEntity(PositionSourceTypes::getById);
-        } else {
-            String sourceTypeName = wrapper.readString();
-            sourceType = PositionSourceTypes.getByName(sourceTypeName);
-            if (sourceType == null) {
-                throw new IllegalArgumentException("Illegal position type: " + sourceTypeName);
-            }
-        }
-
+        PositionSourceType<?> sourceType = wrapper.readMappedEntity(PositionSourceTypes::getById);
         PositionSource source = sourceType.read(wrapper);
         int ticks = wrapper.readVarInt();
-        return new ParticleVibrationData(startingPos, source, ticks);
+        return new ParticleVibrationData(Vector3i.zero(), source, ticks);
     }
 
     @SuppressWarnings("unchecked")
     public static void write(PacketWrapper<?> wrapper, ParticleVibrationData data) {
-        if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_19_4)) {
-            wrapper.writeBlockPosition(data.getStartingPosition());
-        }
-
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_20_3)) {
-            wrapper.writeMappedEntity(data.getSourceType());
-        } else {
-            wrapper.writeIdentifier(data.getType().getName());
-        }
-
+        wrapper.writeMappedEntity(data.getSourceType());
         PositionSourceType<PositionSource> sourceType =
                 (PositionSourceType<PositionSource>) data.getSourceType();
         sourceType.write(wrapper, data.getSource());
-
         wrapper.writeVarInt(data.getTicks());
     }
 
     public static ParticleVibrationData decode(NBTCompound compound, ClientVersion version) {
-        Vector3i origin = version.isNewerThanOrEquals(ClientVersion.V_1_19) ? null :
-                new Vector3i(compound.getTagOfTypeOrThrow("origin", NBTIntArray.class).getValue());
         PositionSource destination = PositionSource.decode(compound.getCompoundTagOrThrow("destination"), version);
         int arrivalInTicks = compound.getNumberTagOrThrow("arrival_in_ticks").getAsInt();
-        return new ParticleVibrationData(origin, destination, arrivalInTicks);
+        return new ParticleVibrationData(null, destination, arrivalInTicks);
     }
 
     public static void encode(ParticleVibrationData data, ClientVersion version, NBTCompound compound) {
-        if (version.isOlderThan(ClientVersion.V_1_19)) {
-            Vector3i startPos = data.getStartingPosition();
-            if (startPos != null) {
-                compound.setTag("origin", new NBTIntArray(
-                        new int[]{startPos.x, startPos.y, startPos.z}));
-            }
-        }
         compound.setTag("destination", PositionSource.encode(data.source, version));
         compound.setTag("arrival_in_ticks", new NBTInt(data.ticks));
     }

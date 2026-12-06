@@ -19,6 +19,7 @@
 package com.github.retrooper.packetevents.protocol.item.type;
 
 import com.github.retrooper.packetevents.PacketEvents;
+import com.github.retrooper.packetevents.protocol.component.ComponentTypes;
 import com.github.retrooper.packetevents.protocol.component.StaticComponentMap;
 import com.github.retrooper.packetevents.protocol.item.type.ItemTypes.ItemAttribute;
 import com.github.retrooper.packetevents.protocol.mapper.MappedEntity;
@@ -32,7 +33,31 @@ public interface ItemType extends MappedEntity {
 
     int getMaxAmount();
 
+    default int getMaxAmount(@Nullable ClientVersion clientVersion) {
+        if (clientVersion == null || clientVersion == ClientVersion.UNKNOWN) {
+            return this.getMaxAmount();
+        }
+        StaticComponentMap components = this.getComponents(clientVersion);
+        if (components.isEmpty()) {
+            return this.getMaxAmount();
+        }
+        Integer maxStackSize = components.get(ComponentTypes.MAX_STACK_SIZE);
+        return maxStackSize != null ? maxStackSize : this.getMaxAmount();
+    }
+
     int getMaxDurability();
+
+    default int getMaxDurability(@Nullable ClientVersion clientVersion) {
+        if (clientVersion == null || clientVersion == ClientVersion.UNKNOWN) {
+            return this.getMaxDurability();
+        }
+        StaticComponentMap components = this.getComponents(clientVersion);
+        if (components.isEmpty()) {
+            return this.getMaxDurability();
+        }
+        Integer maxDamage = components.get(ComponentTypes.MAX_DAMAGE);
+        return maxDamage != null ? maxDamage : 0;
+    }
 
     default boolean isMusicDisc() {
         return this.hasAttribute(ItemAttribute.MUSIC_DISC);

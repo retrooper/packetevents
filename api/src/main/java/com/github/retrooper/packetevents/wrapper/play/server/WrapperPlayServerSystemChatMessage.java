@@ -19,11 +19,9 @@
 package com.github.retrooper.packetevents.wrapper.play.server;
 
 import com.github.retrooper.packetevents.event.PacketSendEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.chat.ChatType;
 import com.github.retrooper.packetevents.protocol.chat.ChatTypes;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
-import com.github.retrooper.packetevents.util.adventure.AdventureSerializer;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
@@ -88,29 +86,13 @@ public class WrapperPlayServerSystemChatMessage extends PacketWrapper<WrapperPla
     @Override
     public void read() {
         this.message = this.readComponent();
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19_1)) {
-            overlay = readBoolean();
-        } else {
-            this.type = this.readMappedEntity(ChatTypes.getRegistry());
-        }
+        overlay = readBoolean();
     }
 
     @Override
     public void write() {
         this.writeComponent(this.message);
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19_1)) {
-            writeBoolean(overlay);
-        } else {
-            if (type == null) {
-                if (overlay) {
-                    this.writeMappedEntity(ChatTypes.GAME_INFO);
-                } else {
-                    this.writeMappedEntity(ChatTypes.SYSTEM);
-                }
-            } else {
-                this.writeMappedEntity(this.type);
-            }
-        }
+        writeBoolean(overlay);
     }
 
     @Override

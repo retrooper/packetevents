@@ -20,13 +20,10 @@ package com.github.retrooper.packetevents.wrapper.play.server;
 
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.sound.Sound;
 import com.github.retrooper.packetevents.protocol.sound.SoundCategory;
 import com.github.retrooper.packetevents.protocol.sound.Sounds;
-import com.github.retrooper.packetevents.protocol.sound.StaticSound;
-import com.github.retrooper.packetevents.resources.ResourceLocation;
 import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
@@ -113,59 +110,28 @@ public class WrapperPlayServerSoundEffect extends PacketWrapper<WrapperPlayServe
 
     @Override
     public void read() {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19_3)) {
-            this.sound = Sound.read(this);
-        } else if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_9)) {
-            this.sound = Sounds.getById(this.serverVersion.toClientVersion(), this.readVarInt());
-        } else {
-            ResourceLocation soundName = this.readIdentifier();
-            Sound sound = Sounds.getByName(soundName.toString());
-            this.sound = sound == null ? new StaticSound(soundName, null) : sound;
-        }
-
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_9)) {
-            soundCategory = SoundCategory.fromId(readVarInt());
-        }
+        this.sound = Sound.read(this);
+        soundCategory = SoundCategory.fromId(readVarInt());
         position = new Vector3d(
                 (float) readInt() / POSITION_MULTIPLIER,
                 (float) readInt() / POSITION_MULTIPLIER,
                 (float) readInt() / POSITION_MULTIPLIER
         );
         volume = readFloat();
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_10)) {
-            pitch = readFloat();
-        } else {
-            pitch = readUnsignedByte() / 63.0F;
-        }
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19)) {
-            this.seed = readLong();
-        }
+        pitch = readFloat();
+        this.seed = readLong();
     }
 
     @Override
     public void write() {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19_3)) {
-            Sound.write(this, this.sound);
-        } else if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_9)) {
-            this.writeVarInt(this.sound.getId(this.serverVersion.toClientVersion()));
-        } else {
-            this.writeString(this.sound.getSoundId().getKey());
-        }
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_9)) {
-            this.writeVarInt(this.soundCategory.ordinal());
-        }
+        Sound.write(this, this.sound);
+        this.writeVarInt(this.soundCategory.ordinal());
         writeInt((int) (position.x * (double) POSITION_MULTIPLIER));
         writeInt((int) (position.y * (double) POSITION_MULTIPLIER));
         writeInt((int) (position.z * (double) POSITION_MULTIPLIER));
         writeFloat(volume);
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_10)) {
-            writeFloat(pitch);
-        } else {
-            writeByte((int) (pitch * 63.0F));
-        }
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19)) {
-            writeLong(seed);
-        }
+        writeFloat(pitch);
+        writeLong(seed);
     }
 
     @Override

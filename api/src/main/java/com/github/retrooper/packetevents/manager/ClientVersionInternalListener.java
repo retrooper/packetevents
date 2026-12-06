@@ -22,7 +22,6 @@ import com.github.retrooper.packetevents.event.PacketListenerAbstract;
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.ConnectionState;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.player.User;
@@ -66,12 +65,7 @@ public class ClientVersionInternalListener extends PacketListenerAbstract {
     public void onPacketSend(PacketSendEvent event) {
         User user = event.getUser();
         if (event.getPacketType() == PacketType.Login.Server.LOGIN_SUCCESS) {
-            if (event.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_20_2)) {
-                user.setClientEncoderState(ConnectionState.CONFIGURATION);
-            } else {
-                user.setClientEncoderState(ConnectionState.PLAY);
-                user.setClientDecoderState(ConnectionState.PLAY);
-            }
+            user.setClientEncoderState(ConnectionState.CONFIGURATION);
         } else if (event.getPacketType() == PacketType.Play.Server.CONFIGURATION_START) {
             user.setClientEncoderState(ConnectionState.CONFIGURATION);
         } else if (event.getPacketType() == PacketType.Configuration.Server.CONFIGURATION_END) {

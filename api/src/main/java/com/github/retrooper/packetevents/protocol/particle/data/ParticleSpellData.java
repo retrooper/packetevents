@@ -18,7 +18,6 @@
 
 package com.github.retrooper.packetevents.protocol.particle.data;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.color.Color;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
 import com.github.retrooper.packetevents.protocol.nbt.NBTFloat;
@@ -44,19 +43,14 @@ public class ParticleSpellData extends ParticleData {
     }
 
     public static ParticleSpellData read(PacketWrapper<?> wrapper) {
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_9)) {
-            Color color = Color.read(wrapper);
-            float power = wrapper.readFloat();
-            return new ParticleSpellData(color, power);
-        }
-        return new ParticleSpellData(Color.WHITE, 1f);
+        Color color = Color.read(wrapper);
+        float power = wrapper.readFloat();
+        return new ParticleSpellData(color, power);
     }
 
     public static void write(PacketWrapper<?> wrapper, ParticleSpellData data) {
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_9)) {
-            Color.write(wrapper, data.color);
-            wrapper.writeFloat(data.power);
-        }
+        Color.write(wrapper, data.color);
+        wrapper.writeFloat(data.power);
     }
 
     @ApiStatus.Internal
@@ -68,13 +62,11 @@ public class ParticleSpellData extends ParticleData {
 
     @ApiStatus.Internal
     public static void encode(ParticleSpellData data, ClientVersion version, NBTCompound compound) {
-        if (version.isNewerThanOrEquals(ClientVersion.V_1_21_9)) {
-            if (!Color.WHITE.equals(data.color)) {
-                compound.set("color", data.color, Color.CODEC, PacketWrapper.createDummyWrapper(version));
-            }
-            if (data.power != 1f) {
-                compound.setTag("power", new NBTFloat(data.power));
-            }
+        if (!Color.WHITE.equals(data.color)) {
+            compound.set("color", data.color, Color.CODEC, PacketWrapper.createDummyWrapper(version));
+        }
+        if (data.power != 1f) {
+            compound.setTag("power", new NBTFloat(data.power));
         }
     }
 

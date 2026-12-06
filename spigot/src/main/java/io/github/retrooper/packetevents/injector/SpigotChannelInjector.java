@@ -181,12 +181,8 @@ public class SpigotChannelInjector implements ChannelInjector {
             //Why does it already exist? Remove it.
             pipeline.remove(PacketEvents.CONNECTION_HANDLER_NAME);
         }
-        //Make sure we handle connections after ProtocolSupport.
-        if (pipeline.get("SpigotNettyServerChannelHandler#0") != null) {
-            pipeline.addAfter("SpigotNettyServerChannelHandler#0", PacketEvents.CONNECTION_HANDLER_NAME, new ServerChannelHandler());
-        }
         //Make sure we handle connections after Geyser.
-        else if (pipeline.get("floodgate-init") != null) {
+        if (pipeline.get("floodgate-init") != null) {
             pipeline.addAfter("floodgate-init", PacketEvents.CONNECTION_HANDLER_NAME, new ServerChannelHandler());
         }
         //Some forks add a handler which adds the other necessary vanilla handlers like (decoder, encoder, etc...)

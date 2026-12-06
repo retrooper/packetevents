@@ -18,7 +18,6 @@
 
 package com.github.retrooper.packetevents.protocol.recipe.data;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.protocol.recipe.Ingredient;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
@@ -56,9 +55,7 @@ public class SmithingRecipeData implements RecipeData {
     }
 
     public static SmithingRecipeData read(PacketWrapper<?> wrapper, boolean legacy) {
-        Ingredient template = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_20)
-                || (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_19_4) && !legacy)
-                ? Ingredient.read(wrapper) : null;
+        Ingredient template = Ingredient.read(wrapper);
         Ingredient base = Ingredient.read(wrapper);
         Ingredient addition = Ingredient.read(wrapper);
         ItemStack result = wrapper.readItemStack();
@@ -70,10 +67,7 @@ public class SmithingRecipeData implements RecipeData {
     }
 
     public static void write(PacketWrapper<?> wrapper, SmithingRecipeData data, boolean legacy) {
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_20)
-                || (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_19_4) && !legacy)) {
-            Ingredient.write(wrapper, data.template);
-        }
+        Ingredient.write(wrapper, data.template);
         Ingredient.write(wrapper, data.base);
         Ingredient.write(wrapper, data.addition);
         wrapper.writeItemStack(data.result);

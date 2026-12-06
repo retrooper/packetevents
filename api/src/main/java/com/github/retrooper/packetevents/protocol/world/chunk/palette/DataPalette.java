@@ -18,8 +18,6 @@
 
 package com.github.retrooper.packetevents.protocol.world.chunk.palette;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
-import com.github.retrooper.packetevents.netty.buffer.ByteBufHelper;
 import com.github.retrooper.packetevents.protocol.stream.NetStreamInput;
 import com.github.retrooper.packetevents.protocol.stream.NetStreamOutput;
 import com.github.retrooper.packetevents.protocol.world.chunk.storage.BaseStorage;
@@ -84,17 +82,9 @@ public class DataPalette {
         Palette palette = readPalette(paletteType, bitsPerEntry, wrapper);
         BitStorage storage;
         if (!(palette instanceof SingletonPalette)) {
-            if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_21_5)) {
-                long[] data = wrapper.readLongArray();
-                storage = new BitStorage(bitsPerEntry, paletteType.getStorageSize(), data);
-            } else {
-                storage = new BitStorage(bitsPerEntry, paletteType.getStorageSize());
-                wrapper.readLongArray(storage.getData());
-            }
+            storage = new BitStorage(bitsPerEntry, paletteType.getStorageSize());
+            wrapper.readLongArray(storage.getData());
         } else {
-            if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_21_5)) {
-                ByteBufHelper.skipBytes(wrapper.buffer, wrapper.readVarInt() * Long.BYTES);
-            }
             storage = null;
         }
 
@@ -239,7 +229,7 @@ public class DataPalette {
     }
 
     private static Palette readPalette(PaletteType paletteType, int bitsPerEntry, PacketWrapper<?> wrapper) {
-        if (bitsPerEntry == 0 && wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_18)) {
+        if (bitsPerEntry == 0) {
             return new SingletonPalette(wrapper);
         } else if (bitsPerEntry <= paletteType.getMaxBitsPerEntryForList()) {
             // vanilla forces a blockstate-list-palette to always be the maximum size

@@ -18,7 +18,6 @@
 
 package com.github.retrooper.packetevents.protocol.recipe.data;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.component.ComponentPredicate;
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.protocol.item.type.ItemType;
@@ -60,8 +59,7 @@ public class MerchantItemCost {
     }
 
     public static ItemStack readItem(PacketWrapper<?> wrapper) {
-        return wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_20_5)
-                ? wrapper.readItemStack() : read(wrapper).asItem();
+        return read(wrapper).asItem();
     }
 
     public static MerchantItemCost read(PacketWrapper<?> wrapper) {
@@ -72,11 +70,7 @@ public class MerchantItemCost {
     }
 
     public static void writeItem(PacketWrapper<?> wrapper, ItemStack costItem) {
-        if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_20_5)) {
-            wrapper.writeItemStack(costItem);
-        } else {
-            write(wrapper, ofItem(costItem));
-        }
+        write(wrapper, ofItem(costItem));
     }
 
     public static void write(PacketWrapper<?> wrapper, MerchantItemCost cost) {

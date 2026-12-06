@@ -20,7 +20,6 @@ package com.github.retrooper.packetevents.wrapper.play.server;
 
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.world.TileEntityType;
@@ -59,8 +58,7 @@ public class WrapperPlayServerBlockEntityData extends PacketWrapper<WrapperPlayS
     @Override
     public void read() {
         this.position = this.readBlockPosition();
-        int typeId = this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_18)
-                ? this.readVarInt() : this.readUnsignedByte();
+        int typeId = this.readVarInt();
         this.type = BlockEntityTypes.getById(this.serverVersion.toClientVersion(), typeId);
         this.nbt = this.readNBT();
     }
@@ -69,11 +67,7 @@ public class WrapperPlayServerBlockEntityData extends PacketWrapper<WrapperPlayS
     public void write() {
         this.writeBlockPosition(this.position);
         int typeId = this.type.getId(this.serverVersion.toClientVersion());
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_18)) {
-            this.writeVarInt(typeId);
-        } else {
-            this.writeByte(typeId);
-        }
+        this.writeVarInt(typeId);
         this.writeNBT(this.nbt);
     }
 

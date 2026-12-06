@@ -26,7 +26,6 @@ import com.github.retrooper.packetevents.protocol.player.GameMode;
 import com.github.retrooper.packetevents.protocol.world.Difficulty;
 import com.github.retrooper.packetevents.protocol.world.Dimension;
 import com.github.retrooper.packetevents.protocol.world.WorldBlockPosition;
-import com.github.retrooper.packetevents.protocol.world.WorldType;
 import com.github.retrooper.packetevents.protocol.world.dimension.DimensionType;
 import com.github.retrooper.packetevents.protocol.world.dimension.DimensionTypeRef;
 import com.github.retrooper.packetevents.protocol.world.dimension.DimensionTypes;
@@ -298,211 +297,72 @@ public class WrapperPlayServerJoinGame extends PacketWrapper<WrapperPlayServerJo
     @Override
     public void read() {
         entityID = readInt();
-        boolean v1_20_2 = serverVersion.isNewerThanOrEquals(ServerVersion.V_1_20_2);
-        boolean v1_19 = serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19);
-        boolean v1_18 = serverVersion.isNewerThanOrEquals(ServerVersion.V_1_18);
-        boolean v1_16_2 = serverVersion.isNewerThanOrEquals(ServerVersion.V_1_16_2);
-        boolean v1_16 = serverVersion.isNewerThanOrEquals(ServerVersion.V_1_16);
-        boolean v1_15 = serverVersion.isNewerThanOrEquals(ServerVersion.V_1_15);
-        boolean v1_14 = serverVersion.isNewerThanOrEquals(ServerVersion.V_1_14);
-        if (v1_16_2) {
-            hardcore = readBoolean();
-            if (!v1_20_2) {
-                gameMode = readGameMode();
-            }
+        hardcore = readBoolean();
+        int worldCount = readVarInt();
+        worldNames = new ArrayList<>(worldCount);
+        for (int i = 0; i < worldCount; i++) {
+            worldNames.add(readString());
+        }
+        this.maxPlayers = this.readVarInt();
+        viewDistance = readVarInt();
+        simulationDistance = readVarInt();
+        reducedDebugInfo = readBoolean();
+        enableRespawnScreen = readBoolean();
+        limitedCrafting = readBoolean();
+        this.dimensionTypeRef = DimensionTypeRef.read(this);
+        worldName = readString();
+        hashedSeed = readLong();
+        gameMode = readGameMode();
+        if (this.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_3)) {
+            int modeId = this.readVarInt();
+            this.previousGameMode = modeId == 0 ? null : GameMode.getById(modeId - 1);
         } else {
-            int gameModeId = readUnsignedByte();
-            hardcore = (gameModeId & 0x8) == 0x8;
-            gameMode = GameMode.getById(gameModeId & ~0x08);
+            this.previousGameMode = this.readGameMode();
         }
-        if (v1_16) {
-            if (!v1_20_2) {
-                previousGameMode = readGameMode();
-            }
-            int worldCount = readVarInt();
-            worldNames = new ArrayList<>(worldCount);
-            for (int i = 0; i < worldCount; i++) {
-                worldNames.add(readString());
-            }
-            if (!v1_20_2) {
-                dimensionCodec = readNBT();
-                this.dimensionTypeRef = DimensionTypeRef.read(this);
-                worldName = readString();
-            }
-        } else {
-            previousGameMode = gameMode;
-            dimensionCodec = new NBTCompound();
-            this.dimensionTypeRef = DimensionTypeRef.read(this);
-            if (!v1_14) {
-                difficulty = Difficulty.getById(readByte());
-            }
+        isDebug = readBoolean();
+        isFlat = readBoolean();
+        lastDeathPosition = readOptional(PacketWrapper::readWorldBlockPosition);
+        portalCooldown = readVarInt();
+        this.seaLevel = this.readVarInt();
+        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_26_2)) {
+            this.onlineMode = this.readBoolean();
         }
-        if (v1_15 && !v1_20_2) {
-            hashedSeed = readLong();
-        }
-        if (v1_16) {
-            this.maxPlayers = v1_16_2 ? this.readVarInt() : this.readUnsignedByte();
-            viewDistance = readVarInt();
-            if (v1_18) simulationDistance = readVarInt();
-            reducedDebugInfo = readBoolean();
-            enableRespawnScreen = readBoolean();
-            if (v1_20_2) {
-                limitedCrafting = readBoolean();
-                this.dimensionTypeRef = DimensionTypeRef.read(this);
-                worldName = readString();
-                hashedSeed = readLong();
-                gameMode = readGameMode();
-                if (this.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_3)) {
-                    int modeId = this.readVarInt();
-                    this.previousGameMode = modeId == 0 ? null : GameMode.getById(modeId - 1);
-                } else {
-                    this.previousGameMode = this.readGameMode();
-                }
-            }
-            isDebug = readBoolean();
-            isFlat = readBoolean();
-        } else {
-            maxPlayers = readUnsignedByte();
-            String levelType = readString(16);
-            isFlat = com.github.retrooper.packetevents.protocol.world.DimensionType.isFlat(levelType);
-            isDebug = com.github.retrooper.packetevents.protocol.world.DimensionType.isDebug(levelType);
-            if (v1_14) {
-                viewDistance = readVarInt();
-            }
-            if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_8)) {
-                reducedDebugInfo = readBoolean();
-            }
-            if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_15)) {
-                enableRespawnScreen = readBoolean();
-            }
-        }
-        if (v1_19) {
-            lastDeathPosition = readOptional(PacketWrapper::readWorldBlockPosition);
-        }
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_20)) {
-            portalCooldown = readVarInt();
-            if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_20_5)) {
-                if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-                    this.seaLevel = this.readVarInt();
-                }
-                if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_26_2)) {
-                    this.onlineMode = this.readBoolean();
-                }
-                this.enforcesSecureChat = this.readBoolean();
-            }
-        }
+        this.enforcesSecureChat = this.readBoolean();
     }
 
     @Override
     public void write() {
         writeInt(entityID);
-        boolean v1_20_2 = serverVersion.isNewerThanOrEquals(ServerVersion.V_1_20_2);
-        boolean v1_19 = serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19);
-        boolean v1_18 = serverVersion.isNewerThanOrEquals(ServerVersion.V_1_18);
-        boolean v1_16_2 = serverVersion.isNewerThanOrEquals(ServerVersion.V_1_16_2);
-        boolean v1_16 = serverVersion.isNewerThanOrEquals(ServerVersion.V_1_16);
-        boolean v1_14 = serverVersion.isNewerThanOrEquals(ServerVersion.V_1_14);
-        boolean v1_15 = serverVersion.isNewerThanOrEquals(ServerVersion.V_1_15);
-        if (v1_16_2) {
-            writeBoolean(hardcore);
-            if (!v1_20_2) {
-                writeGameMode(gameMode);
-            }
+        writeBoolean(hardcore);
+        writeVarInt(worldNames.size());
+        for (String name : worldNames) {
+            writeString(name);
+        }
+        this.writeVarInt(this.maxPlayers);
+        writeVarInt(viewDistance);
+        writeVarInt(simulationDistance);
+        writeBoolean(reducedDebugInfo);
+        writeBoolean(enableRespawnScreen);
+        writeBoolean(limitedCrafting);
+        DimensionTypeRef.write(this, this.dimensionTypeRef);
+        writeString(worldName);
+        writeLong(hashedSeed);
+        writeGameMode(gameMode);
+        if (this.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_3)) {
+            this.writeVarInt(this.previousGameMode != null ? this.previousGameMode.getId() + 1 : 0);
         } else {
-            int gameModeId = gameMode.getId();
-            if (hardcore) {
-                gameModeId |= 0x8;
-            }
-            writeByte(gameModeId);
+            this.writeGameMode(this.previousGameMode);
         }
-        if (v1_16) {
-            if (previousGameMode == null) {
-                previousGameMode = gameMode;
-            }
-            if (!v1_20_2) {
-                writeGameMode(previousGameMode);
-            }
-            writeVarInt(worldNames.size());
-            for (String name : worldNames) {
-                writeString(name);
-            }
-            if (!v1_20_2) {
-                writeNBT(dimensionCodec);
-                DimensionTypeRef.write(this, this.dimensionTypeRef);
-                writeString(worldName);
-            }
-        } else {
-            previousGameMode = gameMode;
-            DimensionTypeRef.write(this, this.dimensionTypeRef);
-            if (!v1_14) {
-                writeByte(difficulty.getId());
-            }
-        }
-        if (v1_15 && !v1_20_2) {
-            writeLong(hashedSeed);
-        }
-        if (v1_16) {
-            if (v1_16_2) {
-                this.writeVarInt(this.maxPlayers);
-            } else {
-                this.writeByte(this.maxPlayers);
-            }
-            writeVarInt(viewDistance);
-            if (v1_18) writeVarInt(simulationDistance);
-            writeBoolean(reducedDebugInfo);
-            writeBoolean(enableRespawnScreen);
-            if (v1_20_2) {
-                writeBoolean(limitedCrafting);
-                DimensionTypeRef.write(this, this.dimensionTypeRef);
-                writeString(worldName);
-                writeLong(hashedSeed);
-                writeGameMode(gameMode);
-                if (this.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_3)) {
-                    this.writeVarInt(this.previousGameMode != null ? this.previousGameMode.getId() + 1 : 0);
-                } else {
-                    this.writeGameMode(this.previousGameMode);
-                }
-            }
-            writeBoolean(isDebug);
-            writeBoolean(isFlat);
-        } else {
-            writeByte(maxPlayers);
-            String levelType;
-            //TODO Proper backwards compatibility for level type
-            if (isFlat) {
-                levelType = WorldType.FLAT.getName();
-            } else if (isDebug) {
-                levelType = WorldType.DEBUG_ALL_BLOCK_STATES.getName();
-            } else {
-                levelType = WorldType.DEFAULT.getName();
-            }
-            writeString(levelType, 16);
-            if (v1_14) {
-                writeVarInt(viewDistance);
-            }
-            if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_8)) {
-                writeBoolean(reducedDebugInfo);
-            }
-            if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_15)) {
-                writeBoolean(enableRespawnScreen);
-            }
-        }
-        if (v1_19) {
-            writeOptional(lastDeathPosition, PacketWrapper::writeWorldBlockPosition);
-        }
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_20)) {
-            int pCooldown = portalCooldown != null ? portalCooldown : 0;
-            writeVarInt(pCooldown);
-        }
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-            this.writeVarInt(this.seaLevel);
-        }
+        writeBoolean(isDebug);
+        writeBoolean(isFlat);
+        writeOptional(lastDeathPosition, PacketWrapper::writeWorldBlockPosition);
+        int pCooldown = portalCooldown != null ? portalCooldown : 0;
+        writeVarInt(pCooldown);
+        this.writeVarInt(this.seaLevel);
         if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_26_2)) {
             this.writeBoolean(this.onlineMode);
         }
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_20_5)) {
-            writeBoolean(enforcesSecureChat);
-        }
+        writeBoolean(enforcesSecureChat);
     }
 
     @Override

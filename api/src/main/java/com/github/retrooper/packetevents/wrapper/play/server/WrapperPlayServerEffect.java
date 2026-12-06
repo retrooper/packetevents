@@ -19,7 +19,6 @@
 package com.github.retrooper.packetevents.wrapper.play.server;
 
 import com.github.retrooper.packetevents.event.PacketSendEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
@@ -49,11 +48,7 @@ public class WrapperPlayServerEffect extends PacketWrapper<WrapperPlayServerEffe
     @Override
     public void read() {
         this.type = this.readInt();
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_8)) {
-            this.position = this.readBlockPosition();
-        } else {
-            this.position = new Vector3i(this.readInt(), this.readByte() & 0xFF, this.readInt());
-        }
+        this.position = this.readBlockPosition();
         this.data = this.readInt();
         this.globalEvent = this.readBoolean();
     }
@@ -61,13 +56,7 @@ public class WrapperPlayServerEffect extends PacketWrapper<WrapperPlayServerEffe
     @Override
     public void write() {
         this.writeInt(this.type);
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_8)) {
-            this.writeBlockPosition(this.position);
-        } else {
-            this.writeInt(this.position.x);
-            this.writeByte(this.position.y & 0xFF);
-            this.writeInt(this.position.z);
-        }
+        this.writeBlockPosition(this.position);
         this.writeInt(this.data);
         this.writeBoolean(this.globalEvent);
     }

@@ -18,7 +18,6 @@
 
 package com.github.retrooper.packetevents.protocol.particle.data;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.color.Color;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
 import com.github.retrooper.packetevents.protocol.nbt.NBTFloat;
@@ -65,79 +64,28 @@ public class ParticleDustColorTransitionData extends ParticleData {
     }
 
     public static ParticleDustColorTransitionData read(PacketWrapper<?> wrapper) {
-        Color start;
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-            start = new Color(wrapper.readInt());
-        } else {
-            float startRed = wrapper.readFloat();
-            float startGreen = wrapper.readFloat();
-            float startBlue = wrapper.readFloat();
-            start = new Color(startRed, startGreen, startBlue);
-        }
-        float scale = 0f;
-        if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_20_5)) {
-            scale = wrapper.readFloat();
-        }
-        Color end;
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-            end = new Color(wrapper.readInt());
-        } else {
-            float endRed = wrapper.readFloat();
-            float endGreen = wrapper.readFloat();
-            float endBlue = wrapper.readFloat();
-            end = new Color(endRed, endGreen, endBlue);
-        }
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_20_5)) {
-            scale = wrapper.readFloat();
-        }
+        Color start = new Color(wrapper.readInt());
+        Color end = new Color(wrapper.readInt());
+        float scale = wrapper.readFloat();
         return new ParticleDustColorTransitionData(scale, start, end);
     }
 
     public static void write(PacketWrapper<?> wrapper, ParticleDustColorTransitionData data) {
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-            wrapper.writeInt(data.getStart().asRGB());
-        } else {
-            wrapper.writeFloat(data.getStartRed());
-            wrapper.writeFloat(data.getStartGreen());
-            wrapper.writeFloat(data.getStartBlue());
-        }
-        if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_20_5)) {
-            wrapper.writeFloat(data.getScale());
-        }
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-            wrapper.writeInt(data.getEnd().asRGB());
-        } else {
-            wrapper.writeFloat(data.getEndRed());
-            wrapper.writeFloat(data.getEndGreen());
-            wrapper.writeFloat(data.getEndBlue());
-        }
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_20_5)) {
-            wrapper.writeFloat(data.getScale());
-        }
+        wrapper.writeInt(data.getStart().asRGB());
+        wrapper.writeInt(data.getEnd().asRGB());
+        wrapper.writeFloat(data.getScale());
     }
 
     public static ParticleDustColorTransitionData decode(NBTCompound compound, ClientVersion version) {
-        String fromColorKey = "from_color";
-        String toColorKey = "to_color";
-        if (version.isOlderThan(ClientVersion.V_1_20_5)) {
-            fromColorKey = "fromColor";
-            toColorKey = "toColor";
-        }
-        Color fromColor = Color.decode(compound.getTagOrThrow(fromColorKey), version);
-        Color toColor = Color.decode(compound.getTagOrThrow(toColorKey), version);
+        Color fromColor = Color.decode(compound.getTagOrThrow("from_color"), version);
+        Color toColor = Color.decode(compound.getTagOrThrow("to_color"), version);
         float scale = compound.getNumberTagOrThrow("scale").getAsFloat();
         return new ParticleDustColorTransitionData(scale, fromColor, toColor);
     }
 
     public static void encode(ParticleDustColorTransitionData data, ClientVersion version, NBTCompound compound) {
-        String fromColorKey = "from_color";
-        String toColorKey = "to_color";
-        if (version.isOlderThan(ClientVersion.V_1_20_5)) {
-            fromColorKey = "fromColor";
-            toColorKey = "toColor";
-        }
-        compound.setTag(fromColorKey, Color.encode(data.start, version));
-        compound.setTag(toColorKey, Color.encode(data.end, version));
+        compound.setTag("from_color", Color.encode(data.start, version));
+        compound.setTag("to_color", Color.encode(data.end, version));
         compound.setTag("scale", new NBTFloat(data.scale));
     }
 

@@ -18,9 +18,7 @@
 
 package com.github.retrooper.packetevents.protocol.item.trimpattern;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.item.type.ItemType;
-import com.github.retrooper.packetevents.protocol.item.type.ItemTypes;
 import com.github.retrooper.packetevents.protocol.mapper.CopyableEntity;
 import com.github.retrooper.packetevents.protocol.mapper.DeepComparableEntity;
 import com.github.retrooper.packetevents.protocol.mapper.MappedEntity;
@@ -58,11 +56,9 @@ public interface TrimPattern extends MappedEntity, CopyableEntity<TrimPattern>, 
 
     static TrimPattern readDirect(PacketWrapper<?> wrapper) {
         ResourceLocation assetId = wrapper.readIdentifier();
-        ItemType templateItem = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_5) ? null :
-                wrapper.readMappedEntity(ItemTypes::getById);
         Component description = wrapper.readComponent();
         boolean decal = wrapper.readBoolean();
-        return new StaticTrimPattern(assetId, templateItem, description, decal);
+        return new StaticTrimPattern(assetId, null, description, decal);
     }
 
     static void write(PacketWrapper<?> wrapper, TrimPattern pattern) {
@@ -71,9 +67,6 @@ public interface TrimPattern extends MappedEntity, CopyableEntity<TrimPattern>, 
 
     static void writeDirect(PacketWrapper<?> wrapper, TrimPattern pattern) {
         wrapper.writeIdentifier(pattern.getAssetId());
-        if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_21_5)) {
-            wrapper.writeMappedEntity(pattern.getTemplateItem());
-        }
         wrapper.writeComponent(pattern.getDescription());
         wrapper.writeBoolean(pattern.isDecal());
     }
@@ -86,11 +79,9 @@ public interface TrimPattern extends MappedEntity, CopyableEntity<TrimPattern>, 
     static TrimPattern decode(NBT nbt, PacketWrapper<?> wrapper, @Nullable TypesBuilderData data) {
         NBTCompound compound = (NBTCompound) nbt;
         ResourceLocation assetId = new ResourceLocation(compound.getStringTagValueOrThrow("asset_id"));
-        ItemType templateItem = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_5) ? null :
-                ItemTypes.getByName(compound.getStringTagValueOrThrow("template_item"));
         Component description = compound.getOrThrow("description", wrapper.getSerializers(), wrapper);
-        boolean decal = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_20_2) && compound.getBoolean("decal");
-        return new StaticTrimPattern(data, assetId, templateItem, description, decal);
+        boolean decal = compound.getBoolean("decal");
+        return new StaticTrimPattern(data, assetId, null, description, decal);
     }
 
     @Deprecated
@@ -101,13 +92,8 @@ public interface TrimPattern extends MappedEntity, CopyableEntity<TrimPattern>, 
     static NBT encode(PacketWrapper<?> wrapper, TrimPattern pattern) {
         NBTCompound compound = new NBTCompound();
         compound.setTag("asset_id", new NBTString(pattern.getAssetId().toString()));
-        if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_21_5)) {
-            compound.setTag("template_item", new NBTString(pattern.getTemplateItem().getName().toString()));
-        }
         compound.set("description", pattern.getDescription(), wrapper.getSerializers(), wrapper);
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_20_2)) {
-            compound.setTag("decal", new NBTByte(pattern.isDecal()));
-        }
+        compound.setTag("decal", new NBTByte(pattern.isDecal()));
         return compound;
     }
 }

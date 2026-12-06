@@ -58,8 +58,7 @@ public final class ClockNetworkState {
             return new ClockNetworkState(totalTicks, partialTick, rate);
         }
         long totalTicks = wrapper.readLong();
-        boolean tickTime = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_2)
-                ? wrapper.readBoolean() : totalTicks >= 0L;
+        boolean tickTime = wrapper.readBoolean();
         return new ClockNetworkState(totalTicks, !tickTime);
     }
 
@@ -70,9 +69,7 @@ public final class ClockNetworkState {
             wrapper.writeFloat(state.rate);
         } else {
             wrapper.writeLong(state.totalTicks);
-            if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-                wrapper.writeBoolean(!state.isPaused());
-            }
+            wrapper.writeBoolean(!state.isPaused());
         }
     }
 

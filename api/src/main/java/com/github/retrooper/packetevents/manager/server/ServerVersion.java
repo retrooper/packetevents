@@ -32,26 +32,7 @@ import org.jetbrains.annotations.NotNull;
  */
 public enum ServerVersion {
     //TODO Rename to MinecraftVersion?
-    V_1_7_2(4), V_1_7_4(4), V_1_7_5(4),
-    V_1_7_6(5), V_1_7_7(5), V_1_7_8(5), V_1_7_9(5), V_1_7_10(5),
-    V_1_8(47), V_1_8_3(47), V_1_8_8(47),
-    V_1_9(107), V_1_9_1(108), V_1_9_2(109), V_1_9_4(110),
-    //1.10 and 1.10.1 are redundant
-    V_1_10(210), V_1_10_1(210), V_1_10_2(210),
-    V_1_11(315), V_1_11_2(316),
-    V_1_12(335), V_1_12_1(338), V_1_12_2(340),
-    V_1_13(393), V_1_13_1(401), V_1_13_2(404),
-    V_1_14(477), V_1_14_1(480), V_1_14_2(485), V_1_14_3(490), V_1_14_4(498),
-    V_1_15(573), V_1_15_1(575), V_1_15_2(578),
-    V_1_16(735), V_1_16_1(736), V_1_16_2(751), V_1_16_3(753), V_1_16_4(754), V_1_16_5(754),
-    V_1_17(755), V_1_17_1(756),
-    V_1_18(757), V_1_18_1(757), V_1_18_2(758),
-    //1.19.1 and 1.19.2 have the same protocol version
-    V_1_19(759), V_1_19_1(760), V_1_19_2(760), V_1_19_3(761), V_1_19_4(762),
-    //1.20 and 1.20.1 have the same protocol version. 1.20.3 and 1.20.4 have the same protocol version. 1.20.5 and 1.20.6 have the same protocol version
-    V_1_20(763), V_1_20_1(763), V_1_20_2(764), V_1_20_3(765), V_1_20_4(765), V_1_20_5(766), V_1_20_6(766),
-    //1.21 and 1.21.1 have the same protocol version. 1.21.2 and 1.21.3 have the same protocol version. 1.21.7 and 1.21.8 have the same protocol version. 1.21.9 and 1.21.10 have the same protocol version
-    V_1_21(767), V_1_21_1(767), V_1_21_2(768), V_1_21_3(768), V_1_21_4(769), V_1_21_5(770), V_1_21_6(771), V_1_21_7(772), V_1_21_8(772), V_1_21_9(773), V_1_21_10(773), V_1_21_11(774),
+    V_1_21_11(774),
     V_26_1(775), V_26_1_1(775), V_26_1_2(775),
     V_26_2(776),
     V_26_3(777),
@@ -123,7 +104,7 @@ public enum ServerVersion {
 
     /**
      * Get the release name of this server version.
-     * For example, for the V_1_18 enum constant, it would return "1.18".
+     * For example, for the V_1_21_11 enum constant, it would return "1.21.11".
      *
      * @return Release name
      */

@@ -19,7 +19,6 @@
 package com.github.retrooper.packetevents.wrapper.play.client;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.player.DiggingAction;
 import com.github.retrooper.packetevents.protocol.world.BlockFace;
@@ -57,45 +56,19 @@ public class WrapperPlayClientPlayerDigging extends PacketWrapper<WrapperPlayCli
 
     @Override
     public void read() {
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_9)) {
-            action = DiggingAction.getById(serverVersion, readVarInt());
-        } else {
-            action = DiggingAction.getById(serverVersion, readByte());
-        }
-
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_8)) {
-            blockPosition = readBlockPosition();
-        } else {
-            int x = readInt();
-            int y = readUnsignedByte();
-            int z = readInt();
-            blockPosition = new Vector3i(x, y, z);
-        }
-
+        action = DiggingAction.getById(serverVersion, readVarInt());
+        blockPosition = readBlockPosition();
         blockFaceId = readUnsignedByte();
         blockFace = BlockFace.getBlockFaceByValue(blockFaceId);
-
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19)) {
-            sequence = readVarInt();
-        }
+        sequence = readVarInt();
     }
 
     @Override
     public void write() {
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_8)) {
-            writeVarInt(action.getId(serverVersion));
-            writeBlockPosition(blockPosition);
-        } else {
-            writeByte(action.getId(serverVersion));
-            writeInt(blockPosition.x);
-            writeByte(blockPosition.y);
-            writeInt(blockPosition.z);
-        }
+        writeVarInt(action.getId(serverVersion));
+        writeBlockPosition(blockPosition);
         writeByte(blockFaceId);
-
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19)) {
-            writeVarInt(sequence);
-        }
+        writeVarInt(sequence);
     }
 
     @Override

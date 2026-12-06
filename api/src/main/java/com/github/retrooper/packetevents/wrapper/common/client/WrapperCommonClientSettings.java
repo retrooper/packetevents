@@ -19,7 +19,6 @@
 package com.github.retrooper.packetevents.wrapper.common.client;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.packettype.PacketTypeCommon;
 import com.github.retrooper.packetevents.protocol.player.HumanoidArm;
 import com.github.retrooper.packetevents.protocol.player.SkinSection;
@@ -72,50 +71,28 @@ public class WrapperCommonClientSettings<T extends WrapperCommonClientSettings<T
 
     @Override
     public void read() {
-        this.locale = this.readString(this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_12) ? 16 : 7);
+        this.locale = this.readString(16);
         this.viewDistance = this.readByte();
         this.chatVisibility = this.readEnum(ChatVisibility.values());
         this.chatColors = this.readBoolean();
-        if (this.serverVersion.isOlderThanOrEquals(ServerVersion.V_1_7_10)) {
-            this.ignoredDifficulty = this.readByte();
-            if (this.readBoolean()) { // show cape
-                this.skinMask = SkinSection.CAPE.getMask();
-            }
-        } else {
-            this.skinMask = (byte) this.readUnsignedByte();
-        }
-        this.mainHand = this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_9)
-                ? this.readEnum(HumanoidArm.values()) : HumanoidArm.RIGHT;
-        this.textFilteringEnabled = this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_17) && this.readBoolean();
-        this.allowServerListings = this.serverVersion.isOlderThan(ServerVersion.V_1_18) || this.readBoolean();
-        this.particleStatus = this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)
-                ? this.readEnum(ParticleStatus.values()) : ParticleStatus.ALL;
+        this.skinMask = (byte) this.readUnsignedByte();
+        this.mainHand = this.readEnum(HumanoidArm.values());
+        this.textFilteringEnabled = this.readBoolean();
+        this.allowServerListings = this.readBoolean();
+        this.particleStatus = this.readEnum(ParticleStatus.values());
     }
 
     @Override
     public void write() {
-        this.writeString(this.locale, this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_12) ? 16 : 7);
+        this.writeString(this.locale, 16);
         this.writeByte(this.viewDistance);
         this.writeEnum(this.chatVisibility);
         this.writeBoolean(this.chatColors);
-        if (this.serverVersion.isOlderThanOrEquals(ServerVersion.V_1_7_10)) {
-            this.writeByte(this.ignoredDifficulty);
-            this.writeBoolean(SkinSection.CAPE.isSet(this.skinMask));
-        } else {
-            this.writeByte(this.skinMask);
-        }
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_9)) {
-            this.writeEnum(this.mainHand);
-        }
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_17)) {
-            this.writeBoolean(this.textFilteringEnabled);
-        }
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_18)) {
-            this.writeBoolean(this.allowServerListings);
-        }
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-            this.writeEnum(this.particleStatus);
-        }
+        this.writeByte(this.skinMask);
+        this.writeEnum(this.mainHand);
+        this.writeBoolean(this.textFilteringEnabled);
+        this.writeBoolean(this.allowServerListings);
+        this.writeEnum(this.particleStatus);
     }
 
     @Override

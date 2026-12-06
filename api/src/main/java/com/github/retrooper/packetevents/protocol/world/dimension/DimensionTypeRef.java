@@ -18,14 +18,12 @@
 
 package com.github.retrooper.packetevents.protocol.world.dimension;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.nbt.NBT;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.resources.ResourceLocation;
 import com.github.retrooper.packetevents.util.mappings.IRegistry;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerJoinGame;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NullMarked;
@@ -54,41 +52,11 @@ public interface DimensionTypeRef {
     }
 
     static DimensionTypeRef read(PacketWrapper<?> wrapper) {
-        ServerVersion version = wrapper.getServerVersion();
-        if (version.isNewerThanOrEquals(ServerVersion.V_1_20_5)) {
-            return new IdRef(wrapper.readVarInt());
-        }
-        boolean v1162 = version.isNewerThanOrEquals(ServerVersion.V_1_16_2);
-        if (version.isNewerThanOrEquals(ServerVersion.V_1_19)
-                || (!v1162 && version.isNewerThanOrEquals(ServerVersion.V_1_16))) {
-            return new NameRef(wrapper.readIdentifier());
-        } else if (v1162) {
-            return new DataRef(wrapper.readNBTRaw());
-        } else {
-            return new IdRef(wrapper instanceof WrapperPlayServerJoinGame
-                    && version.isOlderThan(ServerVersion.V_1_9_2)
-                    ? wrapper.readByte() : wrapper.readInt());
-        }
+        return new IdRef(wrapper.readVarInt());
     }
 
     static void write(PacketWrapper<?> wrapper, DimensionTypeRef ref) {
-        ServerVersion version = wrapper.getServerVersion();
-        if (version.isNewerThanOrEquals(ServerVersion.V_1_20_5)) {
-            wrapper.writeVarInt(ref.getId());
-            return;
-        }
-        boolean v1162 = version.isNewerThanOrEquals(ServerVersion.V_1_16_2);
-        if (version.isNewerThanOrEquals(ServerVersion.V_1_19)
-                || (!v1162 && version.isNewerThanOrEquals(ServerVersion.V_1_16))) {
-            wrapper.writeIdentifier(ref.getName());
-        } else if (v1162) {
-            wrapper.writeNBTRaw(ref.getData());
-        } else if (wrapper instanceof WrapperPlayServerJoinGame
-                && version.isOlderThan(ServerVersion.V_1_9_2)) {
-            wrapper.writeByte(ref.getId());
-        } else {
-            wrapper.writeInt(ref.getId());
-        }
+        wrapper.writeVarInt(ref.getId());
     }
 
     final class DirectRef implements DimensionTypeRef {

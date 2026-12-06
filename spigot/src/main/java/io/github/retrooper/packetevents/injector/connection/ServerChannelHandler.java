@@ -20,7 +20,6 @@ package io.github.retrooper.packetevents.injector.connection;
 
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.util.PEVersion;
-import io.github.retrooper.packetevents.util.SpigotReflectionUtil;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;
@@ -73,13 +72,7 @@ public class ServerChannelHandler extends ChannelInboundHandlerAdapter {
             CHECKED_NETTY_VERSION = true;
         }
 
-        //Depends on netty version. If we cannot resolve that we just check server version.
-        if ((NETTY_VERSION != null && NETTY_VERSION.isNewerThan(MODERN_NETTY_VERSION))
-                || SpigotReflectionUtil.V_1_12_OR_HIGHER) {
-            channel.pipeline().addLast(PacketEvents.SERVER_CHANNEL_HANDLER_NAME, new PreChannelInitializer_v1_12());
-        } else {
-            channel.pipeline().addFirst(PacketEvents.SERVER_CHANNEL_HANDLER_NAME, new PreChannelInitializer_v1_8());
-        }
+        channel.pipeline().addLast(PacketEvents.SERVER_CHANNEL_HANDLER_NAME, new PreChannelInitializer_v1_12());
         super.channelRead(ctx, msg);
     }
 }

@@ -146,7 +146,6 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
     protected IRegistryHolder registries = GlobalRegistryHolder.INSTANCE;
 
     private static final int MODERN_MESSAGE_LENGTH = 262144;
-    private static final int LEGACY_MESSAGE_LENGTH = 32767;
 
     public PacketWrapper(ClientVersion clientVersion, ServerVersion serverVersion, int packetID) {
         if (packetID == -1) {
@@ -255,9 +254,21 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
             //Change local version to user version so that the packet can be processed correctly.
             serverVersion = user.getClientVersion().toServerVersion();
             int id = packetTypeData.getPacketType().getId(user.getClientVersion());
+            if (id < 0) {
+                throw new IllegalStateException("Packet " + packetTypeData.getPacketType().getName()
+                        + " is not supported on client version " + user.getClientVersion().getReleaseName());
+            }
             writeVarInt(id);
         } else {
-            writeVarInt(packetTypeData.getNativePacketId());
+            int id = packetTypeData.getNativePacketId();
+            if (id < 0) {
+                String name = packetTypeData.getPacketType() != null
+                        ? packetTypeData.getPacketType().getName()
+                        : getClass().getSimpleName();
+                throw new IllegalStateException("Packet " + name
+                        + " is not supported on server version " + serverVersion.getReleaseName());
+            }
+            writeVarInt(id);
         }
         write();
     }
@@ -351,7 +362,7 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
     }
 
     public int getMaxMessageLength() {
-        return serverVersion.isNewerThanOrEquals(ServerVersion.V_1_13) ? MODERN_MESSAGE_LENGTH : LEGACY_MESSAGE_LENGTH;
+        return MODERN_MESSAGE_LENGTH;
     }
 
     @Deprecated
@@ -607,8 +618,7 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
     }
 
     public Component readComponent() {
-        return this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_20_3)
-                ? this.readComponentAsNBT() : this.readComponentAsJSON();
+        return this.readComponentAsNBT();
     }
 
     public Component readComponentAsNBT() {
@@ -621,11 +631,7 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
     }
 
     public void writeComponent(Component component) {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_20_3)) {
-            this.writeComponentAsNBT(component);
-        } else {
-            this.writeComponentAsJSON(component);
-        }
+        this.writeComponentAsNBT(component);
     }
 
     public void writeComponentAsNBT(Component component) {
@@ -883,25 +889,14 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
     @SuppressWarnings("unchecked")
     public List<EntityData<?>> readEntityMetadata() {
         List<EntityData<?>> list = new ArrayList<>();
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_9)) {
-            boolean v1_10 = serverVersion.isNewerThanOrEquals(ServerVersion.V_1_10);
-            short index;
-            while ((index = readUnsignedByte()) != 255) {
-                int typeID = v1_10 ? readVarInt() : readUnsignedByte();
-                EntityDataType<?> type = EntityDataTypes.getById(serverVersion.toClientVersion(), typeID);
-                if (type == null) {
-                    throw new IllegalStateException("Unknown entity metadata type id: " + typeID + " version " + serverVersion.toClientVersion());
-                }
-                list.add(new EntityData<>(index, (EntityDataType<Object>) type, type.read(this)));
+        short index;
+        while ((index = readUnsignedByte()) != 255) {
+            int typeID = readVarInt();
+            EntityDataType<?> type = EntityDataTypes.getById(serverVersion.toClientVersion(), typeID);
+            if (type == null) {
+                throw new IllegalStateException("Unknown entity metadata type id: " + typeID + " version " + serverVersion.toClientVersion());
             }
-        } else {
-            for (byte data = readByte(); data != Byte.MAX_VALUE; data = readByte()) {
-                int typeID = (data & 0xE0) >> 5;
-                int index = data & 0x1F;
-                EntityDataType<?> type = EntityDataTypes.getById(serverVersion.toClientVersion(), typeID);
-                EntityData<?> entityData = new EntityData<>(index, (EntityDataType<Object>) type, type.read(this));
-                list.add(entityData);
-            }
+            list.add(new EntityData<>(index, (EntityDataType<Object>) type, type.read(this)));
         }
         return list;
     }
@@ -911,28 +906,12 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
         if (list == null) {
             list = new ArrayList<>();
         }
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_9)) {
-            boolean v1_10 = serverVersion.isNewerThanOrEquals(ServerVersion.V_1_10);
-            for (EntityData<?> entityData : list) {
-                writeByte(entityData.getIndex());
-                if (v1_10) {
-                    writeVarInt(entityData.getType().getId(serverVersion.toClientVersion()));
-                } else {
-                    writeByte(entityData.getType().getId(serverVersion.toClientVersion()));
-                }
-                ((EntityDataType<Object>) entityData.getType()).write(this, entityData.getValue());
-            }
-            writeByte(255); // End of metadata array
-        } else {
-            for (EntityData<?> entityData : list) {
-                int typeID = entityData.getType().getId(serverVersion.toClientVersion());
-                int index = entityData.getIndex();
-                int data = (typeID << 5 | index & 31) & 255;
-                writeByte(data);
-                ((EntityDataType<Object>) entityData.getType()).write(this, entityData.getValue());
-            }
-            writeByte(127); // End of metadata array
+        for (EntityData<?> entityData : list) {
+            writeByte(entityData.getIndex());
+            writeVarInt(entityData.getType().getId(serverVersion.toClientVersion()));
+            ((EntityDataType<Object>) entityData.getType()).write(this, entityData.getValue());
         }
+        writeByte(255); // End of metadata array
     }
 
     public void writeEntityMetadata(EntityMetadataProvider metadata) {
@@ -941,61 +920,31 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
 
     @Deprecated
     public Dimension readDimension() {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_20_5)) {
-            return new Dimension(this.readVarInt());
-        }
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19)
-                || this.serverVersion.isOlderThan(ServerVersion.V_1_16_2)) {
-            Dimension dimension = new Dimension(new NBTCompound());
-            dimension.setDimensionName(readIdentifier().toString());
-            return dimension;
-        } else {
-            return new Dimension(readNBT());
-        }
+        return new Dimension(this.readVarInt());
     }
 
     @Deprecated
     public void writeDimension(Dimension dimension) {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_20_5)) {
-            this.writeVarInt(dimension.getId());
-            return;
-        }
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19)
-                || this.serverVersion.isOlderThan(ServerVersion.V_1_16_2)) {
-            writeString(dimension.getDimensionName(), 32767);
-        } else {
-            writeNBT(dimension.getAttributes());
-        }
+        this.writeVarInt(dimension.getId());
     }
 
     public SaltSignature readSaltSignature() {
         long salt = readLong();
         byte[] signature;
-        //1.19.3+
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19_3)) {
-            //Read optional signature
-            if (readBoolean()) {
-                signature = readBytes(256);
-            } else {
-                signature = new byte[0];
-            }
+        if (readBoolean()) {
+            signature = readBytes(256);
         } else {
-            signature = readByteArray(256);
+            signature = new byte[0];
         }
         return new SaltSignature(salt, signature);
     }
 
     public void writeSaltSignature(SaltSignature signature) {
         writeLong(signature.getSalt());
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19_3)) {
-            boolean present = signature.getSignature().length != 0;
-            writeBoolean(present);
-            if (present) {
-                writeBytes(signature.getSignature());
-            }
-
-        } else {
-            writeByteArray(signature.getSignature());
+        boolean present = signature.getSignature().length != 0;
+        writeBoolean(present);
+        if (present) {
+            writeBytes(signature.getSignature());
         }
     }
 
@@ -1077,16 +1026,14 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
     public LastSeenMessages.Update readLastSeenMessagesUpdate() {
         int signedMessages = this.readVarInt();
         BitSet seen = BitSet.valueOf(this.readBytes(3));
-        byte checksum = this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_5) ? this.readByte() : (byte) 0;
+        byte checksum = this.readByte();
         return new LastSeenMessages.Update(signedMessages, seen, checksum);
     }
 
     public void writeLastSeenMessagesUpdate(LastSeenMessages.Update update) {
         this.writeVarInt(update.getOffset());
         this.writeBytes(Arrays.copyOf(update.getAcknowledged().toByteArray(), 3));
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_5)) {
-            this.writeByte(update.getChecksum());
-        }
+        this.writeByte(update.getChecksum());
     }
 
     public LastSeenMessages.LegacyUpdate readLegacyLastSeenMessagesUpdate() {
@@ -1101,8 +1048,7 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
     }
 
     public MessageSignature readMessageSignature() {
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19_3)) return new MessageSignature(readBytes(256));
-        else return new MessageSignature(readByteArray());
+        return new MessageSignature(readBytes(256));
     }
 
     public void writeMessageSignature(MessageSignature messageSignature) {
@@ -1195,9 +1141,7 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
     public MerchantOffer readMerchantOffer() {
         ItemStack buyItemPrimary = MerchantItemCost.readItem(this);
         ItemStack sellItem = this.readItemStack();
-        ItemStack buyItemSecondary = this.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_20_5)
-                || this.getServerVersion().isOlderThan(ServerVersion.V_1_19)
-                ? this.readOptional(MerchantItemCost::readItem) : this.readItemStack();
+        ItemStack buyItemSecondary = this.readOptional(MerchantItemCost::readItem);
         boolean tradeDisabled = readBoolean();
         int uses = readInt();
         int maxUses = readInt();
@@ -1222,12 +1166,7 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
         if (buyItemSecondary != null && buyItemSecondary.isEmpty()) {
             buyItemSecondary = null;
         }
-        if (this.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_20_5)
-                || this.getServerVersion().isOlderThan(ServerVersion.V_1_19)) {
-            this.writeOptional(buyItemSecondary, MerchantItemCost::writeItem);
-        } else {
-            this.writeItemStack(buyItemSecondary);
-        }
+        this.writeOptional(buyItemSecondary, MerchantItemCost::writeItem);
         writeBoolean(data.getUses() >= data.getMaxUses());
         writeInt(data.getUses());
         writeInt(data.getMaxUses());
@@ -1238,20 +1177,14 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
     }
 
     public ChatType.Bound readChatTypeBoundNetwork() {
-        ChatType type = this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21)
-                ? this.readMappedEntityOrDirect(ChatTypes.getRegistry(), ChatType::readDirect)
-                : this.readMappedEntity(ChatTypes.getRegistry());
+        ChatType type = this.readMappedEntityOrDirect(ChatTypes.getRegistry(), ChatType::readDirect);
         Component name = readComponent();
         Component targetName = readOptional(PacketWrapper::readComponent);
         return new ChatType.Bound(type, name, targetName);
     }
 
     public void writeChatTypeBoundNetwork(ChatType.Bound chatFormatting) {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21)) {
-            this.writeMappedEntityOrDirect(chatFormatting.getType(), ChatType::writeDirect);
-        } else {
-            this.writeMappedEntity(chatFormatting.getType());
-        }
+        this.writeMappedEntityOrDirect(chatFormatting.getType(), ChatType::writeDirect);
         writeComponent(chatFormatting.getName());
         writeOptional(chatFormatting.getTargetName(), PacketWrapper::writeComponent);
     }
@@ -1265,9 +1198,7 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
         int redirectNodeIndex = ((flags & 0x08) != 0) ? readVarInt() : 0;
         if (nodeType == 2) {
             String name = this.readString();
-            Parser parser = this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19)
-                    ? this.readMappedEntity(Parsers::getById)
-                    : Parsers.getByName(this.readIdentifier().toString());
+            Parser parser = this.readMappedEntity(Parsers::getById);
             List<Object> properties = parser.readProperties(this).orElse(null);
             ResourceLocation suggestionType = ((flags & 0x10) != 0) ? this.readIdentifier() : null;
             return new Node(flags, children, redirectNodeIndex, name, parser, properties, suggestionType);
@@ -1288,11 +1219,7 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
         node.getName().ifPresent(this::writeString);
         if (node.getParser().isPresent()) {
             Parser parser = node.getParser().get();
-            if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19)) {
-                this.writeMappedEntity(parser);
-            } else {
-                this.writeIdentifier(parser.getName());
-            }
+            this.writeMappedEntity(parser);
             if (node.getProperties().isPresent()) {
                 parser.writeProperties(this, node.getProperties().get());
             }
@@ -1577,18 +1504,11 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
     }
 
     public int readContainerId() {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-            return this.readVarInt();
-        }
-        return this.readUnsignedByte();
+        return this.readVarInt();
     }
 
     public void writeContainerId(int containerId) {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-            this.writeVarInt(containerId);
-        } else {
-            this.writeByte(containerId);
-        }
+        this.writeVarInt(containerId);
     }
 
     public <L, R> Either<L, R> readEither(Reader<L> leftReader, Reader<R> rightReader) {

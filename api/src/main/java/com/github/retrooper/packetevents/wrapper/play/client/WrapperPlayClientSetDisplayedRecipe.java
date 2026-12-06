@@ -19,7 +19,6 @@
 package com.github.retrooper.packetevents.wrapper.play.client;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.recipe.RecipeDisplayId;
 import com.github.retrooper.packetevents.resources.ResourceLocation;
@@ -56,20 +55,12 @@ public class WrapperPlayClientSetDisplayedRecipe extends PacketWrapper<WrapperPl
 
     @Override
     public void read() {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-            this.recipeId = RecipeDisplayId.read(this);
-        } else {
-            this.recipe = this.readIdentifier();
-        }
+        this.recipeId = RecipeDisplayId.read(this);
     }
 
     @Override
     public void write() {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-            RecipeDisplayId.write(this, this.recipeId);
-        } else {
-            this.writeIdentifier(this.recipe);
-        }
+        RecipeDisplayId.write(this, this.recipeId);
     }
 
     @Override

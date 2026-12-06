@@ -19,7 +19,6 @@
 package com.github.retrooper.packetevents.wrapper.play.client;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.player.InteractionHand;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
@@ -57,25 +56,17 @@ public class WrapperPlayClientUseItem extends PacketWrapper<WrapperPlayClientUse
     @Override
     public void read() {
         this.hand = InteractionHand.getById(this.readVarInt());
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19)) {
-            this.sequence = this.readVarInt();
-            if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21)) {
-                this.yaw = this.readFloat();
-                this.pitch = this.readFloat();
-            }
-        }
+        this.sequence = this.readVarInt();
+        this.yaw = this.readFloat();
+        this.pitch = this.readFloat();
     }
 
     @Override
     public void write() {
         this.writeVarInt(this.hand.getId());
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19)) {
-            this.writeVarInt(this.sequence);
-            if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21)) {
-                this.writeFloat(this.yaw);
-                this.writeFloat(this.pitch);
-            }
-        }
+        this.writeVarInt(this.sequence);
+        this.writeFloat(this.yaw);
+        this.writeFloat(this.pitch);
     }
 
     @Override

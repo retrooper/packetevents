@@ -26,7 +26,6 @@ import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.player.User;
 import io.github.retrooper.packetevents.util.PlayerPingAccessorModern;
 import io.github.retrooper.packetevents.util.SpigotReflectionUtil;
-import io.github.retrooper.packetevents.util.protocolsupport.ProtocolSupportUtil;
 import io.github.retrooper.packetevents.util.viaversion.ViaVersionUtil;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.ApiStatus;
@@ -54,12 +53,7 @@ public class PlayerManagerImpl implements PlayerManager {
 
     @Override
     public int getPing(@NotNull Object player) {
-        //Yay, we contributed this to Spigot and now we can use it on 1.17+ servers.
-        if (SpigotReflectionUtil.V_1_17_OR_HIGHER) {
-            return PlayerPingAccessorModern.getPing((Player) player);
-        } else {
-            return SpigotReflectionUtil.getPlayerPingLegacy((Player) player);
-        }
+        return PlayerPingAccessorModern.getPing((Player) player);
     }
 
     @Override
@@ -69,13 +63,9 @@ public class PlayerManagerImpl implements PlayerManager {
         if (user == null) return ClientVersion.UNKNOWN;
         if (user.getClientVersion() == null) {
             int protocolVersion;
-            if (ProtocolSupportUtil.isAvailable()) {
-                protocolVersion = ProtocolSupportUtil.getProtocolVersion(user.getAddress());
-                PacketEvents.getAPI().getLogManager().debug("Requested ProtocolSupport for user " + user.getName() + "'s protocol version. Protocol version: " + protocolVersion);
-            } else if (ViaVersionUtil.isAvailable()) {
+            if (ViaVersionUtil.isAvailable()) {
                 protocolVersion = ViaVersionUtil.getProtocolVersion(player);
                 PacketEvents.getAPI().getLogManager().debug("Requested ViaVersion for " + player.getName() + "'s protocol version. Protocol version: " + protocolVersion);
-
             } else {
                 //No protocol translation plugins available, the client must be the same version as the server.
                 protocolVersion = PacketEvents.getAPI().getServerManager().getVersion().getProtocolVersion();

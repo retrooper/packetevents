@@ -18,7 +18,6 @@
 
 package com.github.retrooper.packetevents.protocol.recipe.display.slot;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.item.trimpattern.TrimPattern;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jetbrains.annotations.ApiStatus;
@@ -71,23 +70,14 @@ public class SmithingTrimSlotDisplay extends SlotDisplay<SmithingTrimSlotDisplay
     public static SmithingTrimSlotDisplay read(PacketWrapper<?> wrapper) {
         SlotDisplay<?> base = SlotDisplay.read(wrapper);
         SlotDisplay<?> material = SlotDisplay.read(wrapper);
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_5)) {
-            TrimPattern trimPattern = TrimPattern.read(wrapper);
-            return new SmithingTrimSlotDisplay(base, material, trimPattern);
-        } else {
-            SlotDisplay<?> pattern = SlotDisplay.read(wrapper);
-            return new SmithingTrimSlotDisplay(base, material, pattern);
-        }
+        TrimPattern trimPattern = TrimPattern.read(wrapper);
+        return new SmithingTrimSlotDisplay(base, material, trimPattern);
     }
 
     public static void write(PacketWrapper<?> wrapper, SmithingTrimSlotDisplay display) {
         SlotDisplay.write(wrapper, display.base);
         SlotDisplay.write(wrapper, display.material);
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_5)) {
-            TrimPattern.write(wrapper, display.trimPattern);
-        } else {
-            SlotDisplay.write(wrapper, display.pattern);
-        }
+        TrimPattern.write(wrapper, display.trimPattern);
     }
 
     public SlotDisplay<?> getBase() {

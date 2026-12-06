@@ -177,124 +177,31 @@ public class WrapperPlayServerExplosion extends PacketWrapper<WrapperPlayServerE
 
     @Override
     public void read() {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19_3)) {
-            this.position = Vector3d.read(this);
-        } else {
-            position = new Vector3d(readFloat(), readFloat(), readFloat());
+        this.position = Vector3d.read(this);
+        this.strength = this.readFloat();
+        this.blockCount = this.readInt();
+        this.knockback = this.readOptional(Vector3d::read);
+        this.particle = Particle.read(this);
+        this.explosionSound = Sound.read(this);
+        this.blockParticles = WeightedList.read(this, ParticleInfo::read);
+        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_26_3)) {
+            this.playSound = this.readBoolean();
         }
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-            // this packet has been basically completely emptied with 1.21.2
-            if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_9)) {
-                this.strength = this.readFloat();
-                this.blockCount = this.readInt();
-            }
-            this.knockback = this.readOptional(Vector3d::read);
-            this.particle = Particle.read(this);
-            this.explosionSound = Sound.read(this);
-            if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_9)) {
-                this.blockParticles = WeightedList.read(this, ParticleInfo::read);
-                if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_26_3)) {
-                    this.playSound = this.readBoolean();
-                }
-            }
-            // legacy fields
-            this.blockInteraction = BlockInteraction.DESTROY_BLOCKS;
-        } else {
-            strength = readFloat();
-            int recordsLength = serverVersion.isNewerThanOrEquals(ServerVersion.V_1_17) ? readVarInt() : readInt();
-            records = new ArrayList<>(recordsLength);
-
-            Vector3i floor = toFloor(position);
-
-            for (int i = 0; i < recordsLength; i++) {
-                int chunkPosX = readByte() + floor.getX();
-                int chunkPosY = readByte() + floor.getY();
-                int chunkPosZ = readByte() + floor.getZ();
-                records.add(new Vector3i(chunkPosX, chunkPosY, chunkPosZ));
-            }
-
-            float motX = readFloat();
-            float motY = readFloat();
-            float motZ = readFloat();
-            knockback = new Vector3d(motX, motY, motZ);
-
-            if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_20_3)) {
-                this.blockInteraction = BlockInteraction.values()[this.readVarInt()];
-                this.smallParticle = Particle.read(this);
-                this.particle = Particle.read(this);
-
-                if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_20_5)) {
-                    this.explosionSound = Sound.read(this);
-                } else {
-                    ResourceLocation explosionSoundKey = this.readIdentifier();
-                    Float explosionSoundRange = this.readOptional(PacketWrapper::readFloat);
-                    this.explosionSound = new StaticSound(explosionSoundKey, explosionSoundRange);
-                }
-            } else {
-                // set newer fields
-                this.blockInteraction = BlockInteraction.DESTROY_BLOCKS;
-                this.explosionSound = Sounds.INTENTIONALLY_EMPTY;
-            }
-        }
+        // legacy fields
+        this.blockInteraction = BlockInteraction.DESTROY_BLOCKS;
     }
 
     @Override
     public void write() {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19_3)) {
-            Vector3d.write(this, this.position);
-        } else {
-            writeFloat((float) position.getX());
-            writeFloat((float) position.getY());
-            writeFloat((float) position.getZ());
-        }
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-            // this packet has been basically completely emptied with 1.21.2
-            if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_9)) {
-                this.writeFloat(this.strength);
-                this.writeInt(this.blockCount);
-            }
-            this.writeOptional(this.knockback, Vector3d::write);
-            Particle.write(this, this.particle);
-            Sound.write(this, this.explosionSound);
-            if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_9)) {
-                WeightedList.write(this, this.blockParticles, ParticleInfo::write);
-                if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_26_3)) {
-                    this.writeBoolean(this.playSound);
-                }
-            }
-        } else {
-            writeFloat(strength);
-
-            if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_17)) {
-                writeVarInt(records.size());
-            } else {
-                writeInt(records.size());
-            }
-
-            Vector3i floor = toFloor(position);
-
-            for (Vector3i record : records) {
-                writeByte(record.x - floor.getX());
-                writeByte(record.y - floor.getY());
-                writeByte(record.z - floor.getZ());
-            }
-
-            writeFloat((float) knockback.x);
-            writeFloat((float) knockback.y);
-            writeFloat((float) knockback.z);
-
-            if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_20_3)) {
-                this.writeVarInt(this.blockInteraction.ordinal());
-                Particle.write(this, this.smallParticle);
-                Particle.write(this, this.particle);
-
-                if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_20_5)) {
-                    Sound.write(this, this.explosionSound);
-                } else {
-                    this.writeIdentifier(this.explosionSound.getSoundId());
-                    this.writeOptional(this.explosionSound.getRange(), PacketWrapper::writeFloat);
-                }
-            }
+        Vector3d.write(this, this.position);
+        this.writeFloat(this.strength);
+        this.writeInt(this.blockCount);
+        this.writeOptional(this.knockback, Vector3d::write);
+        Particle.write(this, this.particle);
+        Sound.write(this, this.explosionSound);
+        WeightedList.write(this, this.blockParticles, ParticleInfo::write);
+        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_26_3)) {
+            this.writeBoolean(this.playSound);
         }
     }
 
@@ -311,22 +218,6 @@ public class WrapperPlayServerExplosion extends PacketWrapper<WrapperPlayServerE
         explosionSound = wrapper.explosionSound;
         blockParticles = wrapper.blockParticles;
         playSound = wrapper.playSound;
-    }
-
-    private Vector3i toFloor(Vector3d position) {
-        int floorX;
-        int floorY;
-        int floorZ;
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_14)) {
-            floorX = (int) Math.floor(position.x);
-            floorY = (int) Math.floor(position.y);
-            floorZ = (int) Math.floor(position.z);
-        } else { // pre-1.14 does this weird way to round
-            floorX = (int) position.x;
-            floorY = (int) position.y;
-            floorZ = (int) position.z;
-        }
-        return new Vector3i(floorX, floorY, floorZ);
     }
 
     public Vector3d getPosition() {
@@ -355,9 +246,6 @@ public class WrapperPlayServerExplosion extends PacketWrapper<WrapperPlayServerE
      * @versions 1.21.9+
      */
     public int getBlockCount() {
-        if (this.serverVersion.isOlderThan(ServerVersion.V_1_21_9) && this.blockCount == 0) {
-            return this.records.size();
-        }
         return this.blockCount;
     }
 

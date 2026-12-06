@@ -18,7 +18,6 @@
 
 package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.component.predicates.ComponentMatchers;
 import com.github.retrooper.packetevents.protocol.mapper.MappedEntitySet;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
@@ -56,15 +55,11 @@ public class ItemAdventurePredicate {
 
     public static ItemAdventurePredicate read(PacketWrapper<?> wrapper) {
         List<BlockPredicate> predicates = wrapper.readList(BlockPredicate::read);
-        boolean showInTooltip = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_5) || wrapper.readBoolean();
-        return new ItemAdventurePredicate(predicates, showInTooltip);
+        return new ItemAdventurePredicate(predicates);
     }
 
     public static void write(PacketWrapper<?> wrapper, ItemAdventurePredicate predicate) {
         wrapper.writeList(predicate.predicates, BlockPredicate::write);
-        if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_21_5)) {
-            wrapper.writeBoolean(predicate.showInTooltip);
-        }
     }
 
     public void addPredicate(BlockPredicate predicate) {
@@ -145,8 +140,7 @@ public class ItemAdventurePredicate {
             List<PropertyMatcher> properties = wrapper.readOptional(
                     ew -> wrapper.readList(PropertyMatcher::read));
             NBTCompound nbt = wrapper.readOptional(PacketWrapper::readNBT);
-            ComponentMatchers matchers = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_5)
-                    ? ComponentMatchers.read(wrapper) : new ComponentMatchers();
+            ComponentMatchers matchers = ComponentMatchers.read(wrapper);
             return new BlockPredicate(blocks, properties, nbt, matchers);
         }
 
@@ -155,9 +149,7 @@ public class ItemAdventurePredicate {
             wrapper.writeOptional(predicate.properties,
                     (ew, val) -> ew.writeList(val, PropertyMatcher::write));
             wrapper.writeOptional(predicate.nbt, PacketWrapper::writeNBT);
-            if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_5)) {
-                ComponentMatchers.write(wrapper, predicate.matchers);
-            }
+            ComponentMatchers.write(wrapper, predicate.matchers);
         }
 
         public @Nullable MappedEntitySet<StateType.Mapped> getBlocks() {

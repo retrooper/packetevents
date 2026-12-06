@@ -16,7 +16,7 @@ public class BlockDataConversionTest extends BaseDummyAPITest {
     public void testMaterialConversions() {
         // this was generated from using: Material.WARPED_DOOR.createBlockData().getAsString(false)
         String warpedDoorString = "minecraft:warped_door[facing=north,half=lower,hinge=left,open=false,powered=false]";
-        WrappedBlockState state = WrappedBlockState.getByString(ClientVersion.V_1_20_3, warpedDoorString, false);
+        WrappedBlockState state = WrappedBlockState.getByString(ClientVersion.V_1_21_11, warpedDoorString, false);
         assertEquals(StateTypes.WARPED_DOOR, state.getType());
     }
 

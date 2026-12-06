@@ -1,5 +1,9 @@
 name: Release
+
 on:
+  push:
+    tags:
+      - 'v*'
   workflow_dispatch:
 
 permissions:
@@ -7,7 +11,7 @@ permissions:
 
 jobs:
   release:
-    name: Publish Release
+    name: Publish GitHub Release
     runs-on: ubuntu-24.04
 
     steps:
@@ -17,35 +21,34 @@ jobs:
       - name: Validate gradle wrapper
         uses: gradle/actions/wrapper-validation@v6
 
-      - name: Setup java 21
+      - name: Setup Java 25
         uses: actions/setup-java@v5
         with:
-          java-version: 21
+          java-version: 25
           distribution: temurin
+          cache: gradle
 
-      - name: Prepare gradle
-        run: ./gradlew printVersion --no-daemon
-
-      - name: Extract changelog
-        id: changelog
+      - name: Run checks and build
         run: |
-          OUTPUT_DELIMITER="$(uuidgen)"
-          echo "changelog<<$OUTPUT_DELIMITER" >> "$GITHUB_OUTPUT"
-          
-          # extract tag name and use it to get changelog section
-          TAG_NAME="v$(./gradlew -q --no-daemon printVersion)"
-          awk -v tag="${TAG_NAME}" '
-            $1 == "!!!!!" && $2 == tag {found=1; next}
-            $1 == "!!!!!" && found {exit}
-            found
-          ' CHANGELOG.md >> "$GITHUB_OUTPUT"
-          
-          # end output
-          echo "$OUTPUT_DELIMITER" >> "$GITHUB_OUTPUT"
+          chmod +x gradlew
+          ./gradlew check --continue --no-daemon
+          ./gradlew build --no-daemon
 
-      - name: Publish plugin
+      - name: Collect release artifacts
+        run: |
+          mkdir -p release-assets
+          find build/libs -maxdepth 1 -type f -name 'packetevents-*.jar' ! -name '*-default.jar' -exec cp {} release-assets/ \;
+          ls -la release-assets
+
+      - name: Create GitHub Release
         env:
-          GITHUB_API_TOKEN: ${{ github.token }}
-          MODRINTH_API_TOKEN: ${{ secrets.MODRINTH_PUBLISH_TOKEN }}
-          CHANGELOG: ${{ steps.changelog.outputs.changelog }}
-        run: ./gradlew publishMods --no-daemon -PnoDryPublish
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            TAG_NAME="${GITHUB_REF_NAME}"
+          else
+            TAG_NAME="v$(./gradlew -q --no-daemon printVersion)"
+          fi
+          gh release create "${TAG_NAME}" release-assets/*.jar \
+            --title "PacketEvents ${TAG_NAME}" \
+            --generate-notes

@@ -19,7 +19,6 @@
 package com.github.retrooper.packetevents.wrapper.play.server;
 
 import com.github.retrooper.packetevents.event.PacketSendEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.item.type.ItemType;
 import com.github.retrooper.packetevents.protocol.item.type.ItemTypes;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -55,22 +54,13 @@ public class WrapperPlayServerSetCooldown extends PacketWrapper<WrapperPlayServe
 
     @Override
     public void read() {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-            this.cooldownGroup = this.readIdentifier();
-        } else {
-            ItemType item = this.readMappedEntity(ItemTypes.getRegistry());
-            this.cooldownGroup = item.getName();
-        }
+        this.cooldownGroup = this.readIdentifier();
         this.cooldownTicks = this.readVarInt();
     }
 
     @Override
     public void write() {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-            this.writeIdentifier(this.cooldownGroup);
-        } else {
-            this.writeMappedEntity(this.getItem());
-        }
+        this.writeIdentifier(this.cooldownGroup);
         this.writeVarInt(this.cooldownTicks);
     }
 

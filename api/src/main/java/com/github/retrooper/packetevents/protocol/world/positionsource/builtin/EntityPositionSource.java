@@ -18,10 +18,8 @@
 
 package com.github.retrooper.packetevents.protocol.world.positionsource.builtin;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
 import com.github.retrooper.packetevents.protocol.nbt.NBTFloat;
-import com.github.retrooper.packetevents.protocol.nbt.NBTInt;
 import com.github.retrooper.packetevents.protocol.nbt.NBTIntArray;
 import com.github.retrooper.packetevents.protocol.nbt.NBTNumber;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
@@ -63,40 +61,27 @@ public class EntityPositionSource extends PositionSource {
 
     public static EntityPositionSource read(PacketWrapper<?> wrapper) {
         int entityId = wrapper.readVarInt();
-        float offsetY = 0f;
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_19)) {
-            offsetY = wrapper.readFloat();
-        }
+        float offsetY = wrapper.readFloat();
         return new EntityPositionSource(entityId, offsetY);
     }
 
     public static void write(PacketWrapper<?> wrapper, EntityPositionSource source) {
         wrapper.writeVarInt(source.entityId);
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_19)) {
-            wrapper.writeFloat(source.offsetY);
-        }
+        wrapper.writeFloat(source.offsetY);
     }
 
     public static EntityPositionSource decodeSource(NBTCompound compound, ClientVersion version) {
-        if (version.isNewerThanOrEquals(ClientVersion.V_1_19)) {
-            int[] entityUniqueIdArr = compound.getTagOfTypeOrThrow("source_entity", NBTIntArray.class).getValue();
-            UUID entityUniqueId = UniqueIdUtil.fromIntArray(entityUniqueIdArr);
-            NBTNumber offsetYTag = compound.getNumberTagOrNull("y_offset");
-            float offsetY = offsetYTag == null ? 0f : offsetYTag.getAsFloat();
-            return new EntityPositionSource(Optional.of(entityUniqueId), offsetY);
-        }
-        int entityId = compound.getNumberTagOrThrow("source_entity_id").getAsInt();
-        return new EntityPositionSource(entityId);
+        int[] entityUniqueIdArr = compound.getTagOfTypeOrThrow("source_entity", NBTIntArray.class).getValue();
+        UUID entityUniqueId = UniqueIdUtil.fromIntArray(entityUniqueIdArr);
+        NBTNumber offsetYTag = compound.getNumberTagOrNull("y_offset");
+        float offsetY = offsetYTag == null ? 0f : offsetYTag.getAsFloat();
+        return new EntityPositionSource(Optional.of(entityUniqueId), offsetY);
     }
 
     public static void encodeSource(EntityPositionSource source, ClientVersion version, NBTCompound compound) {
-        if (version.isNewerThanOrEquals(ClientVersion.V_1_19)) {
-            UUID uniqueId = source.entityUniqueId != null ? source.entityUniqueId : EMPTY_UNIQUE_ID;
-            compound.setTag("source_entity", new NBTIntArray(UniqueIdUtil.toIntArray(uniqueId)));
-            compound.setTag("y_offset", new NBTFloat(source.offsetY));
-        } else {
-            compound.setTag("source_entity_id", new NBTInt(source.entityId));
-        }
+        UUID uniqueId = source.entityUniqueId != null ? source.entityUniqueId : EMPTY_UNIQUE_ID;
+        compound.setTag("source_entity", new NBTIntArray(UniqueIdUtil.toIntArray(uniqueId)));
+        compound.setTag("y_offset", new NBTFloat(source.offsetY));
     }
 
     /**

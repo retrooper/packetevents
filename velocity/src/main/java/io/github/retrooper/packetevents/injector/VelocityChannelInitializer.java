@@ -29,7 +29,6 @@ import java.lang.reflect.Method;
 public class VelocityChannelInitializer extends ChannelInitializer<Channel> {
     private static Method INIT_CHANNEL;
     private final ChannelInitializer<Channel> wrappedInitializer;
-    //public final List<ChannelInitializer<?>> initializers = new ArrayList<>();
 
     public VelocityChannelInitializer(ChannelInitializer<Channel> wrappedInitializer) {
         this.wrappedInitializer = wrappedInitializer;

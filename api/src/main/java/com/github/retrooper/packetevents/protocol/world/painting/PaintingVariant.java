@@ -18,7 +18,6 @@
 
 package com.github.retrooper.packetevents.protocol.world.painting;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.mapper.CopyableEntity;
 import com.github.retrooper.packetevents.protocol.mapper.DeepComparableEntity;
 import com.github.retrooper.packetevents.protocol.mapper.MappedEntity;
@@ -57,15 +56,13 @@ public interface PaintingVariant extends MappedEntity, CopyableEntity<PaintingVa
             tag.setTag("width", new NBTInt(value.getWidth()));
             tag.setTag("height", new NBTInt(value.getHeight()));
             tag.setTag("asset_id", new NBTString(value.getAssetId().toString()));
-            if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-                Component title = value.getTitle();
-                if (title != null) {
-                    tag.set("title", title, wrapper.getSerializers(), wrapper);
-                }
-                Component author = value.getAuthor();
-                if (author != null) {
-                    tag.set("author", author, wrapper.getSerializers(), wrapper);
-                }
+            Component title = value.getTitle();
+            if (title != null) {
+                tag.set("title", title, wrapper.getSerializers(), wrapper);
+            }
+            Component author = value.getAuthor();
+            if (author != null) {
+                tag.set("author", author, wrapper.getSerializers(), wrapper);
             }
         }
     }.codec();
@@ -92,30 +89,19 @@ public interface PaintingVariant extends MappedEntity, CopyableEntity<PaintingVa
     @Nullable Component getAuthor();
 
     static PaintingVariant read(PacketWrapper<?> wrapper) {
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21)) {
-            return wrapper.readMappedEntityOrDirect(PaintingVariants.getRegistry(), PaintingVariant::readDirect);
-        }
-        return wrapper.readMappedEntity(PaintingVariants.getRegistry());
+        return wrapper.readMappedEntityOrDirect(PaintingVariants.getRegistry(), PaintingVariant::readDirect);
     }
 
     static void write(PacketWrapper<?> wrapper, PaintingVariant variant) {
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21)) {
-            wrapper.writeMappedEntityOrDirect(variant, PaintingVariant::writeDirect);
-        } else {
-            wrapper.writeMappedEntity(variant);
-        }
+        wrapper.writeMappedEntityOrDirect(variant, PaintingVariant::writeDirect);
     }
 
     static PaintingVariant readDirect(PacketWrapper<?> wrapper) {
         int width = wrapper.readVarInt();
         int height = wrapper.readVarInt();
         ResourceLocation assetId = wrapper.readIdentifier();
-        Component title = null;
-        Component author = null;
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-            title = wrapper.readOptional(PacketWrapper::readComponent);
-            author = wrapper.readOptional(PacketWrapper::readComponent);
-        }
+        Component title = wrapper.readOptional(PacketWrapper::readComponent);
+        Component author = wrapper.readOptional(PacketWrapper::readComponent);
         return new StaticPaintingVariant(width, height, assetId, title, author);
     }
 
@@ -123,10 +109,8 @@ public interface PaintingVariant extends MappedEntity, CopyableEntity<PaintingVa
         wrapper.writeVarInt(variant.getWidth());
         wrapper.writeVarInt(variant.getHeight());
         wrapper.writeIdentifier(variant.getAssetId());
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-            wrapper.writeOptional(variant.getTitle(), PacketWrapper::writeComponent);
-            wrapper.writeOptional(variant.getAuthor(), PacketWrapper::writeComponent);
-        }
+        wrapper.writeOptional(variant.getTitle(), PacketWrapper::writeComponent);
+        wrapper.writeOptional(variant.getAuthor(), PacketWrapper::writeComponent);
     }
 
     @Deprecated

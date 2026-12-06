@@ -19,7 +19,6 @@
 package com.github.retrooper.packetevents.wrapper.play.client;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.item.HashedStack;
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -109,31 +108,21 @@ public class WrapperPlayClientClickWindow extends PacketWrapper<WrapperPlayClien
     @Override
     public void read() {
         this.windowID = this.readContainerId();
-        this.stateID = this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_17_1) ? this.readVarInt() : null;
+        this.stateID = this.readVarInt();
         this.slot = this.readShort();
         this.button = this.readByte();
-        this.actionNumber = this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_17) ? null : (int) this.readShort();
+        this.actionNumber = null;
         this.windowClickType = WindowClickType.getById(this.readVarInt());
         readSlots();
     }
 
     protected void readSlots() {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_5)) {
-            this.hashedSlots = this.readMap(
-                    ew -> Math.toIntExact(ew.readShort()),
-                    HashedStack::readOptional,
-                    MAX_SLOT_COUNT
-            );
-            this.carriedHashedStack = HashedStack.read(this);
-        } else {
-            if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_17)) {
-                this.slots = this.readMap(
-                        packetWrapper -> Math.toIntExact(packetWrapper.readShort()),
-                        PacketWrapper::readItemStack
-                );
-            }
-            this.carriedItemStack = this.readItemStack();
-        }
+        this.hashedSlots = this.readMap(
+                ew -> Math.toIntExact(ew.readShort()),
+                HashedStack::readOptional,
+                MAX_SLOT_COUNT
+        );
+        this.carriedHashedStack = HashedStack.read(this);
     }
 
     @Override
@@ -152,28 +141,14 @@ public class WrapperPlayClientClickWindow extends PacketWrapper<WrapperPlayClien
 
     @Override
     public void write() {
-        boolean v1_17 = this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_17);
         this.writeContainerId(this.windowID);
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_17_1)) {
-            this.writeVarInt(this.stateID != null ? this.stateID : -1);
-        }
+        this.writeVarInt(this.stateID != null ? this.stateID : -1);
         this.writeShort(this.slot);
         this.writeByte(this.button);
-        if (!v1_17) {
-            this.writeShort(this.actionNumber != null ? this.actionNumber : -1);
-        }
         this.writeVarInt(this.windowClickType.ordinal());
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_5)) {
-            this.writeMap(this.hashedSlots != null ? this.hashedSlots : Collections.emptyMap(),
-                    PacketWrapper::writeShort, HashedStack::writeOptional);
-            HashedStack.write(this, this.carriedHashedStack);
-        } else {
-            if (v1_17) {
-                this.writeMap(this.slots != null ? this.slots : Collections.emptyMap(),
-                        PacketWrapper::writeShort, PacketWrapper::writeItemStack);
-            }
-            this.writeItemStack(this.carriedItemStack);
-        }
+        this.writeMap(this.hashedSlots != null ? this.hashedSlots : Collections.emptyMap(),
+                PacketWrapper::writeShort, HashedStack::writeOptional);
+        HashedStack.write(this, this.carriedHashedStack);
     }
 
     public int getWindowId() {

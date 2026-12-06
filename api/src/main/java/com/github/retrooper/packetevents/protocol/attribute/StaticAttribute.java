@@ -50,8 +50,7 @@ public class StaticAttribute extends AbstractMappedEntity implements Attribute {
         if (this.data == null) {
             throw new UnsupportedOperationException();
         }
-        return version.isNewerThanOrEquals(ClientVersion.V_1_21_2) || this.legacyName == null
-                ? this.data.getName() : this.legacyName;
+        return this.data.getName();
     }
 
     @Override

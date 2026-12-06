@@ -1,7 +1,6 @@
 package com.github.retrooper.packetevents.wrapper.play.client;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.chat.LastSeenMessages;
 import com.github.retrooper.packetevents.protocol.chat.SignedCommandArgument;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -42,45 +41,22 @@ public class WrapperPlayClientChatCommand extends PacketWrapper<WrapperPlayClien
 
     @Override
     public void read() {
-        this.command = this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_20_5)
-                ? this.readString() : this.readString(256);
+        this.command = this.readString();
         Instant timestamp = readTimestamp();
         long salt = readLong();
         this.messageSignData = new MessageSignData(new SaltSignature(salt, new byte[0]), timestamp);
         this.signedArguments = readSignedCommandArguments();
-
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19_3)) {
-            this.lastSeenMessages = readLastSeenMessagesUpdate();
-        } else {
-            boolean signedPreview = readBoolean();
-            this.messageSignData.setSignedPreview(signedPreview);
-
-            if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19_1)) {
-                this.legacyLastSeenMessages = readLegacyLastSeenMessagesUpdate();
-            }
-        }
+        this.lastSeenMessages = readLastSeenMessagesUpdate();
     }
 
     @Override
     public void write() {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_20_5)) {
-            this.writeString(this.command);
-        } else {
-            this.writeString(this.command, 256);
-        }
+        this.writeString(this.command);
         writeTimestamp(messageSignData.getTimestamp());
         writeLong(messageSignData.getSaltSignature().getSalt());
         writeSignedCommandArguments(signedArguments);
-
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19_3)) {
-            if (lastSeenMessages != null)
-                writeLastSeenMessagesUpdate(lastSeenMessages);
-        } else {
-            writeBoolean(messageSignData.isSignedPreview());
-
-            if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19_1) && legacyLastSeenMessages != null) {
-                writeLegacyLastSeenMessagesUpdate(legacyLastSeenMessages);
-            }
+        if (lastSeenMessages != null) {
+            writeLastSeenMessagesUpdate(lastSeenMessages);
         }
     }
 

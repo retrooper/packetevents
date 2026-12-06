@@ -22,13 +22,11 @@ import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.item.armormaterial.ArmorMaterial;
 import com.github.retrooper.packetevents.protocol.item.armormaterial.ArmorMaterials;
 import com.github.retrooper.packetevents.protocol.item.type.ItemType;
-import com.github.retrooper.packetevents.protocol.item.type.ItemTypes;
 import com.github.retrooper.packetevents.protocol.mapper.CopyableEntity;
 import com.github.retrooper.packetevents.protocol.mapper.DeepComparableEntity;
 import com.github.retrooper.packetevents.protocol.mapper.MappedEntity;
 import com.github.retrooper.packetevents.protocol.nbt.NBT;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
-import com.github.retrooper.packetevents.protocol.nbt.NBTFloat;
 import com.github.retrooper.packetevents.protocol.nbt.NBTString;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.util.NbtCodec;
@@ -69,10 +67,6 @@ public interface TrimMaterial extends MappedEntity, CopyableEntity<TrimMaterial>
                 paletteId = ResourceLocation.minecraft("trim/" + assetId);
             }
 
-            ItemType ingredient = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_5)
-                    ? null : ItemTypes.getByName(tag.getStringTagValueOrThrow("ingredient"));
-            float itemModelIndex = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_4)
-                    ? FALLBACK_ITEM_MODEL_INDEX : tag.getNumberTagOrThrow("item_model_index").getAsFloat();
             Map<ArmorMaterial, String> overrideArmorMaterials = Collections.emptyMap();
             if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_26_3)) {
                 NBTCompound overrideArmorMaterialsTag = tag.getCompoundTagOrNull("override_armor_materials");
@@ -86,7 +80,7 @@ public interface TrimMaterial extends MappedEntity, CopyableEntity<TrimMaterial>
                 }
             }
             Component description = tag.getOrThrow("description", wrapper.getSerializers(), wrapper);
-            return new StaticTrimMaterial(null, assetId, paletteId, ingredient, itemModelIndex,
+            return new StaticTrimMaterial(null, assetId, paletteId, null, FALLBACK_ITEM_MODEL_INDEX,
                     overrideArmorMaterials, description);
         }
 
@@ -108,12 +102,6 @@ public interface TrimMaterial extends MappedEntity, CopyableEntity<TrimMaterial>
                 tag.set("palette_id", value.getPaletteId(), ResourceLocation.CODEC, wrapper);
             } else {
                 tag.setTag("asset_name", new NBTString(value.getAssetName()));
-            }
-            if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_21_5)) {
-                tag.setTag("ingredient", new NBTString(value.getIngredient().getName().toString()));
-            }
-            if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_21_4)) {
-                tag.setTag("item_model_index", new NBTFloat(value.getItemModelIndex()));
             }
             if (overrideArmorMaterialsTag != null && wrapper.getServerVersion().isOlderThan(ServerVersion.V_26_3)) {
                 tag.setTag("override_armor_materials", overrideArmorMaterialsTag);
@@ -182,10 +170,6 @@ public interface TrimMaterial extends MappedEntity, CopyableEntity<TrimMaterial>
             paletteId = ResourceLocation.minecraft("trim/" + assetId);
         }
 
-        ItemType ingredient = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_5)
-                ? null : wrapper.readMappedEntity(ItemTypes::getById);
-        float itemModelIndex = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_4)
-                ? FALLBACK_ITEM_MODEL_INDEX : wrapper.readFloat();
         Map<ArmorMaterial, String> overrideArmorMaterials = Collections.emptyMap();
         if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_26_3)) {
             overrideArmorMaterials = wrapper.readMap(
@@ -194,7 +178,7 @@ public interface TrimMaterial extends MappedEntity, CopyableEntity<TrimMaterial>
         }
         Component description = wrapper.readComponent();
         return new StaticTrimMaterial(null, assetId, paletteId,
-                ingredient, itemModelIndex, overrideArmorMaterials, description);
+                null, FALLBACK_ITEM_MODEL_INDEX, overrideArmorMaterials, description);
     }
 
     static void write(PacketWrapper<?> wrapper, TrimMaterial material) {
@@ -206,12 +190,6 @@ public interface TrimMaterial extends MappedEntity, CopyableEntity<TrimMaterial>
             ResourceLocation.write(wrapper, material.getPaletteId());
         } else {
             wrapper.writeString(material.getAssetName());
-        }
-        if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_21_5)) {
-            wrapper.writeMappedEntity(material.getIngredient());
-        }
-        if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_21_4)) {
-            wrapper.writeFloat(material.getItemModelIndex());
         }
         if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_26_3)) {
             wrapper.writeMap(material.getOverrideArmorMaterials(),

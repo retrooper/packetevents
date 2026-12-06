@@ -21,7 +21,6 @@ package io.github.retrooper.packetevents.injector.connection;
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.injector.ChannelInjector;
 import com.github.retrooper.packetevents.netty.channel.ChannelHelper;
-import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.player.User;
 import io.github.retrooper.packetevents.injector.SpigotChannelInjector;
 import io.github.retrooper.packetevents.injector.SpigotChannelInjector.PreViaState;
@@ -168,17 +167,9 @@ public final class PacketHandlerRelocation {
             return false;
         }
 
-        boolean needsRecompression = false;
-        ClientVersion clientVersion = user.getClientVersion();
-        if (slot != Slot.PRE_VIA
-                || clientVersion == null
-                || clientVersion.isNewerThanOrEquals(ClientVersion.V_1_8)) {
-            decompressBuffer(ctx, buffer);
-            needsRecompression = true;
-        }
-
+        decompressBuffer(ctx, buffer);
         inject(ctx.channel(), user, slot);
-        return needsRecompression;
+        return true;
     }
 
     public static void compressBuffer(ChannelHandlerContext ctx, ByteBuf buffer) throws InvocationTargetException {

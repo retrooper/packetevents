@@ -26,9 +26,6 @@ import com.github.retrooper.packetevents.netty.channel.ChannelHelper;
 import com.github.retrooper.packetevents.protocol.ConnectionState;
 import com.github.retrooper.packetevents.protocol.chat.ChatType;
 import com.github.retrooper.packetevents.protocol.chat.ChatTypes;
-import com.github.retrooper.packetevents.protocol.chat.message.ChatMessage;
-import com.github.retrooper.packetevents.protocol.chat.message.ChatMessageLegacy;
-import com.github.retrooper.packetevents.protocol.chat.message.ChatMessage_v1_16;
 import com.github.retrooper.packetevents.protocol.mapper.MappedEntity;
 import com.github.retrooper.packetevents.protocol.mapper.ResolvableEntity;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
@@ -41,13 +38,11 @@ import com.github.retrooper.packetevents.util.adventure.AdventureSerializer;
 import com.github.retrooper.packetevents.util.mappings.IRegistry;
 import com.github.retrooper.packetevents.util.mappings.IRegistryHolder;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerChatMessage;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerCloseWindow;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetTitleSubtitle;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetTitleText;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetTitleTimes;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSystemChatMessage;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerTitle;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.jetbrains.annotations.ApiStatus;
@@ -282,13 +277,6 @@ public class User implements IRegistryHolder {
         ChannelHelper.close(channel);
     }
 
-    //Might be tough with the message signing
-   /* public void chat(String message) {
-        //Fake an incoming chat packet
-        WrapperPlayClientChatMessage chatMessage = new WrapperPlayClientChatMessage(message);
-        PacketEvents.getAPI().getProtocolManager().receivePacket(channel, chatMessage);
-    }*/
-
     public void closeInventory() {
         WrapperPlayServerCloseWindow closeWindow = new WrapperPlayServerCloseWindow(0);
         PacketEvents.getAPI().getProtocolManager().sendPacket(channel, closeWindow);
@@ -303,19 +291,7 @@ public class User implements IRegistryHolder {
     }
 
     public void sendMessage(Component component, ChatType type) {
-        ClientVersion version = this.getPacketVersion();
-        PacketWrapper<?> chatPacket;
-        if (version.isNewerThanOrEquals(ClientVersion.V_1_19)) {
-            chatPacket = new WrapperPlayServerSystemChatMessage(false, component);
-        } else {
-            ChatMessage message;
-            if (version.isNewerThanOrEquals(ClientVersion.V_1_16)) {
-                message = new ChatMessage_v1_16(component, type, new UUID(0L, 0L));
-            } else {
-                message = new ChatMessageLegacy(component, type);
-            }
-            chatPacket = new WrapperPlayServerChatMessage(message);
-        }
+        PacketWrapper<?> chatPacket = new WrapperPlayServerSystemChatMessage(false, component);
         PacketEvents.getAPI().getProtocolManager().sendPacket(channel, chatPacket);
     }
 
@@ -328,39 +304,12 @@ public class User implements IRegistryHolder {
     }
 
     public void sendTitle(Component title, Component subtitle, int fadeInTicks, int stayTicks, int fadeOutTicks) {
-        boolean modern = this.getPacketVersion().isNewerThanOrEquals(ClientVersion.V_1_17);
-        PacketWrapper<?> animation;
-        PacketWrapper<?> setTitle = null;
-        PacketWrapper<?> setSubtitle = null;
-        if (modern) {
-            animation = new WrapperPlayServerSetTitleTimes(fadeInTicks, stayTicks, fadeOutTicks);
-            if (title != null) {
-                setTitle = new WrapperPlayServerSetTitleText(title);
-            }
-            if (subtitle != null) {
-                setSubtitle = new WrapperPlayServerSetTitleSubtitle(subtitle);
-            }
-        } else {
-            animation = new WrapperPlayServerTitle(WrapperPlayServerTitle.
-                    TitleAction.SET_TIMES_AND_DISPLAY, (Component) null, null, null,
-                    fadeInTicks, stayTicks, fadeOutTicks);
-            if (title != null) {
-                setTitle = new WrapperPlayServerTitle(WrapperPlayServerTitle.
-                        TitleAction.SET_TITLE, title, null, null,
-                        0, 0, 0);
-            }
-            if (subtitle != null) {
-                setSubtitle = new WrapperPlayServerTitle(WrapperPlayServerTitle.
-                        TitleAction.SET_SUBTITLE, null, subtitle, null,
-                        0, 0, 0);
-            }
+        sendPacket(new WrapperPlayServerSetTitleTimes(fadeInTicks, stayTicks, fadeOutTicks));
+        if (title != null) {
+            sendPacket(new WrapperPlayServerSetTitleText(title));
         }
-        sendPacket(animation);
-        if (setTitle != null) {
-            sendPacket(setTitle);
-        }
-        if (setSubtitle != null) {
-            sendPacket(setSubtitle);
+        if (subtitle != null) {
+            sendPacket(new WrapperPlayServerSetTitleSubtitle(subtitle));
         }
     }
 

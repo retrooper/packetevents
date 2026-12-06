@@ -31,8 +31,6 @@ import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
 import com.github.retrooper.packetevents.protocol.nbt.NBTDouble;
 import com.github.retrooper.packetevents.protocol.nbt.NBTFloat;
 import com.github.retrooper.packetevents.protocol.nbt.NBTInt;
-import com.github.retrooper.packetevents.protocol.nbt.NBTLong;
-import com.github.retrooper.packetevents.protocol.nbt.NBTNumber;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.util.CodecNameable;
 import com.github.retrooper.packetevents.protocol.util.NbtCodec;
@@ -40,7 +38,6 @@ import com.github.retrooper.packetevents.protocol.util.NbtCodecException;
 import com.github.retrooper.packetevents.protocol.util.NbtCodecs;
 import com.github.retrooper.packetevents.protocol.util.NbtMapCodec;
 import com.github.retrooper.packetevents.protocol.world.attributes.EnvironmentAttributeMap;
-import com.github.retrooper.packetevents.protocol.world.attributes.EnvironmentAttributes;
 import com.github.retrooper.packetevents.protocol.world.attributes.timelines.Timeline;
 import com.github.retrooper.packetevents.protocol.world.clock.WorldClock;
 import com.github.retrooper.packetevents.resources.ResourceLocation;
@@ -61,60 +58,25 @@ public interface DimensionType extends MappedEntity, CopyableEntity<DimensionTyp
 
         @Override
         public DimensionType decode(NBTCompound compound, PacketWrapper<?> wrapper) throws NbtCodecException {
-            DimensionTypeBuilder builder = DimensionTypeBuilder.dimensionTypeBuilder();
+            DimensionTypeBuilder builder = DimensionTypeBuilder.dimensionTypeBuilder()
+                    .setHasFixedTime(compound.getBooleanOr("has_fixed_time", false))
+                    .setSkybox(compound.getOr("skybox", Skybox.CODEC, Skybox.OVERWORLD, wrapper))
+                    .setCardinalLight(compound.getOr("cardinal_light", CardinalLight.CODEC, CardinalLight.DEFAULT, wrapper))
+                    .setAttributes(compound.getOr("attributes", EnvironmentAttributeMap.CODEC, EnvironmentAttributeMap.EMPTY, wrapper))
+                    .setTimelines(compound.getOr("timelines", MappedEntitySet::decodeRefSet, MappedEntitySet.createEmpty(), wrapper));
 
-            ServerVersion version = wrapper.getServerVersion();
-            if (version.isNewerThanOrEquals(ServerVersion.V_1_21_11)) {
-                builder
-                        .setHasFixedTime(compound.getBooleanOr("has_fixed_time", false))
-                        .setSkybox(compound.getOr("skybox", Skybox.CODEC, Skybox.OVERWORLD, wrapper))
-                        .setCardinalLight(compound.getOr("cardinal_light", CardinalLight.CODEC, CardinalLight.DEFAULT, wrapper))
-                        .setAttributes(compound.getOr("attributes", EnvironmentAttributeMap.CODEC, EnvironmentAttributeMap.EMPTY, wrapper))
-                        .setTimelines(compound.getOr("timelines", MappedEntitySet::decodeRefSet, MappedEntitySet.createEmpty(), wrapper));
-
-                if (version.isNewerThanOrEquals(ServerVersion.V_26_1)) {
-                    builder.setDefaultClock(compound.getOrNull("default_clock", this.clockCodec, wrapper));
-                    builder.setHasEnderDragonFight(compound.getBooleanOrThrow("has_ender_dragon_fight"));
-                }
-            } else {
-                Number fixedTimeNum = compound.getNumberTagValueOrNull("fixed_time");
-                builder
-                        .setFixedTime(fixedTimeNum != null ? fixedTimeNum.longValue() : null)
-                        .setAttribute(EnvironmentAttributes.GAMEPLAY_WATER_EVAPORATES, compound.getBoolean("ultrawarm"))
-                        .setNatural(compound.getBoolean("natural"))
-                        .setBedWorks(compound.getBoolean("bed_works"))
-                        .setRespawnAnchorWorks(compound.getBoolean("respawn_anchor_works"))
-                        .setAttribute(EnvironmentAttributes.GAMEPLAY_PIGLINS_ZOMBIFY, !compound.getBoolean("piglin_safe"))
-                        .setAttribute(EnvironmentAttributes.GAMEPLAY_CAN_START_RAID, compound.getBoolean("has_raids"));
-                if (version.isNewerThanOrEquals(ServerVersion.V_1_16_2)) {
-                    builder.setEffects(compound.getOrThrow("effects", ResourceLocation.CODEC, wrapper));
-                }
-                if (version.isNewerThanOrEquals(ServerVersion.V_1_21_6)) {
-                    NBTNumber cloudHeightTag = compound.getNumberTagOrNull("cloud_height");
-                    if (cloudHeightTag != null) {
-                        builder.setAttribute(EnvironmentAttributes.VISUAL_CLOUD_HEIGHT, cloudHeightTag.getAsFloat());
-                    }
-                }
+            if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_1)) {
+                builder.setDefaultClock(compound.getOrNull("default_clock", this.clockCodec, wrapper));
+                builder.setHasEnderDragonFight(compound.getBooleanOrThrow("has_ender_dragon_fight"));
             }
 
-            if (version.isNewerThanOrEquals(ServerVersion.V_1_16_2)) {
-                builder.setCoordinateScale(compound.getNumberTagOrThrow("coordinate_scale").getAsDouble());
-                if (version.isNewerThanOrEquals(ServerVersion.V_1_17)) {
-                    builder.setMinY(compound.getNumberTagOrThrow("min_y").getAsInt());
-                    builder.setHeight(compound.getNumberTagOrThrow("height").getAsInt());
-                    if (version.isNewerThanOrEquals(ServerVersion.V_1_19)) {
-                        // TODO proper int provider decoding/encoding
-                        builder.setMonsterSpawnLightLevel(compound.getTagOrThrow("monster_spawn_light_level"));
-                        builder.setMonsterSpawnBlockLightLimit(compound.getNumberTagOrThrow("monster_spawn_block_light_limit").getAsInt());
-                    }
-                }
-            } else {
-                builder.setCoordinateScale(compound.getBoolean("shrunk") ? 8d : 1d);
-            }
-
-            builder.setInfiniburn(version.isNewerThanOrEquals(ServerVersion.V_1_18_2)
-                    ? compound.getOrThrow("infiniburn", TagKey.CODEC, wrapper)
-                    : new TagKey(compound.getOrThrow("infiniburn", ResourceLocation.CODEC, wrapper)));
+            builder.setCoordinateScale(compound.getNumberTagOrThrow("coordinate_scale").getAsDouble());
+            builder.setMinY(compound.getNumberTagOrThrow("min_y").getAsInt());
+            builder.setHeight(compound.getNumberTagOrThrow("height").getAsInt());
+            // TODO proper int provider decoding/encoding
+            builder.setMonsterSpawnLightLevel(compound.getTagOrThrow("monster_spawn_light_level"));
+            builder.setMonsterSpawnBlockLightLimit(compound.getNumberTagOrThrow("monster_spawn_block_light_limit").getAsInt());
+            builder.setInfiniburn(compound.getOrThrow("infiniburn", TagKey.CODEC, wrapper));
 
             return builder
                     .setHasSkylight(compound.getBooleanOrThrow("has_skylight"))
@@ -126,76 +88,41 @@ public interface DimensionType extends MappedEntity, CopyableEntity<DimensionTyp
 
         @Override
         public void encode(NBTCompound compound, PacketWrapper<?> wrapper, DimensionType value) throws NbtCodecException {
-            ServerVersion version = wrapper.getServerVersion();
-            if (version.isNewerThanOrEquals(ServerVersion.V_1_21_11)) {
-                if (value.hasFixedTime()) {
-                    compound.setTag("has_fixed_time", new NBTByte(true));
-                }
-                Skybox skybox = value.getSkybox();
-                if (skybox != Skybox.OVERWORLD) {
-                    compound.set("skybox", skybox, Skybox.CODEC, wrapper);
-                }
-                CardinalLight cardinalLight = value.getCardinalLight();
-                if (cardinalLight != CardinalLight.DEFAULT) {
-                    compound.set("cardinal_light", cardinalLight, CardinalLight.CODEC, wrapper);
-                }
-                EnvironmentAttributeMap env = value.getAttributes();
-                if (!env.isEmpty()) {
-                    compound.set("attributes", env, EnvironmentAttributeMap.CODEC, wrapper);
-                }
-                MappedEntityRefSet<Timeline> timelines = value.getTimelinesRef();
-                if (!timelines.isEmpty()) {
-                    compound.set("timelines", timelines, MappedEntitySet::encodeRefSet, wrapper);
-                }
-                if (version.isNewerThanOrEquals(ServerVersion.V_26_1)) {
-                    MappedEntityRef<WorldClock> defaultClock = value.getDefaultClockRef();
-                    if (defaultClock != null) {
-                        compound.set("default_clock", defaultClock, this.clockCodec, wrapper);
-                    }
-                    compound.setTag("has_ender_dragon_fight", new NBTByte(value.isHasEnderDragonFight()));
-                }
-            } else {
-                OptionalLong fixedTime = value.getFixedTime();
-                if (fixedTime.isPresent()) {
-                    compound.setTag("fixed_time", new NBTLong(fixedTime.getAsLong()));
-                }
-                compound.setTag("ultrawarm", new NBTByte(value.isUltraWarm()));
-                compound.setTag("natural", new NBTByte(value.isNatural()));
-                compound.setTag("bed_works", new NBTByte(value.isBedWorking()));
-                compound.setTag("respawn_anchor_works", new NBTByte(value.isRespawnAnchorWorking()));
-                compound.setTag("piglin_safe", new NBTByte(value.isPiglinSafe()));
-                compound.setTag("has_raids", new NBTByte(value.hasRaids()));
-                if (version.isNewerThanOrEquals(ServerVersion.V_1_16_2)) {
-                    compound.set("effects", value.getEffectsLocation(), ResourceLocation.CODEC, wrapper);
-                }
-                if (version.isNewerThanOrEquals(ServerVersion.V_1_21_6)) {
-                    Integer cloudHeight = value.getCloudHeight();
-                    if (cloudHeight != null) {
-                        compound.setTag("cloud_height", new NBTInt(cloudHeight));
-                    }
-                }
+            if (value.hasFixedTime()) {
+                compound.setTag("has_fixed_time", new NBTByte(true));
             }
-            if (version.isNewerThanOrEquals(ServerVersion.V_1_16_2)) {
-                compound.setTag("coordinate_scale", new NBTDouble(value.getCoordinateScale()));
-                if (version.isNewerThanOrEquals(ServerVersion.V_1_17)) {
-                    compound.setTag("min_y", new NBTInt(value.getMinY()));
-                    compound.setTag("height", new NBTInt(value.getHeight()));
-                    if (version.isNewerThanOrEquals(ServerVersion.V_1_19)) {
-                        compound.setTag("monster_spawn_light_level", value.getMonsterSpawnLightLevel());
-                        compound.setTag("monster_spawn_block_light_limit", new NBTInt(value.getMonsterSpawnBlockLightLimit()));
-                    }
-                }
-            } else {
-                compound.setTag("shrunk", new NBTByte(value.isShrunk()));
+            Skybox skybox = value.getSkybox();
+            if (skybox != Skybox.OVERWORLD) {
+                compound.set("skybox", skybox, Skybox.CODEC, wrapper);
             }
+            CardinalLight cardinalLight = value.getCardinalLight();
+            if (cardinalLight != CardinalLight.DEFAULT) {
+                compound.set("cardinal_light", cardinalLight, CardinalLight.CODEC, wrapper);
+            }
+            EnvironmentAttributeMap env = value.getAttributes();
+            if (!env.isEmpty()) {
+                compound.set("attributes", env, EnvironmentAttributeMap.CODEC, wrapper);
+            }
+            MappedEntityRefSet<Timeline> timelines = value.getTimelinesRef();
+            if (!timelines.isEmpty()) {
+                compound.set("timelines", timelines, MappedEntitySet::encodeRefSet, wrapper);
+            }
+            if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_1)) {
+                MappedEntityRef<WorldClock> defaultClock = value.getDefaultClockRef();
+                if (defaultClock != null) {
+                    compound.set("default_clock", defaultClock, this.clockCodec, wrapper);
+                }
+                compound.setTag("has_ender_dragon_fight", new NBTByte(value.isHasEnderDragonFight()));
+            }
+            compound.setTag("coordinate_scale", new NBTDouble(value.getCoordinateScale()));
+            compound.setTag("min_y", new NBTInt(value.getMinY()));
+            compound.setTag("height", new NBTInt(value.getHeight()));
+            compound.setTag("monster_spawn_light_level", value.getMonsterSpawnLightLevel());
+            compound.setTag("monster_spawn_block_light_limit", new NBTInt(value.getMonsterSpawnBlockLightLimit()));
             compound.setTag("has_skylight", new NBTByte(value.hasSkyLight()));
             compound.setTag("has_ceiling", new NBTByte(value.hasCeiling()));
             compound.setTag("logical_height", new NBTInt(value.getLogicalHeight()));
-            if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_18_2)) {
-                compound.set("infiniburn", value.getInfiniburn(), TagKey.CODEC, wrapper);
-            } else {
-                compound.set("infiniburn", value.getInfiniburn().getId(), ResourceLocation.CODEC, wrapper);
-            }
+            compound.set("infiniburn", value.getInfiniburn(), TagKey.CODEC, wrapper);
             compound.setTag("ambient_light", new NBTFloat(value.getAmbientLight()));
         }
     }.codec();

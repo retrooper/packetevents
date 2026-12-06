@@ -73,14 +73,6 @@ public class VelocityPipelineInjector implements ChannelInjector {
         } catch (IllegalAccessException | InvocationTargetException e) {
             e.printStackTrace();
         }
-        //TODO Do we also register in backend initializer?
-       /* Object backendInitializerHolder = reflectConnectionManager.readObject(0, BACKEND_INITIALIZER_HOLDER_CLASS);
-        ChannelInitializer<Channel> wrappedBackendInitializer = ((Supplier<ChannelInitializer<Channel>>) backendInitializerHolder).get();
-        try {
-            SET_BACKEND_INITIALIZER.invoke(backendInitializerHolder, new VelocityChannelInitializer(wrappedBackendInitializer));
-        } catch (IllegalAccessException | InvocationTargetException e) {
-            e.printStackTrace();
-        }*/
     }
 
     @Override

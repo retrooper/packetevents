@@ -57,25 +57,12 @@ public enum EquipmentSlot {
     }
 
     public int getId(ClientVersion version) {
-        if (version.isOlderThan(ClientVersion.V_1_9)) {
-            return legacyId;
-        } else {
-            return ordinal();
-        }
+        return ordinal();
     }
 
     @Nullable
     public static EquipmentSlot getById(ClientVersion version, int id) {
-        if (version.isOlderThan(ClientVersion.V_1_9)) {
-            for (EquipmentSlot slot : VALUES) {
-                if (slot.getId(version) == id) {
-                    return slot;
-                }
-            }
-        } else {
-            return VALUES[id];
-        }
-        return null;
+        return VALUES[id];
     }
 
     @Nullable

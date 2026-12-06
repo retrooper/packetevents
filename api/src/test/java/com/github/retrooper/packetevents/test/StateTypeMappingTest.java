@@ -24,7 +24,6 @@ import java.util.stream.Collectors;
 
 import com.github.retrooper.packetevents.PacketEvents;
 import org.bukkit.Material;
-import org.bukkit.material.MaterialData; //Needed for 1.12 and below support.
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
@@ -169,11 +168,7 @@ public class StateTypeMappingTest extends BaseDummyAPITest {
     }
 
     private Function<Material, WrappedBlockState> getBlockStateFunction(ServerVersion serverVersion) {
-        if (serverVersion.isOlderThanOrEquals(ServerVersion.V_1_12)) {
-            return material -> SpigotConversionUtil.fromBukkitMaterialData(new MaterialData(material));
-        } else {
-            return material -> SpigotConversionUtil.fromBukkitBlockData(material.createBlockData());
-        }
+        return material -> SpigotConversionUtil.fromBukkitBlockData(material.createBlockData());
     }
 
     /**

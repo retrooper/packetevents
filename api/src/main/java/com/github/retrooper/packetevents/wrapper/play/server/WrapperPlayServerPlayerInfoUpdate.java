@@ -19,7 +19,6 @@
 package com.github.retrooper.packetevents.wrapper.play.server;
 
 import com.github.retrooper.packetevents.event.PacketSendEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.chat.RemoteChatSession;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.player.GameMode;
@@ -284,14 +283,10 @@ public class WrapperPlayServerPlayerInfoUpdate extends PacketWrapper<WrapperPlay
                         displayName = wrapper.readOptional(PacketWrapper::readComponent);
                         break;
                     case UPDATE_LIST_ORDER:
-                        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-                            listOrder = wrapper.readVarInt();
-                        }
+                        listOrder = wrapper.readVarInt();
                         break;
                     case UPDATE_HAT:
-                        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_4)) {
-                            showHat = wrapper.readBoolean();
-                        }
+                        showHat = wrapper.readBoolean();
                         break;
                 }
             }
@@ -330,14 +325,10 @@ public class WrapperPlayServerPlayerInfoUpdate extends PacketWrapper<WrapperPlay
                         wrapper.writeOptional(playerInfo.getDisplayName(), PacketWrapper::writeComponent);
                         break;
                     case UPDATE_LIST_ORDER:
-                        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-                            wrapper.writeVarInt(playerInfo.getListOrder());
-                        }
+                        wrapper.writeVarInt(playerInfo.getListOrder());
                         break;
                     case UPDATE_HAT:
-                        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_4)) {
-                            wrapper.writeBoolean(playerInfo.isShowHat());
-                        }
+                        wrapper.writeBoolean(playerInfo.isShowHat());
                         break;
                 }
             }

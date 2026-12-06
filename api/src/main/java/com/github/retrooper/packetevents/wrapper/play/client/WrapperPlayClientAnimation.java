@@ -19,9 +19,7 @@
 package com.github.retrooper.packetevents.wrapper.play.client;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
-import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.player.InteractionHand;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jetbrains.annotations.ApiStatus;
@@ -51,11 +49,7 @@ public class WrapperPlayClientAnimation extends PacketWrapper<WrapperPlayClientA
 
     @Override
     public void read() {
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_9)) {
-            this.interactionHand = InteractionHand.getById(readVarInt());
-        } else {
-            this.interactionHand = InteractionHand.MAIN_HAND;
-        }
+        this.interactionHand = InteractionHand.getById(readVarInt());
     }
 
     @Override
@@ -65,15 +59,11 @@ public class WrapperPlayClientAnimation extends PacketWrapper<WrapperPlayClientA
 
     @Override
     public void write() {
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_9)) {
-            writeVarInt(interactionHand.getId());
-        }
+        writeVarInt(interactionHand.getId());
     }
 
     /**
      * Hand used for the animation.
-     * On {@link ClientVersion#V_1_9}, an off-hand was introduced and specifies which arm has been swung.
-     * For {@link ClientVersion#V_1_8} and {@link ClientVersion#V_1_7_2} clients only have a main hand.
      *
      * @return Hand
      */
@@ -83,9 +73,6 @@ public class WrapperPlayClientAnimation extends PacketWrapper<WrapperPlayClientA
 
     /**
      * Modify the hand used for the animation.
-     * On {@link ClientVersion#V_1_9}, an off-hand was introduced and specifies which arm has been swung.
-     * For {@link ClientVersion#V_1_8} and {@link ClientVersion#V_1_7_2} clients only have a main hand.
-     * Modifying the hand on 1.8 and 1.7 clients is redundant.
      *
      * @param interactionHand Hand used for the animation
      */

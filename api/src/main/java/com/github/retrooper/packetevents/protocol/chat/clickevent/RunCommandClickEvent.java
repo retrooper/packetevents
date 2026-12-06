@@ -18,7 +18,6 @@
 
 package com.github.retrooper.packetevents.protocol.chat.clickevent;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
 import com.github.retrooper.packetevents.protocol.nbt.NBTString;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
@@ -34,14 +33,12 @@ public class RunCommandClickEvent implements ClickEvent {
     }
 
     public static RunCommandClickEvent decode(NBTCompound compound, PacketWrapper<?> wrapper) {
-        boolean v1215 = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_5);
-        String command = compound.getStringTagValueOrThrow(v1215 ? "command" : "value");
+        String command = compound.getStringTagValueOrThrow("command");
         return new RunCommandClickEvent(command);
     }
 
     public static void encode(NBTCompound compound, PacketWrapper<?> wrapper, RunCommandClickEvent clickEvent) {
-        boolean v1215 = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_5);
-        compound.setTag(v1215 ? "command" : "value", new NBTString(clickEvent.command));
+        compound.setTag("command", new NBTString(clickEvent.command));
     }
 
     @Override

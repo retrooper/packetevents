@@ -198,6 +198,15 @@ public abstract class ProtocolPacketEvent extends PacketEvent implements PlayerE
         return serverVersion;
     }
 
+    /**
+     * Returns the protocol version that this packet is encoded in on the wire.
+     * For server-side listeners behind ViaVersion/ViaBackwards this is the server version;
+     * for PreVia listeners and proxies this is the client version.
+     */
+    public ClientVersion getWireVersion() {
+        return serverVersion.toClientVersion();
+    }
+
     @Deprecated
     public void setServerVersion(ServerVersion serverVersion) {
         this.serverVersion = serverVersion;

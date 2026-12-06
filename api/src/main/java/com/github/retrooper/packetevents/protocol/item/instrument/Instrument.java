@@ -67,13 +67,11 @@ public interface Instrument extends MappedEntity, CopyableEntity<Instrument>, De
 
     static Instrument readDirect(PacketWrapper<?> wrapper) {
         Sound sound = Sound.read(wrapper);
-        float useSeconds = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_2)
-                ? wrapper.readFloat() : wrapper.readVarInt() * 20f;
+        float useSeconds = wrapper.readFloat();
         float range = wrapper.readFloat();
         int durabilityDamage = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_3)
                 ? wrapper.readVarInt() : 0;
-        Component description = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_2)
-                ? wrapper.readComponent() : Component.empty();
+        Component description = wrapper.readComponent();
         return new StaticInstrument(sound, useSeconds, range, durabilityDamage, description);
     }
 
@@ -83,18 +81,12 @@ public interface Instrument extends MappedEntity, CopyableEntity<Instrument>, De
 
     static void writeDirect(PacketWrapper<?> wrapper, Instrument instrument) {
         Sound.write(wrapper, instrument.getSound());
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-            wrapper.writeFloat(instrument.getUseSeconds());
-        } else {
-            wrapper.writeVarInt(instrument.getUseDuration());
-        }
+        wrapper.writeFloat(instrument.getUseSeconds());
         wrapper.writeFloat(instrument.getRange());
         if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_3)) {
             wrapper.writeVarInt(instrument.getDurabilityDamage());
         }
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-            wrapper.writeComponent(instrument.getDescription());
-        }
+        wrapper.writeComponent(instrument.getDescription());
     }
 
     @Deprecated

@@ -19,7 +19,6 @@
 package com.github.retrooper.packetevents.wrapper.play.client;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.chat.LastSeenMessages;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
@@ -44,20 +43,12 @@ public class WrapperPlayClientChatAck extends PacketWrapper<WrapperPlayClientCha
 
     @Override
     public void read() {
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19_3)) {
-            offset = readVarInt();
-        } else {
-            lastSeenMessages = readLegacyLastSeenMessagesUpdate();
-        }
+        offset = readVarInt();
     }
 
     @Override
     public void write() {
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19_3)) {
-            writeVarInt(offset);
-        } else {
-            writeLegacyLastSeenMessagesUpdate(lastSeenMessages);
-        }
+        writeVarInt(offset);
     }
 
     @Override

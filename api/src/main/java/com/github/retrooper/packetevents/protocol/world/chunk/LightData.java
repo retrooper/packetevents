@@ -1,6 +1,5 @@
 package com.github.retrooper.packetevents.protocol.world.chunk;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 
 import java.util.BitSet;
@@ -121,63 +120,41 @@ public class LightData implements Cloneable {
 
     public static LightData read(PacketWrapper<?> packet) {
         LightData lightData = new LightData();
-        ServerVersion serverVersion = packet.getServerVersion();
-        if (serverVersion.isOlderThanOrEquals(ServerVersion.V_1_19_4)) {
-            lightData.trustEdges = packet.readBoolean();
-        }
 
         lightData.skyLightMask = ChunkBitMask.readChunkMask(packet);
         lightData.blockLightMask = ChunkBitMask.readChunkMask(packet);
         lightData.emptySkyLightMask = ChunkBitMask.readChunkMask(packet);
         lightData.emptyBlockLightMask = ChunkBitMask.readChunkMask(packet);
 
-        boolean v17 = serverVersion.isNewerThanOrEquals(ServerVersion.V_1_17);
-        lightData.skyLightCount = v17 ? packet.readVarInt() : 18;
+        lightData.skyLightCount = packet.readVarInt();
         lightData.skyLightArray = new byte[lightData.skyLightCount][];
         for (int i = 0; i < lightData.skyLightCount; i++) {
-            if (v17 || lightData.skyLightMask.get(i)) {
-                lightData.skyLightArray[i] = packet.readByteArray();
-            }
+            lightData.skyLightArray[i] = packet.readByteArray();
         }
 
-        lightData.blockLightCount = v17 ? packet.readVarInt() : 18;
+        lightData.blockLightCount = packet.readVarInt();
         lightData.blockLightArray = new byte[lightData.blockLightCount][];
         for (int i = 0; i < lightData.blockLightCount; i++) {
-            if (v17 || lightData.blockLightMask.get(i)) {
-                lightData.blockLightArray[i] = packet.readByteArray();
-            }
+            lightData.blockLightArray[i] = packet.readByteArray();
         }
 
         return lightData;
     }
 
     public static void write(PacketWrapper<?> packet, LightData lightData) {
-        ServerVersion serverVersion = packet.getServerVersion();
-        if (serverVersion.isOlderThanOrEquals(ServerVersion.V_1_19_4)) {
-            packet.writeBoolean(lightData.trustEdges);
-        }
         ChunkBitMask.writeChunkMask(packet, lightData.skyLightMask);
         ChunkBitMask.writeChunkMask(packet, lightData.blockLightMask);
         ChunkBitMask.writeChunkMask(packet, lightData.emptySkyLightMask);
         ChunkBitMask.writeChunkMask(packet, lightData.emptyBlockLightMask);
 
-        boolean v17 = serverVersion.isNewerThanOrEquals(ServerVersion.V_1_17);
-        if (v17) {
-            packet.writeVarInt(lightData.skyLightCount);
-        }
+        packet.writeVarInt(lightData.skyLightCount);
         for (int i = 0; i < lightData.skyLightCount; i++) {
-            if (v17 || lightData.skyLightMask.get(i)) {
-                packet.writeByteArray(lightData.skyLightArray[i]);
-            }
+            packet.writeByteArray(lightData.skyLightArray[i]);
         }
 
-        if (v17) {
-            packet.writeVarInt(lightData.blockLightCount);
-        }
+        packet.writeVarInt(lightData.blockLightCount);
         for (int i = 0; i < lightData.blockLightCount; i++) {
-            if (v17 || lightData.blockLightMask.get(i)) {
-                packet.writeByteArray(lightData.blockLightArray[i]);
-            }
+            packet.writeByteArray(lightData.blockLightArray[i]);
         }
     }
 }

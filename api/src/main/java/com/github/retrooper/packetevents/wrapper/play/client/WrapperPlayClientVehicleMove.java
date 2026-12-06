@@ -19,7 +19,6 @@
 package com.github.retrooper.packetevents.wrapper.play.client;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
@@ -58,9 +57,7 @@ public class WrapperPlayClientVehicleMove extends PacketWrapper<WrapperPlayClien
         this.position = Vector3d.read(this);
         this.yaw = this.readFloat();
         this.pitch = this.readFloat();
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_4)) {
-            this.onGround = this.readBoolean();
-        }
+        this.onGround = this.readBoolean();
     }
 
     @Override
@@ -68,9 +65,7 @@ public class WrapperPlayClientVehicleMove extends PacketWrapper<WrapperPlayClien
         Vector3d.write(this, this.position);
         this.writeFloat(this.yaw);
         this.writeFloat(this.pitch);
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_4)) {
-            this.writeBoolean(this.onGround);
-        }
+        this.writeBoolean(this.onGround);
     }
 
     @Override

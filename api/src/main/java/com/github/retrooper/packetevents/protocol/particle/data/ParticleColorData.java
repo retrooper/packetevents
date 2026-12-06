@@ -18,7 +18,6 @@
 
 package com.github.retrooper.packetevents.protocol.particle.data;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.color.AlphaColor;
 import com.github.retrooper.packetevents.protocol.nbt.NBT;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
@@ -42,32 +41,20 @@ public class ParticleColorData extends ParticleData {
     }
 
     public static ParticleColorData read(PacketWrapper<?> wrapper) {
-        int color = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_20_5) ? wrapper.readInt() : 0;
-        return new ParticleColorData(color);
+        return new ParticleColorData(wrapper.readInt());
     }
 
     public static void write(PacketWrapper<?> wrapper, ParticleColorData data) {
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_20_5)) {
-            wrapper.writeInt(data.color.asRGB());
-        }
+        wrapper.writeInt(data.color.asRGB());
     }
 
     public static ParticleColorData decode(NBTCompound compound, ClientVersion version) {
-        AlphaColor argb;
-        if (version.isNewerThanOrEquals(ClientVersion.V_1_20_5)) {
-            NBT colorTag = compound.getTagOrThrow("color");
-            argb = AlphaColor.decode(colorTag, version);
-        } else {
-            // no data to decode for <1.20.5
-            argb = AlphaColor.WHITE;
-        }
-        return new ParticleColorData(argb);
+        NBT colorTag = compound.getTagOrThrow("color");
+        return new ParticleColorData(AlphaColor.decode(colorTag, version));
     }
 
     public static void encode(ParticleColorData data, ClientVersion version, NBTCompound compound) {
-        if (version.isNewerThanOrEquals(ClientVersion.V_1_20_5)) {
-            compound.setTag("color", AlphaColor.encode(data.color, version));
-        }
+        compound.setTag("color", AlphaColor.encode(data.color, version));
     }
 
     public int getColor() {

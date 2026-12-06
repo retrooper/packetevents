@@ -21,14 +21,18 @@ package com.github.retrooper.packetevents.protocol.world.states.defaulttags;
 import com.github.retrooper.packetevents.protocol.component.ComponentTypes;
 import com.github.retrooper.packetevents.protocol.item.type.ItemType;
 import com.github.retrooper.packetevents.protocol.item.type.ItemTypes;
+import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.VisibleForTesting;
 
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class ItemTags {
     private static final HashMap<String, ItemTags> byName = new HashMap<>();
@@ -1002,6 +1006,7 @@ public class ItemTags {
 
     String name;
     Set<ItemType> states = new HashSet<>(); // o(1);
+    private final Map<ClientVersion, Set<ItemType>> versionedItems = new ConcurrentHashMap<>();
     boolean reallyEmpty;
 
     public ItemTags(final String name) {
@@ -1041,6 +1046,16 @@ public class ItemTags {
         return this.states.contains(state);
     }
 
+    public boolean contains(ItemType item, @Nullable ClientVersion version) {
+        if (item == null) {
+            return false;
+        }
+        if (version == null || version == ClientVersion.UNKNOWN || version.isNewerThanOrEquals(ClientVersion.getLatest())) {
+            return this.contains(item);
+        }
+        return item.isRegistered(version) && this.states.contains(item);
+    }
+
     public String getName() {
         return this.name;
     }
@@ -1051,6 +1066,21 @@ public class ItemTags {
 
     public Set<ItemType> getStates() {
         return this.states;
+    }
+
+    public Set<ItemType> getItems(@Nullable ClientVersion version) {
+        if (version == null || version == ClientVersion.UNKNOWN || version.isNewerThanOrEquals(ClientVersion.getLatest())) {
+            return this.getStates();
+        }
+        return this.versionedItems.computeIfAbsent(version, v -> {
+            Set<ItemType> filtered = new HashSet<>();
+            for (ItemType item : this.states) {
+                if (item.isRegistered(v)) {
+                    filtered.add(item);
+                }
+            }
+            return Collections.unmodifiableSet(filtered);
+        });
     }
 
     @VisibleForTesting

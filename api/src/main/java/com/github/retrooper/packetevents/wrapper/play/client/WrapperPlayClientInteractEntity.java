@@ -100,7 +100,7 @@ public class WrapperPlayClientInteractEntity extends PacketWrapper<WrapperPlayCl
             this.location = LpVector3d.read(this);
             this.sneaking = this.readBoolean();
             this.action = InteractAction.INTERACT_AT; // compat
-        } else if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_8)) {
+        } else {
             this.entityId = this.readVarInt();
             this.action = this.readEnum(InteractAction.values());
             if (this.action == InteractAction.INTERACT_AT) {
@@ -108,19 +108,12 @@ public class WrapperPlayClientInteractEntity extends PacketWrapper<WrapperPlayCl
             } else {
                 this.location = Vector3d.zero();
             }
-            if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_9)
-                    && (this.action == InteractAction.INTERACT || this.action == InteractAction.INTERACT_AT)) {
+            if (this.action == InteractAction.INTERACT || this.action == InteractAction.INTERACT_AT) {
                 this.hand = this.readEnum(InteractionHand.values());
             } else {
                 this.hand = InteractionHand.MAIN_HAND;
             }
-            if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_16)) {
-                this.sneaking = this.readBoolean();
-            }
-        } else {
-            this.entityId = this.readInt();
-            this.action = InteractAction.VALUES[this.readByte()];
-            this.hand = InteractionHand.MAIN_HAND; // compat
+            this.sneaking = this.readBoolean();
         }
     }
 
@@ -131,22 +124,16 @@ public class WrapperPlayClientInteractEntity extends PacketWrapper<WrapperPlayCl
             this.writeEnum(this.hand);
             LpVector3d.write(this, this.location != null ? this.location : Vector3d.zero());
             this.writeBoolean(this.sneaking);
-        } else if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_8)) {
+        } else {
             this.writeVarInt(this.entityId);
             this.writeEnum(this.action);
             if (this.action == InteractAction.INTERACT_AT) {
                 Vector3f.write(this, new Vector3f(this.location != null ? this.location : Vector3d.zero()));
             }
-            if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_9)
-                    && (this.action == InteractAction.INTERACT || this.action == InteractAction.INTERACT_AT)) {
+            if (this.action == InteractAction.INTERACT || this.action == InteractAction.INTERACT_AT) {
                 this.writeEnum(this.hand);
             }
-            if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_16)) {
-                this.writeBoolean(this.sneaking);
-            }
-        } else {
-            this.writeInt(this.entityId);
-            this.writeByte(this.action.ordinal());
+            this.writeBoolean(this.sneaking);
         }
     }
 

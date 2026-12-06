@@ -19,7 +19,6 @@
 package com.github.retrooper.packetevents.wrapper.play.server;
 
 import com.github.retrooper.packetevents.event.PacketSendEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.resources.ResourceLocation;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
@@ -47,35 +46,16 @@ public class WrapperPlayServerTags extends PacketWrapper<WrapperPlayServerTags> 
 
     @Override
     public void read() {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_17)) {
-            this.tags = this.readMap(
-                    PacketWrapper::readIdentifier,
-                    ew -> ew.readList(Tag::read));
-        } else {
-            this.tags = new HashMap<>(4);
-            this.tags.put(ResourceLocation.minecraft("block"), this.readList(Tag::read));
-            this.tags.put(ResourceLocation.minecraft("item"), this.readList(Tag::read));
-            this.tags.put(ResourceLocation.minecraft("fluid"), this.readList(Tag::read));
-            if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_14)) {
-                this.tags.put(ResourceLocation.minecraft("entity_type"), this.readList(Tag::read));
-            }
-        }
+        this.tags = this.readMap(
+                PacketWrapper::readIdentifier,
+                ew -> ew.readList(Tag::read));
     }
 
     @Override
     public void write() {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_17)) {
-            this.writeMap(this.tags,
-                    PacketWrapper::writeIdentifier,
-                    (ew, tags) -> ew.writeList(tags, Tag::write));
-        } else {
-            this.writeList(this.tags.get(ResourceLocation.minecraft("block")), Tag::write);
-            this.writeList(this.tags.get(ResourceLocation.minecraft("item")), Tag::write);
-            this.writeList(this.tags.get(ResourceLocation.minecraft("fluid")), Tag::write);
-            if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_14)) {
-                this.writeList(this.tags.get(ResourceLocation.minecraft("entity_type")), Tag::write);
-            }
-        }
+        this.writeMap(this.tags,
+                PacketWrapper::writeIdentifier,
+                (ew, tags) -> ew.writeList(tags, Tag::write));
     }
 
     @Override

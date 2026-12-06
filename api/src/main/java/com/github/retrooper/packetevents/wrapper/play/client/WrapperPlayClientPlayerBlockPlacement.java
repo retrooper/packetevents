@@ -19,7 +19,6 @@
 package com.github.retrooper.packetevents.wrapper.play.client;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.player.InteractionHand;
@@ -75,87 +74,27 @@ public class WrapperPlayClientPlayerBlockPlacement extends PacketWrapper<Wrapper
     @Override
     public void read() {
         itemStack = Optional.empty();
-        insideBlock = Optional.empty();
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_14)) {
-            interactionHand = InteractionHand.getById(readVarInt());
-            blockPosition = readBlockPosition();
-            faceId = readVarInt();
-            face = BlockFace.getBlockFaceByValue(faceId);
-            cursorPosition = new Vector3f(readFloat(), readFloat(), readFloat());
-            insideBlock = Optional.of(readBoolean());
-            if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19)) {
-                if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-                    this.worldBorderHit = Optional.of(this.readBoolean());
-                }
-                sequence = readVarInt();
-            }
-        } else {
-            if (this.serverVersion.isOlderThanOrEquals(ServerVersion.V_1_7_10)) {
-                blockPosition = new Vector3i(readInt(), readUnsignedByte(), readInt());
-            } else {
-                blockPosition = readBlockPosition();
-            }
-            if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_9)) {
-                faceId = readVarInt();
-                face = BlockFace.getBlockFaceByValue(faceId);
-                interactionHand = InteractionHand.getById(readVarInt());
-            } else {
-                faceId = readUnsignedByte();
-                face = BlockFace.getLegacyBlockFaceByValue(faceId);
-                //Optional itemstack
-                itemStack = Optional.of(readItemStack());
-                interactionHand = InteractionHand.MAIN_HAND;
-            }
-            if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_11)) {
-                cursorPosition = new Vector3f(readFloat(), readFloat(), readFloat());
-            } else {
-                cursorPosition = new Vector3f(readUnsignedByte() / 16.0F, readUnsignedByte() / 16.0F, readUnsignedByte() / 16.0F);
-            }
-        }
+        interactionHand = InteractionHand.getById(readVarInt());
+        blockPosition = readBlockPosition();
+        faceId = readVarInt();
+        face = BlockFace.getBlockFaceByValue(faceId);
+        cursorPosition = new Vector3f(readFloat(), readFloat(), readFloat());
+        insideBlock = Optional.of(readBoolean());
+        this.worldBorderHit = Optional.of(this.readBoolean());
+        sequence = readVarInt();
     }
 
     @Override
     public void write() {
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_14)) {
-            writeVarInt(interactionHand.getId());
-            writeBlockPosition(blockPosition);
-            writeVarInt(faceId);
-            writeFloat(cursorPosition.x);
-            writeFloat(cursorPosition.y);
-            writeFloat(cursorPosition.z);
-            writeBoolean(insideBlock.orElse(false));
-            if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19)) {
-                if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-                    this.writeBoolean(this.worldBorderHit.orElse(false));
-                }
-                writeVarInt(sequence);
-            }
-        } else {
-            if (this.serverVersion.isOlderThanOrEquals(ServerVersion.V_1_7_10)) {
-                writeInt(blockPosition.x);
-                writeByte(blockPosition.y);
-                writeInt(blockPosition.z);
-            } else {
-                writeBlockPosition(blockPosition);
-            }
-            if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_9)) {
-                writeVarInt(faceId);
-                writeVarInt(interactionHand.getId());
-            } else {
-                writeByte(faceId);
-                writeItemStack(itemStack.orElse(ItemStack.EMPTY));
-                //Hand is always the main hand
-            }
-            if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_11)) {
-                writeFloat(cursorPosition.x);
-                writeFloat(cursorPosition.y);
-                writeFloat(cursorPosition.z);
-            } else {
-                writeByte((int) (cursorPosition.x * 16.0F));
-                writeByte((int) (cursorPosition.y * 16.0F));
-                writeByte((int) (cursorPosition.z * 16.0F));
-            }
-        }
+        writeVarInt(interactionHand.getId());
+        writeBlockPosition(blockPosition);
+        writeVarInt(faceId);
+        writeFloat(cursorPosition.x);
+        writeFloat(cursorPosition.y);
+        writeFloat(cursorPosition.z);
+        writeBoolean(insideBlock.orElse(false));
+        this.writeBoolean(this.worldBorderHit.orElse(false));
+        writeVarInt(sequence);
     }
 
     @Override
@@ -193,9 +132,7 @@ public class WrapperPlayClientPlayerBlockPlacement extends PacketWrapper<Wrapper
 
     public void setFaceId(int faceId) {
         this.faceId = faceId;
-        this.face = serverVersion.isNewerThanOrEquals(ServerVersion.V_1_9)
-                ? BlockFace.getBlockFaceByValue(faceId)
-                : BlockFace.getLegacyBlockFaceByValue(faceId);
+        this.face = BlockFace.getBlockFaceByValue(faceId);
     }
 
     public BlockFace getFace() {

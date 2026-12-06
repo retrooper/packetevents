@@ -41,10 +41,6 @@ class MessageVerifierHelper {
 
     public static boolean verify(UUID uuid, MessageSignData signData, PublicKey publicKey, String jsonMessage)
             throws NoSuchAlgorithmException, InvalidKeyException, SignatureException {
-        /*if (signData.getSaltSignature().getSignature().length > 0) {
-            System.out.println("Valid salt sig!");
-        }*/
-        //Create signature
         Signature signature = Signature.getInstance("SHA256withRSA");
         //Initialize it with public key
         signature.initVerify(publicKey);

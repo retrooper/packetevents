@@ -18,7 +18,6 @@
 
 package com.github.retrooper.packetevents.protocol.entity.wolfvariant;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
 import com.github.retrooper.packetevents.protocol.util.NbtCodec;
 import com.github.retrooper.packetevents.protocol.util.NbtCodecException;
@@ -40,19 +39,17 @@ public final class WolfAssetSet {
     public static final NbtMapCodec<WolfAssetSet> MAP_CODEC = new NbtMapCodec<WolfAssetSet>() {
         @Override
         public WolfAssetSet decode(NBTCompound tag, PacketWrapper<?> wrapper) throws NbtCodecException {
-            String suffix = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_5) ? "" : "_texture";
-            ResourceLocation wildId = tag.getOrThrow("wild" + suffix, ResourceLocation.CODEC, wrapper);
-            ResourceLocation tameId = tag.getOrThrow("tame" + suffix, ResourceLocation.CODEC, wrapper);
-            ResourceLocation angryId = tag.getOrThrow("angry" + suffix, ResourceLocation.CODEC, wrapper);
+            ResourceLocation wildId = tag.getOrThrow("wild", ResourceLocation.CODEC, wrapper);
+            ResourceLocation tameId = tag.getOrThrow("tame", ResourceLocation.CODEC, wrapper);
+            ResourceLocation angryId = tag.getOrThrow("angry", ResourceLocation.CODEC, wrapper);
             return new WolfAssetSet(wildId, tameId, angryId);
         }
 
         @Override
         public void encode(NBTCompound tag, PacketWrapper<?> wrapper, WolfAssetSet value) throws NbtCodecException {
-            String suffix = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_5) ? "" : "_texture";
-            tag.set("wild" + suffix, value.getWildId(), ResourceLocation.CODEC, wrapper);
-            tag.set("tame" + suffix, value.getTameId(), ResourceLocation.CODEC, wrapper);
-            tag.set("angry" + suffix, value.getAngryId(), ResourceLocation.CODEC, wrapper);
+            tag.set("wild", value.getWildId(), ResourceLocation.CODEC, wrapper);
+            tag.set("tame", value.getTameId(), ResourceLocation.CODEC, wrapper);
+            tag.set("angry", value.getAngryId(), ResourceLocation.CODEC, wrapper);
         }
     };
     public static final NbtCodec<WolfAssetSet> CODEC = MAP_CODEC.codec();

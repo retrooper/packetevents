@@ -19,7 +19,6 @@
 package com.github.retrooper.packetevents.wrapper.play.client;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
@@ -33,11 +32,8 @@ public class WrapperPlayClientEditBook extends PacketWrapper<WrapperPlayClientEd
     @Deprecated
     public static final int MAX_BYTES_PER_CHAR = 4;
 
-    private static final int TITLE_MAX_CHARS_LEGACY = 128;
     private static final int TITLE_MAX_CHARS = 32;
-    private static final int PAGE_MAX_CHARS_LEGACY = 8192;
     private static final int PAGE_MAX_CHARS = 1024;
-    private static final int MAX_PAGES_LEGACY = 200;
     private static final int MAX_PAGES = 100;
 
     private int slot;
@@ -72,51 +68,26 @@ public class WrapperPlayClientEditBook extends PacketWrapper<WrapperPlayClientEd
 
     @Override
     public void read() {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_17_1)) {
-            boolean modernLimits = this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2);
-            int pageLimit = modernLimits ? MAX_PAGES : MAX_PAGES_LEGACY;
-            int pageCharLimit = modernLimits ? PAGE_MAX_CHARS : PAGE_MAX_CHARS_LEGACY;
-
-            this.slot = this.readVarInt();
-            int pageCount = this.readVarInt();
-            if (pageCount > pageLimit) {
-                throw new IllegalStateException("Page count " + pageCount + " is larger than limit of " + pageLimit);
-            }
-            this.pages = new ArrayList<>(pageCount);
-            for (int i = 0; i < pageCount; i++) {
-                this.pages.add(this.readString(pageCharLimit));
-            }
-            this.title = this.readOptional(reader -> {
-                int titleLimit = modernLimits ? TITLE_MAX_CHARS : TITLE_MAX_CHARS_LEGACY;
-                return reader.readString(titleLimit);
-            });
-        } else {
-            this.itemStack = readItemStack();
-            this.signing = this.readBoolean();
-            this.slot = this.readVarInt();
+        this.slot = this.readVarInt();
+        int pageCount = this.readVarInt();
+        if (pageCount > MAX_PAGES) {
+            throw new IllegalStateException("Page count " + pageCount + " is larger than limit of " + MAX_PAGES);
         }
+        this.pages = new ArrayList<>(pageCount);
+        for (int i = 0; i < pageCount; i++) {
+            this.pages.add(this.readString(PAGE_MAX_CHARS));
+        }
+        this.title = this.readOptional(reader -> reader.readString(TITLE_MAX_CHARS));
     }
 
     @Override
     public void write() {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_17_1)) {
-            boolean modernLimits = this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2);
-            int pageCharLimit = modernLimits ? PAGE_MAX_CHARS : PAGE_MAX_CHARS_LEGACY;
-
-            this.writeVarInt(this.slot);
-            this.writeVarInt(this.pages.size());
-            for (String page : this.pages) {
-                this.writeString(page, pageCharLimit);
-            }
-            this.writeOptional(this.title, (writer, innerTitle) -> {
-                int titleLimit = modernLimits ? TITLE_MAX_CHARS : TITLE_MAX_CHARS_LEGACY;
-                writer.writeString(innerTitle, titleLimit);
-            });
-        } else {
-            writeItemStack(itemStack);
-            writeBoolean(signing);
-            writeVarInt(slot);
+        this.writeVarInt(this.slot);
+        this.writeVarInt(this.pages.size());
+        for (String page : this.pages) {
+            this.writeString(page, PAGE_MAX_CHARS);
         }
+        this.writeOptional(this.title, (writer, innerTitle) -> writer.writeString(innerTitle, TITLE_MAX_CHARS));
     }
 
     @Override

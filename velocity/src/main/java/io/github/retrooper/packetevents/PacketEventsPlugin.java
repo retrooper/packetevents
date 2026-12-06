@@ -61,35 +61,6 @@ public class PacketEventsPlugin {
     public void onProxyInitialize(ProxyInitializeEvent event) {
         PacketEvents.setAPI(VelocityPacketEventsBuilder.build(server, pluginContainer, logger, dataDirectory));
         PacketEvents.getAPI().load();
-        // It should only be enabled in a development environment, not globally
-        // PacketEvents.getAPI().getSettings().debug(true);
-        PacketListenerAbstract listener = new PacketListenerAbstract() {
-            @Override
-            public void onPacketReceive(PacketReceiveEvent event) {
-                //System.out.println("Incoming: " + event.getPacketType().getName());
-
-                //Testing sending packets to users on proxies!
-                /*if (event.getPacketType() == PacketType.Play.Client.INTERACT_ENTITY) {
-                    if (new WrapperPlayClientInteractEntity(event).getAction() == WrapperPlayClientInteractEntity.InteractAction.ATTACK) {
-                        event.getUser().sendMessage(Component.text("Test message").color(NamedTextColor.RED));
-                        event.getUser().sendTitle(Component.text("Test title").color(NamedTextColor.GREEN),
-                                Component.text("subtitle test").color(NamedTextColor.RED),
-                                3, 3, 5);
-                    }
-                }*/
-            }
-
-            @Override
-            public void onPacketSend(PacketSendEvent event) {
-                //System.out.println("Outgoing: " + event.getPacketType().getName());
-                /*if (event.getPacketType() == PacketType.Play.Server.SYSTEM_CHAT_MESSAGE) {
-                    System.out.println("Before processing, pipe: " + ChannelHelper.pipelineHandlerNamesAsString(event.getChannel()));
-                    WrapperPlayServerSystemChatMessage msg = new WrapperPlayServerSystemChatMessage(event);
-                    System.out.println("After processing: " + msg.getMessage());
-                }*/
-            }
-        };
-        //PacketEvents.getAPI().getEventManager().registerListener(listener);
         PacketEvents.getAPI().init();
 
         // Enable bStats

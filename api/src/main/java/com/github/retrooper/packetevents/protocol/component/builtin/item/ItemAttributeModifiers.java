@@ -18,7 +18,6 @@
 
 package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.attribute.Attribute;
 import com.github.retrooper.packetevents.protocol.attribute.AttributeDisplay;
 import com.github.retrooper.packetevents.protocol.attribute.AttributeOperation;
@@ -72,15 +71,11 @@ public class ItemAttributeModifiers {
 
     public static ItemAttributeModifiers read(PacketWrapper<?> wrapper) {
         List<ModifierEntry> modifiers = wrapper.readList(ModifierEntry::read);
-        boolean showInTooltip = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_5) || wrapper.readBoolean();
-        return new ItemAttributeModifiers(modifiers, showInTooltip);
+        return new ItemAttributeModifiers(modifiers);
     }
 
     public static void write(PacketWrapper<?> wrapper, ItemAttributeModifiers modifiers) {
         wrapper.writeList(modifiers.modifiers, ModifierEntry::write);
-        if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_21_5)) {
-            wrapper.writeBoolean(modifiers.showInTooltip);
-        }
     }
 
     public void addModifier(ModifierEntry modifier) {
@@ -156,8 +151,7 @@ public class ItemAttributeModifiers {
             Attribute attribute = wrapper.readMappedEntity(Attributes::getById);
             Modifier modifier = Modifier.read(wrapper);
             EquipmentSlotGroup slot = wrapper.readEnum(EquipmentSlotGroup.values());
-            AttributeDisplay display = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_6)
-                    ? AttributeDisplay.read(wrapper) : DefaultAttributeDisplay.INSTANCE;
+            AttributeDisplay display = AttributeDisplay.read(wrapper);
             return new ModifierEntry(attribute, modifier, slot, display);
         }
 
@@ -165,9 +159,7 @@ public class ItemAttributeModifiers {
             wrapper.writeMappedEntity(entry.attribute);
             Modifier.write(wrapper, entry.modifier);
             wrapper.writeEnum(entry.slotGroup);
-            if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_6)) {
-                AttributeDisplay.write(wrapper, entry.display);
-            }
+            AttributeDisplay.write(wrapper, entry.display);
         }
 
         public Attribute getAttribute() {
@@ -235,28 +227,16 @@ public class ItemAttributeModifiers {
         }
 
         public static Modifier read(PacketWrapper<?> wrapper) {
-            UUID id;
-            String name;
-            if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21)) {
-                ResourceLocation nameKey = wrapper.readIdentifier();
-                name = nameKey.toString();
-                id = PropertyModifier.generateSemiUniqueId(nameKey);
-            } else {
-                id = wrapper.readUUID();
-                name = wrapper.readString();
-            }
+            ResourceLocation nameKey = wrapper.readIdentifier();
+            String name = nameKey.toString();
+            UUID id = PropertyModifier.generateSemiUniqueId(nameKey);
             double value = wrapper.readDouble();
             AttributeOperation operation = wrapper.readEnum(AttributeOperation.values());
             return new Modifier(id, name, value, operation);
         }
 
         public static void write(PacketWrapper<?> wrapper, Modifier modifier) {
-            if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21)) {
-                wrapper.writeIdentifier(new ResourceLocation(modifier.name));
-            } else {
-                wrapper.writeUUID(modifier.id);
-                wrapper.writeString(modifier.name);
-            }
+            wrapper.writeIdentifier(new ResourceLocation(modifier.name));
             wrapper.writeDouble(modifier.value);
             wrapper.writeEnum(modifier.operation);
         }

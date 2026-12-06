@@ -19,7 +19,6 @@
 package com.github.retrooper.packetevents.wrapper.play.server;
 
 import com.github.retrooper.packetevents.event.PacketSendEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
@@ -44,10 +43,8 @@ public class WrapperPlayServerSetSlot extends PacketWrapper<WrapperPlayServerSet
 
     @Override
     public void read() {
-        this.windowID = this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2) ? this.readContainerId() : this.readByte();
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_17_1)) {
-            stateID = readVarInt();
-        }
+        this.windowID = this.readContainerId();
+        stateID = readVarInt();
         slot = readShort();
         item = readItemStack();
     }
@@ -55,9 +52,7 @@ public class WrapperPlayServerSetSlot extends PacketWrapper<WrapperPlayServerSet
     @Override
     public void write() {
         this.writeContainerId(this.windowID);
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_17_1)) {
-            writeVarInt(stateID);
-        }
+        writeVarInt(stateID);
         writeShort(slot);
         writeItemStack(item);
     }

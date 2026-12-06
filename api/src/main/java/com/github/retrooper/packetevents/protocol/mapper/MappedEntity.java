@@ -30,4 +30,8 @@ public interface MappedEntity {
     default boolean isRegistered() {
         return true;
     }
+
+    default boolean isRegistered(ClientVersion version) {
+        return this.getId(version) != -1;
+    }
 }

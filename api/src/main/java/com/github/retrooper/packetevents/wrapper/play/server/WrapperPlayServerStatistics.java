@@ -1,7 +1,6 @@
 package com.github.retrooper.packetevents.wrapper.play.server;
 
 import com.github.retrooper.packetevents.event.PacketSendEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jetbrains.annotations.ApiStatus;
@@ -44,20 +43,12 @@ public class WrapperPlayServerStatistics extends PacketWrapper<WrapperPlayServer
 
     @Override
     public void read() {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_13)) {
-            this.statisticEntries = this.readList(StatisticEntry::read);
-        } else {
-            this.statistics = this.readMap(PacketWrapper::readString, PacketWrapper::readVarInt);
-        }
+        this.statisticEntries = this.readList(StatisticEntry::read);
     }
 
     @Override
     public void write() {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_13)) {
-            this.writeList(this.getStatisticEntries(), StatisticEntry::write);
-        } else {
-            this.writeMap(this.getStatistics(), PacketWrapper::writeString, PacketWrapper::writeVarInt);
-        }
+        this.writeList(this.getStatisticEntries(), StatisticEntry::write);
     }
 
     @Override

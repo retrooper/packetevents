@@ -12,10 +12,6 @@ dependencyResolutionManagement {
 
 pluginManagement {
     repositories {
-        maven {
-            name = "FabricMC"
-            url = uri("https://maven.fabricmc.net/")
-        }
         mavenCentral()
         gradlePluginPortal()
     }
@@ -30,13 +26,7 @@ include("api")
 include("netty-common")
 // Platform modules
 include("spigot")
-include("bungeecord")
 include("velocity")
-include("sponge")
-include("fabric")
-include("fabric-common")
-include("fabric-official")
-include("fabric-intermediary")
 // Patch modules
 include(":patch:adventure-text-serializer-gson")
 include(":patch:adventure-text-serializer-legacy")

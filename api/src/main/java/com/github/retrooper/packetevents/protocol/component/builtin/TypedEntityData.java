@@ -18,7 +18,6 @@
 
 package com.github.retrooper.packetevents.protocol.component.builtin;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.entity.type.EntityType;
 import com.github.retrooper.packetevents.protocol.entity.type.EntityTypes;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
@@ -48,16 +47,13 @@ public final class TypedEntityData {
     }
 
     public static TypedEntityData read(PacketWrapper<?> wrapper) {
-        EntityType type = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_9)
-                ? wrapper.readMappedEntity(EntityTypes.getRegistry()) : FALLBACK_TYPE;
+        EntityType type = wrapper.readMappedEntity(EntityTypes.getRegistry());
         NBTCompound compound = wrapper.readNBT();
         return new TypedEntityData(type, compound);
     }
 
     public static void write(PacketWrapper<?> wrapper, TypedEntityData data) {
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_9)) {
-            wrapper.writeMappedEntity(data.type);
-        }
+        wrapper.writeMappedEntity(data.type);
         wrapper.writeNBT(data.compound);
     }
 

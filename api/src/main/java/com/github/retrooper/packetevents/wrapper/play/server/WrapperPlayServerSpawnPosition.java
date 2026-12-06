@@ -19,10 +19,8 @@
 package com.github.retrooper.packetevents.wrapper.play.server;
 
 import com.github.retrooper.packetevents.event.PacketSendEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.world.WorldBlockPosition;
-import com.github.retrooper.packetevents.protocol.world.dimension.DimensionType;
 import com.github.retrooper.packetevents.resources.ResourceLocation;
 import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
@@ -68,38 +66,18 @@ public class WrapperPlayServerSpawnPosition extends PacketWrapper<WrapperPlaySer
 
     @Override
     public void read() {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_9)) {
-            this.dimension = ResourceLocation.read(this);
-        }
-        this.position = this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_8)
-                ? this.readBlockPosition() : new Vector3i(this.readInt(), this.readInt(), this.readInt());
-
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_17)) {
-            this.yaw = this.readFloat();
-        }
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_9)) {
-            this.pitch = this.readFloat();
-        }
+        this.dimension = ResourceLocation.read(this);
+        this.position = this.readBlockPosition();
+        this.yaw = this.readFloat();
+        this.pitch = this.readFloat();
     }
 
     @Override
     public void write() {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_9)) {
-            ResourceLocation.write(this, this.dimension);
-        }
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_8)) {
-            this.writeBlockPosition(this.position);
-        } else {
-            this.writeInt(this.position.x);
-            this.writeInt(this.position.y);
-            this.writeInt(this.position.z);
-        }
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_17)) {
-            this.writeFloat(this.yaw);
-        }
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_9)) {
-            this.writeFloat(this.pitch);
-        }
+        ResourceLocation.write(this, this.dimension);
+        this.writeBlockPosition(this.position);
+        this.writeFloat(this.yaw);
+        this.writeFloat(this.pitch);
     }
 
     @Override

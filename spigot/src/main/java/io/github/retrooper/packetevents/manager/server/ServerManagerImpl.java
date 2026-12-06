@@ -33,7 +33,7 @@ public class ServerManagerImpl implements ServerManager {
     private ServerVersion resolveVersionNoCache() {
         LogManager logger = PacketEvents.getAPI().getLogManager();
         String bukkitVersion = Bukkit.getBukkitVersion();
-        ServerVersion fallbackVersion = ServerVersion.V_1_8_8;
+        ServerVersion fallbackVersion = ServerVersion.V_1_21_11;
 
         String failureToDetectVersionMsg = "Your server software is preventing us from checking the Minecraft Server version. This is what we found: " + Bukkit.getBukkitVersion() + ". We will assume the Server version is " + fallbackVersion.name() + "...\n If you need assistance, join our Discord server: https://discord.gg/DVHxPPxHZc";
 
@@ -43,7 +43,7 @@ public class ServerManagerImpl implements ServerManager {
         }
 
         for (final ServerVersion val : ServerVersion.reversedValues()) {
-            //For example "V_1_18" -> "1.18"
+            //For example "V_1_21_11" -> "1.21.11"
             if (bukkitVersion.contains(val.getReleaseName())) {
                 return val;
             }

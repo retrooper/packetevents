@@ -18,7 +18,6 @@
 
 package com.github.retrooper.packetevents.protocol.entity.data;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.color.DyeColor;
 import com.github.retrooper.packetevents.protocol.component.builtin.item.ItemProfile;
 import com.github.retrooper.packetevents.protocol.entity.armadillo.ArmadilloState;
@@ -73,19 +72,7 @@ public final class EntityDataTypes {
     // short was removed in 1.9+
     public static final EntityDataType<Short> SHORT = define("short", PacketWrapper::readShort, PacketWrapper::writeShort);
 
-    public static final EntityDataType<Integer> INT = define("int", wrapper -> {
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)) {
-            return wrapper.readVarInt();
-        } else {
-            return wrapper.readInt();
-        }
-    }, (wrapper, value) -> {
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)) {
-            wrapper.writeVarInt(value);
-        } else {
-            wrapper.writeInt(value);
-        }
-    });
+    public static final EntityDataType<Integer> INT = define("int", PacketWrapper::readVarInt, PacketWrapper::writeVarInt);
 
     public static final EntityDataType<Long> LONG = define("long", PacketWrapper::readVarLong, PacketWrapper::writeVarLong);
 
@@ -124,25 +111,8 @@ public final class EntityDataTypes {
                 wrapper.writeFloat(value.z);
             });
 
-    // 1.7 -> 1.18 block_position is just 3 ints, not serialized with a long
-    public static final EntityDataType<Vector3i> BLOCK_POSITION = define("block_position", (PacketWrapper<?> wrapper) -> {
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)) {
-            return wrapper.readBlockPosition();
-        } else {
-            int x = wrapper.readInt();
-            int y = wrapper.readInt();
-            int z = wrapper.readInt();
-            return new Vector3i(x, y, z);
-        }
-    }, (wrapper, blockPosition) -> {
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)) {
-            wrapper.writeBlockPosition(blockPosition);
-        } else {
-            wrapper.writeInt(blockPosition.getX());
-            wrapper.writeInt(blockPosition.getY());
-            wrapper.writeInt(blockPosition.getZ());
-        }
-    });
+    public static final EntityDataType<Vector3i> BLOCK_POSITION = define("block_position",
+            PacketWrapper::readBlockPosition, PacketWrapper::writeBlockPosition);
 
     public static final EntityDataType<Optional<Vector3i>> OPTIONAL_BLOCK_POSITION = define("optional_block_position",
             readOptionalBlockPositionDeserializer(), writeOptionalBlockPositionSerializer());
@@ -372,18 +342,11 @@ public final class EntityDataTypes {
     }
 
     private static PacketWrapper.Reader<Integer> readIntDeserializer() {
-        return wrapper -> wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9) ?
-                wrapper.readVarInt() : wrapper.readInt();
+        return PacketWrapper::readVarInt;
     }
 
     private static PacketWrapper.Writer<Number> writeIntSerializer() {
-        return (wrapper, value) -> {
-            if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)) {
-                wrapper.writeVarInt(value.intValue());
-            } else {
-                wrapper.writeInt(value.intValue());
-            }
-        };
+        return (wrapper, value) -> wrapper.writeVarInt(value.intValue());
     }
 
     @Deprecated
@@ -405,27 +368,11 @@ public final class EntityDataTypes {
     }
 
     private static PacketWrapper.Reader<Optional<Vector3i>> readOptionalBlockPositionDeserializer() {
-        return wrapper -> {
-            if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)) {
-                return wrapper.readJavaOptional(PacketWrapper::readBlockPosition);
-            }
-            return wrapper.readJavaOptional(ew ->
-                    new Vector3i(ew.readInt(), ew.readInt(), ew.readInt()));
-        };
+        return wrapper -> wrapper.readJavaOptional(PacketWrapper::readBlockPosition);
     }
 
     private static PacketWrapper.Writer<Optional<Vector3i>> writeOptionalBlockPositionSerializer() {
-        return (wrapper, value) -> {
-            if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)) {
-                wrapper.writeJavaOptional(value, PacketWrapper::writeBlockPosition);
-            } else {
-                wrapper.writeJavaOptional(value, (ew, valuee) -> {
-                    wrapper.writeInt(valuee.getX());
-                    wrapper.writeInt(valuee.getY());
-                    wrapper.writeInt(valuee.getZ());
-                });
-            }
-        };
+        return (wrapper, value) -> wrapper.writeJavaOptional(value, PacketWrapper::writeBlockPosition);
     }
 
     static {

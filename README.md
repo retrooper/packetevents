@@ -1,40 +1,43 @@
 <!--suppress HtmlDeprecatedAttribute -->
 <div align="center">
     <h2><i>PacketEvents</i></h2>
-    <h3>PacketEvents is a protocol library tailored to Minecraft Java Edition, designed to facilitate the processing and transmission of packets.</h3>
-    <a href="https://github.com/retrooper/packetevents/actions"><img src="https://img.shields.io/github/actions/workflow/status/retrooper/packetevents/gradle-publish.yml?style=for-the-badge&logo=github"></a>
-    <a href="https://discord.gg/DVHxPPxHZc"><img src="https://img.shields.io/discord/721686193061888071?color=5562e9&logo=discord&logoColor=white&style=for-the-badge"></a>
-    <img src="https://img.shields.io/github/license/retrooper/packetevents?style=for-the-badge&logo=github">
-    <a href="https://bstats.org/plugin/bukkit/packetevents/11327"><img src="https://img.shields.io/bstats/servers/11327?style=for-the-badge"></a>
-    <a href="https://github.com/retrooper/packetevents/releases"><img src="https://img.shields.io/github/downloads/retrooper/packetevents/total.svg?style=for-the-badge&logo=github"></a>
+    <h3>A streamlined Minecraft Java Edition protocol library (1.21.11+, Java 21+) for Spigot/Paper and Velocity.</h3>
+    <a href="https://github.com/danielmillar/packetevents/actions"><img src="https://img.shields.io/github/actions/workflow/status/danielmillar/packetevents/gradle-publish.yml?style=for-the-badge&logo=github"></a>
+    <a href="https://discord.danielmillar.dev"><img src="https://img.shields.io/badge/Discord-Join-5562e9?style=for-the-badge&logo=discord&logoColor=white"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=for-the-badge&logo=gnu&logoColor=white"></a>
+    <a href="https://github.com/danielmillar/packetevents/releases"><img src="https://img.shields.io/github/downloads/danielmillar/packetevents/total.svg?style=for-the-badge&logo=github"></a>
 </div>
-<h3>Resources</h3>
 
-- [Read documentation](https://docs.packetevents.com/)
-    - [Getting Started](https://docs.packetevents.com/development-setup)
-    - [JavaDocs](https://javadocs.packetevents.com)
-- [Releases](https://github.com/retrooper/packetevents/releases/)
-    - [Modrinth](https://modrinth.com/plugin/packetevents)
-    - [GitHub](https://github.com/retrooper/packetevents/releases/)
-    - [SpigotMC](https://www.spigotmc.org/resources/packetevents-api.80279/)
-- [Development Builds](https://ci.codemc.io/job/retrooper/job/packetevents)
-- [Statistics](https://bstats.org/plugin/bukkit/packetevents/11327)
+<h3>Supported Targets</h3>
 
-<h3>Sponsors</h3>
+- **Minecraft:** `1.21.11` – `26.3`
+- **Java:** `21+` (Java `25` toolchain for `26.1+` platform builds)
+- **Platforms:** Spigot / Paper (`spigot`), Velocity (`velocity`)
 
-<i>Thanks to the following sponsors for supporting this project:</i>
+<h3>Dependency (JitPack)</h3>
 
-<a href="https://pebblehost.com"><img src="https://pebblehost.com/src/img/logos/main-old.png" width=150><br>
+```kotlin
+repositories {
+    maven("https://jitpack.io")
+}
 
-<a href="https://www.ej-technologies.com"><img src="https://www.ej-technologies.com/images/product_banners/jprofiler_small.png"><br>
+dependencies {
+    compileOnly("com.github.danielmillar.packetevents:packetevents-api:<tag>")
+    // or packetevents-spigot / packetevents-velocity
+}
+```
 
-<h3>Credits</h3>
+<h3>Building &amp; Checks</h3>
 
-<i>Here are some projects that we are heavily inspired by, thus we have integrated</i>\
-<i>small portions of their code into our work.</i>
+```bash
+./gradlew check --continue
+./gradlew build
+```
 
-[Protocol Documentation for the Minecraft Java Edition](https://minecraft.wiki/w/Minecraft_Wiki:Projects/wiki.vg_merge/Protocol)\
-[ViaVersion](https://github.com/ViaVersion/ViaVersion)\
-[ProtocolSupport](https://github.com/ProtocolSupport/ProtocolSupport)\
-[adventure](https://github.com/KyoriPowered/adventure)\
-[MCProtocolLib](https://github.com/GeyserMC/MCProtocolLib/)  
+Built artifacts are written to `build/libs/`.
+
+<h3>License</h3>
+
+Licensed under the [GNU General Public License v3.0](LICENSE).
+
+This repository is a modified fork of PacketEvents (original copyright © retrooper and contributors), modified to drop legacy Minecraft versions (< 1.21.11) and unused platform modules, target Java 21+, and add versioned protocol/data APIs.

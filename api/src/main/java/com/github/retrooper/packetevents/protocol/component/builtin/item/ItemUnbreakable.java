@@ -18,7 +18,6 @@
 
 package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jetbrains.annotations.ApiStatus;
 
@@ -45,17 +44,10 @@ public class ItemUnbreakable {
     }
 
     public static ItemUnbreakable read(PacketWrapper<?> wrapper) {
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_5)) {
-            return new ItemUnbreakable();
-        }
-        boolean showInTooltip = wrapper.readBoolean();
-        return new ItemUnbreakable(showInTooltip);
+        return new ItemUnbreakable();
     }
 
     public static void write(PacketWrapper<?> wrapper, ItemUnbreakable value) {
-        if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_21_5)) {
-            wrapper.writeBoolean(value.showInTooltip);
-        }
     }
 
     /**

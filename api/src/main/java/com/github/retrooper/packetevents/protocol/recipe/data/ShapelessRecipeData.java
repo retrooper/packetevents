@@ -18,7 +18,6 @@
 
 package com.github.retrooper.packetevents.protocol.recipe.data;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.protocol.recipe.CraftingCategory;
 import com.github.retrooper.packetevents.protocol.recipe.Ingredient;
@@ -50,8 +49,7 @@ public class ShapelessRecipeData implements RecipeData {
 
     public static ShapelessRecipeData read(PacketWrapper<?> wrapper) {
         String group = wrapper.readString();
-        CraftingCategory category = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_19_3)
-                ? wrapper.readEnum(CraftingCategory.values()) : CraftingCategory.MISC;
+        CraftingCategory category = wrapper.readEnum(CraftingCategory.values());
         Ingredient[] ingredients = wrapper.readArray(Ingredient::read, Ingredient.class);
         ItemStack result = wrapper.readItemStack();
         return new ShapelessRecipeData(group, category, ingredients, result);
@@ -59,9 +57,7 @@ public class ShapelessRecipeData implements RecipeData {
 
     public static void write(PacketWrapper<?> wrapper, ShapelessRecipeData data) {
         wrapper.writeString(data.group);
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_19_3)) {
-            wrapper.writeEnum(data.category);
-        }
+        wrapper.writeEnum(data.category);
         wrapper.writeArray(data.ingredients, Ingredient::write);
         wrapper.writeItemStack(data.result);
     }

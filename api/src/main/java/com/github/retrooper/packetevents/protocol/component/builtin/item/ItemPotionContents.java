@@ -18,7 +18,6 @@
 
 package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.potion.Potion;
 import com.github.retrooper.packetevents.protocol.potion.PotionEffect;
 import com.github.retrooper.packetevents.protocol.potion.Potions;
@@ -59,8 +58,7 @@ public class ItemPotionContents {
         Potion potionId = wrapper.readOptional(ew -> ew.readMappedEntity(Potions::getById));
         Integer customColor = wrapper.readOptional(PacketWrapper::readInt);
         List<PotionEffect> customEffects = wrapper.readList(PotionEffect::read);
-        String customName = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_2)
-                ? wrapper.readOptional(PacketWrapper::readString) : null;
+        String customName = wrapper.readOptional(PacketWrapper::readString);
         return new ItemPotionContents(potionId, customColor, customEffects, customName);
     }
 
@@ -68,9 +66,7 @@ public class ItemPotionContents {
         wrapper.writeOptional(contents.potion, PacketWrapper::writeMappedEntity);
         wrapper.writeOptional(contents.customColor, PacketWrapper::writeInt);
         wrapper.writeList(contents.customEffects, PotionEffect::write);
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-            wrapper.writeOptional(contents.customName, PacketWrapper::writeString);
-        }
+        wrapper.writeOptional(contents.customName, PacketWrapper::writeString);
     }
 
     public @Nullable Potion getPotion() {

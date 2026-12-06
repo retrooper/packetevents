@@ -71,13 +71,8 @@ public class Chunk_v1_9 implements BaseChunk {
 
     @Deprecated
     private Chunk_v1_9(NetStreamInput in, boolean hasBlockLight, boolean hasSkyLight, ServerVersion version) {
-        // 1.14+ includes block count in chunk data
-        this.blockCount = version.isNewerThanOrEquals(ServerVersion.V_1_14)
-                ? in.readShort() : Integer.MAX_VALUE;
-        // singleton palette got added with 1.18 which isn't supported by this chunk section implementation
-        this.dataPalette = version.isNewerThanOrEquals(ServerVersion.V_1_16)
-                ? DataPalette.read(in, PaletteType.CHUNK, false)
-                : DataPalette.readLegacy(in);
+        this.blockCount = in.readShort();
+        this.dataPalette = DataPalette.read(in, PaletteType.CHUNK, false);
 
         this.blockLight = hasBlockLight ? new NibbleArray3d(in, LIGHT_NIBBLES_SIZE) : null;
         this.skyLight = hasSkyLight ? new NibbleArray3d(in, LIGHT_NIBBLES_SIZE) : null;
@@ -103,11 +98,7 @@ public class Chunk_v1_9 implements BaseChunk {
 
     @Deprecated
     private static void write(NetStreamOutput out, Chunk_v1_9 chunk, ServerVersion version) {
-        // 1.14+ includes block count in chunk data
-        if (version.isNewerThanOrEquals(ServerVersion.V_1_14)) {
-            out.writeShort(chunk.blockCount);
-        }
-
+        out.writeShort(chunk.blockCount);
         DataPalette.write(out, chunk.dataPalette);
 
         if (chunk.blockLight != null) {

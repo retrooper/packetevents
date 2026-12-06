@@ -1,0 +1,4 @@
+jdk:
+  - openjdk25
+install:
+  - ./gradlew publishToMavenLocal -x test --no-daemon

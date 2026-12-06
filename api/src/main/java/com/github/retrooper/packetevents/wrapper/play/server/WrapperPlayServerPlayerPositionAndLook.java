@@ -1,7 +1,6 @@
 package com.github.retrooper.packetevents.wrapper.play.server;
 
 import com.github.retrooper.packetevents.event.PacketSendEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.entity.EntityPositionData;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.teleport.RelativeFlag;
@@ -82,45 +81,16 @@ public class WrapperPlayServerPlayerPositionAndLook extends PacketWrapper<Wrappe
 
     @Override
     public void read() {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-            this.teleportId = this.readVarInt();
-            this.values = EntityPositionData.read(this);
-            this.relativeFlags = new RelativeFlag(this.readInt());
-        } else {
-            Vector3d position = Vector3d.read(this);
-            float yaw = this.readFloat();
-            float pitch = this.readFloat();
-            this.values = new EntityPositionData(position, Vector3d.zero(), yaw, pitch);
-            this.relativeFlags = new RelativeFlag(this.readUnsignedByte());
-            if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_9)) {
-                this.teleportId = this.readVarInt();
-                if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_17)
-                        && this.serverVersion.isOlderThanOrEquals(ServerVersion.V_1_19_3)) {
-                    this.dismountVehicle = this.readBoolean();
-                }
-            }
-        }
+        this.teleportId = this.readVarInt();
+        this.values = EntityPositionData.read(this);
+        this.relativeFlags = new RelativeFlag(this.readInt());
     }
 
     @Override
     public void write() {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-            this.writeVarInt(this.teleportId);
-            EntityPositionData.write(this, this.values);
-            this.writeInt(this.relativeFlags.getFullMask());
-        } else {
-            Vector3d.write(this, this.values.getPosition());
-            this.writeFloat(this.values.getYaw());
-            this.writeFloat(this.values.getPitch());
-            this.writeByte(this.relativeFlags.getFullMask());
-            if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_9)) {
-                this.writeVarInt(this.teleportId);
-                if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_17)
-                        && this.serverVersion.isOlderThanOrEquals(ServerVersion.V_1_19_3)) {
-                    this.writeBoolean(this.dismountVehicle);
-                }
-            }
-        }
+        this.writeVarInt(this.teleportId);
+        EntityPositionData.write(this, this.values);
+        this.writeInt(this.relativeFlags.getFullMask());
     }
 
     @Override

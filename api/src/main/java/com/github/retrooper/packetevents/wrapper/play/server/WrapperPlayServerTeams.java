@@ -162,8 +162,7 @@ public class WrapperPlayServerTeams extends PacketWrapper<WrapperPlayServerTeams
 
     @Override
     public void read() {
-        int teamNameLimit = serverVersion.isNewerThanOrEquals(ServerVersion.V_1_18) ? 32767 : 16;
-        teamName = readString(teamNameLimit);
+        teamName = readString(32767);
         teamMode = TeamMode.values()[readByte()];
         ScoreBoardTeamInfo info = null;
         if (teamMode == TeamMode.CREATE || teamMode == TeamMode.UPDATE) {
@@ -172,12 +171,7 @@ public class WrapperPlayServerTeams extends PacketWrapper<WrapperPlayServerTeams
         teamInfo = Optional.ofNullable(info);
         players = new ArrayList<>();
         if (teamMode == TeamMode.CREATE || teamMode == TeamMode.ADD_ENTITIES || teamMode == TeamMode.REMOVE_ENTITIES) {
-            int size;
-            if (this.serverVersion.isOlderThanOrEquals(ServerVersion.V_1_7_10)) {
-                size = readShort();
-            } else {
-                size = readVarInt();
-            }
+            int size = readVarInt();
             for (int i = 0; i < size; i++) {
                 players.add(readString(40));
             }
@@ -186,8 +180,7 @@ public class WrapperPlayServerTeams extends PacketWrapper<WrapperPlayServerTeams
 
     @Override
     public void write() {
-        int teamNameLimit = serverVersion.isNewerThanOrEquals(ServerVersion.V_1_18) ? 32767 : 16;
-        writeString(teamName, teamNameLimit);
+        writeString(teamName, 32767);
         writeByte(teamMode.ordinal());
         if (teamMode == TeamMode.CREATE || teamMode == TeamMode.UPDATE) {
             ScoreBoardTeamInfo info = this.teamInfo.orElse(ScoreBoardTeamInfo.EMPTY);
@@ -195,11 +188,7 @@ public class WrapperPlayServerTeams extends PacketWrapper<WrapperPlayServerTeams
         }
 
         if (teamMode == TeamMode.CREATE || teamMode == TeamMode.ADD_ENTITIES || teamMode == TeamMode.REMOVE_ENTITIES) {
-            if (this.serverVersion.isOlderThanOrEquals(ServerVersion.V_1_7_10)) {
-                writeShort(players.size());
-            } else {
-                writeVarInt(players.size());
-            }
+            writeVarInt(players.size());
             for (String playerName : players) {
                 writeString(playerName, 40);
             }
@@ -290,47 +279,11 @@ public class WrapperPlayServerTeams extends PacketWrapper<WrapperPlayServerTeams
         }
 
         public static ScoreBoardTeamInfo read(PacketWrapper<?> wrapper) {
-            if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_13)) {
-                LegacyComponent displayName = new LegacyComponent(wrapper.readString(32));
-                LegacyComponent prefix = new LegacyComponent(wrapper.readString(32));
-                LegacyComponent suffix = new LegacyComponent(wrapper.readString(32));
-                OptionData optionData = wrapper.readEnum(OptionData.values());
-
-                NameTagVisibility tagVisibility = NameTagVisibility.ALWAYS;
-                CollisionRule collisionRule = CollisionRule.ALWAYS;
-                NamedTextColor color = NamedTextColor.WHITE;
-                if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_8)) {
-                    tagVisibility = NameTagVisibility.fromID(wrapper.readString(32));
-                    if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)) {
-                        collisionRule = CollisionRule.fromID(wrapper.readString(32));
-                    }
-                    if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_17)) {
-                        // starting from 1.17, the color is sent with ColorFormatting enum ordinal
-                        int colorId = wrapper.readVarInt();
-                        if (colorId == 21) {
-                            colorId = -1;
-                        }
-                        color = ColorUtil.fromId(colorId);
-                    } else {
-                        color = ColorUtil.fromId(wrapper.readByte());
-                    }
-                }
-                return new ScoreBoardTeamInfo(displayName, prefix, suffix, tagVisibility, collisionRule, color, optionData);
-            }
-
             LegacyComponent displayName = LegacyComponent.wrapOrEmpty(wrapper.readComponent());
             if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_26_2)) {
                 OptionData optionData = wrapper.readEnum(OptionData.values());
-
-                NameTagVisibility nameTagVisibility;
-                CollisionRule collisionRule;
-                if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_5)) {
-                    nameTagVisibility = wrapper.readEnum(NameTagVisibility.class);
-                    collisionRule = wrapper.readEnum(CollisionRule.class);
-                } else {
-                    nameTagVisibility = NameTagVisibility.fromID(wrapper.readString(40));
-                    collisionRule = CollisionRule.fromID(wrapper.readString(40));
-                }
+                NameTagVisibility nameTagVisibility = wrapper.readEnum(NameTagVisibility.class);
+                CollisionRule collisionRule = wrapper.readEnum(CollisionRule.class);
                 NamedTextColor color = ColorUtil.fromId(wrapper.readByte());
                 LegacyComponent prefix = LegacyComponent.wrapOrEmpty(wrapper.readComponent());
                 LegacyComponent suffix = LegacyComponent.wrapOrEmpty(wrapper.readComponent());
@@ -349,52 +302,26 @@ public class WrapperPlayServerTeams extends PacketWrapper<WrapperPlayServerTeams
         }
 
         public static void write(PacketWrapper<?> wrapper, ScoreBoardTeamInfo info) {
-            if (wrapper.getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_12_2)) {
-                wrapper.writeString(info.displayName.getLegacy());
-                wrapper.writeString(info.prefix.getLegacy());
-                wrapper.writeString(info.suffix.getLegacy());
+            wrapper.writeComponent(info.displayName.getComponent());
+            if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_2)) {
+                wrapper.writeComponent(info.prefix.getComponent());
+                wrapper.writeComponent(info.suffix.getComponent());
+                wrapper.writeEnum(info.tagVisibility);
+                wrapper.writeEnum(info.collisionRule);
+                wrapper.writeOptional(info.color, (ew, c) ->
+                        ew.writeVarInt(ColorUtil.getId(c)));
                 wrapper.writeEnum(info.optionData);
-                if (wrapper.getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_7_10)) {
-                    wrapper.writeString(NameTagVisibility.ALWAYS.getId(), 32);
-                    wrapper.writeByte(0xF);
-                } else {
-                    wrapper.writeString(info.tagVisibility.getId(), 32);
-                    if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)) {
-                        wrapper.writeString(info.collisionRule.getId(), 32);
-                    }
-                    wrapper.writeByte(ColorUtil.getId(info.color));
-                }
             } else {
-                wrapper.writeComponent(info.displayName.getComponent());
-                if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_2)) {
-                    wrapper.writeComponent(info.prefix.getComponent());
-                    wrapper.writeComponent(info.suffix.getComponent());
-                    wrapper.writeEnum(info.tagVisibility);
-                    wrapper.writeEnum(info.collisionRule);
-                    wrapper.writeOptional(info.color, (ew, c) ->
-                            ew.writeVarInt(ColorUtil.getId(c)));
-                    wrapper.writeEnum(info.optionData);
-                } else {
-                    wrapper.writeEnum(info.optionData);
-                    if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_5)) {
-                        wrapper.writeEnum(info.tagVisibility);
-                        wrapper.writeEnum(info.collisionRule);
-                    } else {
-                        wrapper.writeString(info.tagVisibility.getId());
-                        wrapper.writeString(info.collisionRule.getId());
-                    }
-                    if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_17)) {
-                        int colorId = ColorUtil.getId(info.color);
-                        if (colorId < 0) {
-                            colorId = 21; // since 1.17, minecraft decides to use writeEnum rather than writing it value, while 21 equals RESET
-                        }
-                        wrapper.writeVarInt(colorId);
-                    } else {
-                        wrapper.writeByte(ColorUtil.getId(info.color));
-                    }
-                    wrapper.writeComponent(info.prefix.getComponent());
-                    wrapper.writeComponent(info.suffix.getComponent());
+                wrapper.writeEnum(info.optionData);
+                wrapper.writeEnum(info.tagVisibility);
+                wrapper.writeEnum(info.collisionRule);
+                int colorId = ColorUtil.getId(info.color);
+                if (colorId < 0) {
+                    colorId = 21; // since 1.17, minecraft decides to use writeEnum rather than writing it value, while 21 equals RESET
                 }
+                wrapper.writeVarInt(colorId);
+                wrapper.writeComponent(info.prefix.getComponent());
+                wrapper.writeComponent(info.suffix.getComponent());
             }
         }
 

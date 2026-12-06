@@ -47,16 +47,14 @@ public class ItemInstrument {
     }
 
     public static ItemInstrument read(PacketWrapper<?> wrapper) {
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_1)
-                || wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_21_5)) {
+        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_1)) {
             return new ItemInstrument(Instrument.read(wrapper));
         }
         return new ItemInstrument(MaybeMappedEntity.read(wrapper, Instruments.getRegistry(), Instrument::read));
     }
 
     public static void write(PacketWrapper<?> wrapper, ItemInstrument instrument) {
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_1)
-                || wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_21_5)) {
+        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_1)) {
             Instrument.write(wrapper, instrument.instrument.getValueOrThrow());
         } else {
             MaybeMappedEntity.write(wrapper, instrument.instrument, Instrument::write);

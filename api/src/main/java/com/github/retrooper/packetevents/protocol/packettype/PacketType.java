@@ -20,69 +20,13 @@ package com.github.retrooper.packetevents.protocol.packettype;
 
 import com.github.retrooper.packetevents.protocol.ConnectionState;
 import com.github.retrooper.packetevents.protocol.PacketSide;
-import com.github.retrooper.packetevents.protocol.packettype.clientbound.ClientboundPacketType_1_12;
-import com.github.retrooper.packetevents.protocol.packettype.clientbound.ClientboundPacketType_1_12_1;
-import com.github.retrooper.packetevents.protocol.packettype.clientbound.ClientboundPacketType_1_13;
-import com.github.retrooper.packetevents.protocol.packettype.clientbound.ClientboundPacketType_1_14;
-import com.github.retrooper.packetevents.protocol.packettype.clientbound.ClientboundPacketType_1_14_4;
-import com.github.retrooper.packetevents.protocol.packettype.clientbound.ClientboundPacketType_1_15;
-import com.github.retrooper.packetevents.protocol.packettype.clientbound.ClientboundPacketType_1_15_2;
-import com.github.retrooper.packetevents.protocol.packettype.clientbound.ClientboundPacketType_1_16;
-import com.github.retrooper.packetevents.protocol.packettype.clientbound.ClientboundPacketType_1_16_2;
-import com.github.retrooper.packetevents.protocol.packettype.clientbound.ClientboundPacketType_1_17;
-import com.github.retrooper.packetevents.protocol.packettype.clientbound.ClientboundPacketType_1_18;
-import com.github.retrooper.packetevents.protocol.packettype.clientbound.ClientboundPacketType_1_19;
-import com.github.retrooper.packetevents.protocol.packettype.clientbound.ClientboundPacketType_1_19_1;
-import com.github.retrooper.packetevents.protocol.packettype.clientbound.ClientboundPacketType_1_19_3;
-import com.github.retrooper.packetevents.protocol.packettype.clientbound.ClientboundPacketType_1_19_4;
-import com.github.retrooper.packetevents.protocol.packettype.clientbound.ClientboundPacketType_1_20_2;
-import com.github.retrooper.packetevents.protocol.packettype.clientbound.ClientboundPacketType_1_20_3;
-import com.github.retrooper.packetevents.protocol.packettype.clientbound.ClientboundPacketType_1_20_5;
-import com.github.retrooper.packetevents.protocol.packettype.clientbound.ClientboundPacketType_1_21;
-import com.github.retrooper.packetevents.protocol.packettype.clientbound.ClientboundPacketType_1_21_2;
-import com.github.retrooper.packetevents.protocol.packettype.clientbound.ClientboundPacketType_1_21_5;
-import com.github.retrooper.packetevents.protocol.packettype.clientbound.ClientboundPacketType_1_21_6;
-import com.github.retrooper.packetevents.protocol.packettype.clientbound.ClientboundPacketType_1_21_9;
-import com.github.retrooper.packetevents.protocol.packettype.clientbound.ClientboundPacketType_1_7_10;
-import com.github.retrooper.packetevents.protocol.packettype.clientbound.ClientboundPacketType_1_8;
-import com.github.retrooper.packetevents.protocol.packettype.clientbound.ClientboundPacketType_1_9;
-import com.github.retrooper.packetevents.protocol.packettype.clientbound.ClientboundPacketType_1_9_3;
+import com.github.retrooper.packetevents.protocol.packettype.clientbound.ClientboundPacketType_1_21_11;
 import com.github.retrooper.packetevents.protocol.packettype.clientbound.ClientboundPacketType_26_1;
 import com.github.retrooper.packetevents.protocol.packettype.clientbound.ClientboundPacketType_26_3;
-import com.github.retrooper.packetevents.protocol.packettype.config.clientbound.ClientboundConfigPacketType_1_20_2;
-import com.github.retrooper.packetevents.protocol.packettype.config.clientbound.ClientboundConfigPacketType_1_20_3;
-import com.github.retrooper.packetevents.protocol.packettype.config.clientbound.ClientboundConfigPacketType_1_20_5;
-import com.github.retrooper.packetevents.protocol.packettype.config.clientbound.ClientboundConfigPacketType_1_21;
-import com.github.retrooper.packetevents.protocol.packettype.config.clientbound.ClientboundConfigPacketType_1_21_6;
-import com.github.retrooper.packetevents.protocol.packettype.config.clientbound.ClientboundConfigPacketType_1_21_9;
+import com.github.retrooper.packetevents.protocol.packettype.config.clientbound.ClientboundConfigPacketType_1_21_11;
 import com.github.retrooper.packetevents.protocol.packettype.config.clientbound.ClientboundConfigPacketType_26_3;
-import com.github.retrooper.packetevents.protocol.packettype.config.serverbound.ServerboundConfigPacketType_1_20_2;
-import com.github.retrooper.packetevents.protocol.packettype.config.serverbound.ServerboundConfigPacketType_1_20_5;
-import com.github.retrooper.packetevents.protocol.packettype.config.serverbound.ServerboundConfigPacketType_1_21_6;
-import com.github.retrooper.packetevents.protocol.packettype.config.serverbound.ServerboundConfigPacketType_1_21_9;
-import com.github.retrooper.packetevents.protocol.packettype.serverbound.ServerboundPacketType_1_12;
-import com.github.retrooper.packetevents.protocol.packettype.serverbound.ServerboundPacketType_1_12_1;
-import com.github.retrooper.packetevents.protocol.packettype.serverbound.ServerboundPacketType_1_13;
-import com.github.retrooper.packetevents.protocol.packettype.serverbound.ServerboundPacketType_1_14;
-import com.github.retrooper.packetevents.protocol.packettype.serverbound.ServerboundPacketType_1_15_2;
-import com.github.retrooper.packetevents.protocol.packettype.serverbound.ServerboundPacketType_1_16;
-import com.github.retrooper.packetevents.protocol.packettype.serverbound.ServerboundPacketType_1_16_2;
-import com.github.retrooper.packetevents.protocol.packettype.serverbound.ServerboundPacketType_1_17;
-import com.github.retrooper.packetevents.protocol.packettype.serverbound.ServerboundPacketType_1_19;
-import com.github.retrooper.packetevents.protocol.packettype.serverbound.ServerboundPacketType_1_19_1;
-import com.github.retrooper.packetevents.protocol.packettype.serverbound.ServerboundPacketType_1_19_3;
-import com.github.retrooper.packetevents.protocol.packettype.serverbound.ServerboundPacketType_1_19_4;
-import com.github.retrooper.packetevents.protocol.packettype.serverbound.ServerboundPacketType_1_20_2;
-import com.github.retrooper.packetevents.protocol.packettype.serverbound.ServerboundPacketType_1_20_3;
-import com.github.retrooper.packetevents.protocol.packettype.serverbound.ServerboundPacketType_1_20_5;
-import com.github.retrooper.packetevents.protocol.packettype.serverbound.ServerboundPacketType_1_21_2;
-import com.github.retrooper.packetevents.protocol.packettype.serverbound.ServerboundPacketType_1_21_4;
-import com.github.retrooper.packetevents.protocol.packettype.serverbound.ServerboundPacketType_1_21_5;
-import com.github.retrooper.packetevents.protocol.packettype.serverbound.ServerboundPacketType_1_21_6;
-import com.github.retrooper.packetevents.protocol.packettype.serverbound.ServerboundPacketType_1_21_9;
-import com.github.retrooper.packetevents.protocol.packettype.serverbound.ServerboundPacketType_1_7_10;
-import com.github.retrooper.packetevents.protocol.packettype.serverbound.ServerboundPacketType_1_8;
-import com.github.retrooper.packetevents.protocol.packettype.serverbound.ServerboundPacketType_1_9;
+import com.github.retrooper.packetevents.protocol.packettype.config.serverbound.ServerboundConfigPacketType_1_21_11;
+import com.github.retrooper.packetevents.protocol.packettype.serverbound.ServerboundPacketType_1_21_11;
 import com.github.retrooper.packetevents.protocol.packettype.serverbound.ServerboundPacketType_26_1;
 import com.github.retrooper.packetevents.protocol.packettype.serverbound.ServerboundPacketType_26_3;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
@@ -118,6 +62,7 @@ import com.github.retrooper.packetevents.wrapper.configuration.server.WrapperCon
 import com.github.retrooper.packetevents.wrapper.configuration.server.WrapperConfigServerStoreCookie;
 import com.github.retrooper.packetevents.wrapper.configuration.server.WrapperConfigServerTransfer;
 import com.github.retrooper.packetevents.wrapper.configuration.server.WrapperConfigServerUpdateEnabledFeatures;
+import com.github.retrooper.packetevents.wrapper.configuration.server.WrapperConfigServerUpdateTags;
 import com.github.retrooper.packetevents.wrapper.handshaking.client.WrapperHandshakingClientHandshake;
 import com.github.retrooper.packetevents.wrapper.login.client.WrapperLoginClientCookieResponse;
 import com.github.retrooper.packetevents.wrapper.login.client.WrapperLoginClientEncryptionResponse;
@@ -138,7 +83,6 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientCh
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientChatCommand;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientChatCommandUnsigned;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientChatMessage;
-import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientChatPreview;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientChatSessionUpdate;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientChunkBatchAck;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientClickWindow;
@@ -152,7 +96,6 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientCr
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientCreativeInventoryAction;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientCustomClickAction;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientDebugPing;
-import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientDebugSampleSubscription;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientDebugSubscriptionRequest;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientEditBook;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientEntityAction;
@@ -162,7 +105,6 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientIn
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientKeepAlive;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientLockDifficulty;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientNameItem;
-import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPickItem;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPickItemFromBlock;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPickItemFromEntity;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerAbilities;
@@ -194,7 +136,6 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientSl
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientSpectate;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientSpectateEntity;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientSteerBoat;
-import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientSteerVehicle;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientTabComplete;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientTeleportConfirm;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientTestInstanceBlockAction;
@@ -204,9 +145,7 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientUp
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientUpdateSign;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientUseItem;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientVehicleMove;
-import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientWindowConfirmation;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerAcknowledgeBlockChanges;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerAcknowledgePlayerDigging;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerActionBar;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerAddTransientBlock;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerAttachEntity;
@@ -219,17 +158,14 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerBu
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerCamera;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerChangeGameState;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerChatMessage;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerChatPreview;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerChunkBatchBegin;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerChunkBatchEnd;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerChunkBiomes;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerChunkData;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerChunkDataBulk;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerClearDialog;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerClearTitles;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerCloseWindow;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerCollectItem;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerCombatEvent;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerConfigurationStart;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerCookieRequest;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerCraftRecipeResponse;
@@ -259,7 +195,6 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEn
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityEquipment;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityHeadLook;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityMetadata;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityMovement;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityPositionSync;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityRelativeMove;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityRelativeMoveAndRotation;
@@ -290,8 +225,6 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerOp
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerParticle;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPing;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPlayerAbilities;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPlayerChatHeader;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPlayerInfo;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPlayerInfoRemove;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPlayerInfoUpdate;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPlayerListHeaderAndFooter;
@@ -312,10 +245,8 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSc
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSelectAdvancementsTab;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerServerData;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerServerLinks;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetCompression;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetCooldown;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetCursorItem;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetDisplayChatPreview;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetExperience;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetPassengers;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetPlayerInventory;
@@ -326,13 +257,9 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSe
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerShowDialog;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSoundEffect;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSpawnEntity;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSpawnExperienceOrb;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSpawnLivingEntity;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSpawnPainting;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSpawnPlayer;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSpawnPosition;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSpawnWeatherEntity;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerStatistics;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerStopSound;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerStoreCookie;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSwingAnimation;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSystemChatMessage;
@@ -347,21 +274,16 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerTr
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerUnloadChunk;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerUpdateAdvancements;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerUpdateAttributes;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerUpdateEnabledFeatures;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerUpdateEntityNBT;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerUpdateHealth;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerUpdateLight;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerUpdateScore;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerUpdateSimulationDistance;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerUpdateViewDistance;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerUpdateViewPosition;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerUseBed;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerVehicleMove;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerWaypoint;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerWindowConfirmation;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerWindowItems;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerWindowProperty;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerWorldBorder;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerWorldBorderCenter;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerWorldBorderSize;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerWorldBorderWarningReach;
@@ -385,79 +307,23 @@ public final class PacketType {
 
     //TODO UPDATE Update packet type mappings (clientbound pt. 1)
     private static final VersionMapper CLIENTBOUND_PLAY_VERSION_MAPPER = new VersionMapper(
-            ClientVersion.V_1_7_2,
-            ClientVersion.V_1_8,
-            ClientVersion.V_1_9,
-            ClientVersion.V_1_10,
-            ClientVersion.V_1_12,
-            ClientVersion.V_1_12_1,
-            ClientVersion.V_1_13,
-            ClientVersion.V_1_14,
-            ClientVersion.V_1_14_4,
-            ClientVersion.V_1_15,
-            ClientVersion.V_1_15_2,
-            ClientVersion.V_1_16,
-            ClientVersion.V_1_16_2,
-            ClientVersion.V_1_17,
-            ClientVersion.V_1_18,
-            ClientVersion.V_1_19,
-            ClientVersion.V_1_19_1,
-            ClientVersion.V_1_19_3,
-            ClientVersion.V_1_19_4,
-            ClientVersion.V_1_20_2,
-            ClientVersion.V_1_20_3,
-            ClientVersion.V_1_20_5,
-            ClientVersion.V_1_21,
-            ClientVersion.V_1_21_2,
-            ClientVersion.V_1_21_5,
-            ClientVersion.V_1_21_6,
-            ClientVersion.V_1_21_9,
+            ClientVersion.V_1_21_11,
             ClientVersion.V_26_1,
             ClientVersion.V_26_3);
 
     //TODO UPDATE Update packet type mappings (serverbound pt. 1)
     private static final VersionMapper SERVERBOUND_PLAY_VERSION_MAPPER = new VersionMapper(
-            ClientVersion.V_1_7_2,
-            ClientVersion.V_1_8,
-            ClientVersion.V_1_9,
-            ClientVersion.V_1_12,
-            ClientVersion.V_1_12_1,
-            ClientVersion.V_1_13,
-            ClientVersion.V_1_14,
-            ClientVersion.V_1_15_2,
-            ClientVersion.V_1_16,
-            ClientVersion.V_1_16_2,
-            ClientVersion.V_1_17,
-            ClientVersion.V_1_19,
-            ClientVersion.V_1_19_1,
-            ClientVersion.V_1_19_3,
-            ClientVersion.V_1_19_4,
-            ClientVersion.V_1_20_2,
-            ClientVersion.V_1_20_3,
-            ClientVersion.V_1_20_5,
-            ClientVersion.V_1_21_2,
-            ClientVersion.V_1_21_4,
-            ClientVersion.V_1_21_5,
-            ClientVersion.V_1_21_6,
-            ClientVersion.V_1_21_9,
+            ClientVersion.V_1_21_11,
             ClientVersion.V_26_1,
             ClientVersion.V_26_3);
 
     // TODO UPDATE Update packet type mappings (config clientbound pt. 1)
     private static final VersionMapper CLIENTBOUND_CONFIG_VERSION_MAPPER = new VersionMapper(
-            ClientVersion.V_1_20_2,
-            ClientVersion.V_1_20_3,
-            ClientVersion.V_1_20_5,
-            ClientVersion.V_1_21,
-            ClientVersion.V_1_21_6,
-            ClientVersion.V_1_21_9,
+            ClientVersion.V_1_21_11,
             ClientVersion.V_26_3);
     // TODO UPDATE Update packet type mappings (config serverbound pt. 1)
     private static final VersionMapper SERVERBOUND_CONFIG_VERSION_MAPPER = new VersionMapper(
-            ClientVersion.V_1_20_2,
-            ClientVersion.V_1_20_5,
-            ClientVersion.V_1_21_6,
-            ClientVersion.V_1_21_9);
+            ClientVersion.V_1_21_11);
 
     private PacketType() {
     }
@@ -856,10 +722,7 @@ public final class PacketType {
 
             public static void load() {
                 INDEX = 0;
-                loadPacketIds(ServerboundConfigPacketType_1_20_2.values());
-                loadPacketIds(ServerboundConfigPacketType_1_20_5.values());
-                loadPacketIds(ServerboundConfigPacketType_1_21_6.values());
-                loadPacketIds(ServerboundConfigPacketType_1_21_9.values());
+                loadPacketIds(ServerboundConfigPacketType_1_21_11.values());
                 // TODO UPDATE Update packet type mappings (config serverbound pt. 2)
             }
 
@@ -916,7 +779,7 @@ public final class PacketType {
             REGISTRY_DATA(WrapperConfigServerRegistryData.class),
             RESOURCE_PACK_SEND(WrapperConfigServerResourcePackSend.class),
             UPDATE_ENABLED_FEATURES(WrapperConfigServerUpdateEnabledFeatures.class),
-            UPDATE_TAGS(null),
+            UPDATE_TAGS(WrapperConfigServerUpdateTags.class),
 
             /**
              * Added with 1.20.3
@@ -991,12 +854,7 @@ public final class PacketType {
 
             public static void load() {
                 INDEX = 0;
-                loadPacketIds(ClientboundConfigPacketType_1_20_2.values());
-                loadPacketIds(ClientboundConfigPacketType_1_20_3.values());
-                loadPacketIds(ClientboundConfigPacketType_1_20_5.values());
-                loadPacketIds(ClientboundConfigPacketType_1_21.values());
-                loadPacketIds(ClientboundConfigPacketType_1_21_6.values());
-                loadPacketIds(ClientboundConfigPacketType_1_21_9.values());
+                loadPacketIds(ClientboundConfigPacketType_1_21_11.values());
                 loadPacketIds(ClientboundConfigPacketType_26_3.values());
                 // TODO UPDATE Update packet type mappings (config clientbound pt. 2)
             }
@@ -1050,7 +908,6 @@ public final class PacketType {
         public enum Client implements PacketTypeCommon, ServerBoundPacket {
 
             // Packets which no longer exist on the latest version
-            CHAT_PREVIEW(WrapperPlayClientChatPreview.class),
 
             TELEPORT_CONFIRM(WrapperPlayClientTeleportConfirm.class),
             QUERY_BLOCK_NBT(WrapperPlayClientQueryBlockNBT.class),
@@ -1059,7 +916,6 @@ public final class PacketType {
             CLIENT_STATUS(WrapperPlayClientClientStatus.class),
             CLIENT_SETTINGS(WrapperPlayClientSettings.class),
             TAB_COMPLETE(WrapperPlayClientTabComplete.class),
-            WINDOW_CONFIRMATION(WrapperPlayClientWindowConfirmation.class),
             CLICK_WINDOW_BUTTON(WrapperPlayClientClickWindowButton.class),
             CLICK_WINDOW(WrapperPlayClientClickWindow.class),
             CLOSE_WINDOW(WrapperPlayClientCloseWindow.class),
@@ -1076,22 +932,11 @@ public final class PacketType {
             PLAYER_FLYING(WrapperPlayClientPlayerFlying.class),
             VEHICLE_MOVE(WrapperPlayClientVehicleMove.class),
             STEER_BOAT(WrapperPlayClientSteerBoat.class),
-            /**
-             * @versions -1.21.3
-             */
-            @ApiStatus.Obsolete
-            PICK_ITEM(WrapperPlayClientPickItem.class),
             CRAFT_RECIPE_REQUEST(WrapperPlayClientCraftRecipeRequest.class),
             PLAYER_ABILITIES(WrapperPlayClientPlayerAbilities.class),
             PLAYER_DIGGING(WrapperPlayClientPlayerDigging.class),
             ENTITY_ACTION(WrapperPlayClientEntityAction.class),
-            /**
-             * @versions -1.21.1
-             */
-            @ApiStatus.Obsolete
-            STEER_VEHICLE(WrapperPlayClientSteerVehicle.class),
             PONG(WrapperPlayClientPong.class),
-            RECIPE_BOOK_DATA(null),
             SET_DISPLAYED_RECIPE(WrapperPlayClientSetDisplayedRecipe.class),
             SET_RECIPE_BOOK_STATE(WrapperPlayClientSetRecipeBookState.class),
             NAME_ITEM(WrapperPlayClientNameItem.class),
@@ -1156,11 +1001,6 @@ public final class PacketType {
              * Added with 1.20.5
              */
             COOKIE_RESPONSE(WrapperPlayClientCookieResponse.class),
-            /**
-             * @versions 1.20.5-1.21.8
-             */
-            @ApiStatus.Obsolete
-            DEBUG_SAMPLE_SUBSCRIPTION(WrapperPlayClientDebugSampleSubscription.class),
 
             /**
              * Added with 1.21.2
@@ -1171,7 +1011,7 @@ public final class PacketType {
              */
             SELECT_BUNDLE_ITEM(WrapperPlayClientSelectBundleItem.class),
             /**
-             * Added with 1.21.2, based on {@link #STEER_VEHICLE}
+             * Added with 1.21.2
              */
             PLAYER_INPUT(WrapperPlayClientPlayerInput.class),
 
@@ -1270,29 +1110,7 @@ public final class PacketType {
 
             public static void load() {
                 INDEX = 0;
-                loadPacketIds(ServerboundPacketType_1_7_10.values());
-                loadPacketIds(ServerboundPacketType_1_8.values());
-                loadPacketIds(ServerboundPacketType_1_9.values());
-                loadPacketIds(ServerboundPacketType_1_12.values());
-                loadPacketIds(ServerboundPacketType_1_12_1.values());
-                loadPacketIds(ServerboundPacketType_1_13.values());
-                loadPacketIds(ServerboundPacketType_1_14.values());
-                loadPacketIds(ServerboundPacketType_1_15_2.values());
-                loadPacketIds(ServerboundPacketType_1_16.values());
-                loadPacketIds(ServerboundPacketType_1_16_2.values());
-                loadPacketIds(ServerboundPacketType_1_17.values());
-                loadPacketIds(ServerboundPacketType_1_19.values());
-                loadPacketIds(ServerboundPacketType_1_19_1.values());
-                loadPacketIds(ServerboundPacketType_1_19_3.values());
-                loadPacketIds(ServerboundPacketType_1_19_4.values());
-                loadPacketIds(ServerboundPacketType_1_20_2.values());
-                loadPacketIds(ServerboundPacketType_1_20_3.values());
-                loadPacketIds(ServerboundPacketType_1_20_5.values());
-                loadPacketIds(ServerboundPacketType_1_21_2.values());
-                loadPacketIds(ServerboundPacketType_1_21_4.values());
-                loadPacketIds(ServerboundPacketType_1_21_5.values());
-                loadPacketIds(ServerboundPacketType_1_21_6.values());
-                loadPacketIds(ServerboundPacketType_1_21_9.values());
+                loadPacketIds(ServerboundPacketType_1_21_11.values());
                 loadPacketIds(ServerboundPacketType_26_1.values());
                 loadPacketIds(ServerboundPacketType_26_3.values());
                 //TODO UPDATE Update packet type mappings (serverbound pt. 2)
@@ -1314,36 +1132,9 @@ public final class PacketType {
         public enum Server implements PacketTypeCommon, ClientBoundPacket {
 
             // Packets which are no longer exist on the latest version
-            SET_COMPRESSION(WrapperPlayServerSetCompression.class),
-            MAP_CHUNK_BULK(WrapperPlayServerChunkDataBulk.class),
-            UPDATE_ENTITY_NBT(WrapperPlayServerUpdateEntityNBT.class),
-            UPDATE_SIGN(null),
-            USE_BED(WrapperPlayServerUseBed.class),
-            SPAWN_WEATHER_ENTITY(WrapperPlayServerSpawnWeatherEntity.class),
-            TITLE(WrapperPlayServerSetTitleSubtitle.class),
-            WORLD_BORDER(WrapperPlayServerWorldBorder.class),
-            COMBAT_EVENT(WrapperPlayServerCombatEvent.class),
-            ENTITY_MOVEMENT(WrapperPlayServerEntityMovement.class),
-            SPAWN_LIVING_ENTITY(WrapperPlayServerSpawnLivingEntity.class),
-            SPAWN_PAINTING(WrapperPlayServerSpawnPainting.class),
-            SCULK_VIBRATION_SIGNAL(null),
-            ACKNOWLEDGE_PLAYER_DIGGING(WrapperPlayServerAcknowledgePlayerDigging.class),
-            CHAT_PREVIEW_PACKET(WrapperPlayServerChatPreview.class),
-            NAMED_SOUND_EFFECT(null),
-            PLAYER_CHAT_HEADER(WrapperPlayServerPlayerChatHeader.class),
-            PLAYER_INFO(WrapperPlayServerPlayerInfo.class),
-            DISPLAY_CHAT_PREVIEW(WrapperPlayServerSetDisplayChatPreview.class),
-            UPDATE_ENABLED_FEATURES(WrapperPlayServerUpdateEnabledFeatures.class),
-            SPAWN_PLAYER(WrapperPlayServerSpawnPlayer.class),
 
             // Still existing packets
-            WINDOW_CONFIRMATION(WrapperPlayServerWindowConfirmation.class),
             SPAWN_ENTITY(WrapperPlayServerSpawnEntity.class),
-            /**
-             * Removed with 1.21.5
-             */
-            @ApiStatus.Obsolete
-            SPAWN_EXPERIENCE_ORB(WrapperPlayServerSpawnExperienceOrb.class),
             ENTITY_ANIMATION(WrapperPlayServerEntityAnimation.class),
             STATISTICS(WrapperPlayServerStatistics.class),
             BLOCK_BREAK_ANIMATION(WrapperPlayServerBlockBreakAnimation.class),
@@ -1392,11 +1183,6 @@ public final class PacketType {
             DEATH_COMBAT_EVENT(WrapperPlayServerDeathCombatEvent.class),
             FACE_PLAYER(WrapperPlayServerFacePlayer.class),
             PLAYER_POSITION_AND_LOOK(WrapperPlayServerPlayerPositionAndLook.class),
-            /**
-             * @versions -1.21.1
-             */
-            @ApiStatus.Obsolete
-            UNLOCK_RECIPES(null),
             DESTROY_ENTITIES(WrapperPlayServerDestroyEntities.class),
             REMOVE_ENTITY_EFFECT(WrapperPlayServerRemoveEntityEffect.class),
             RESOURCE_PACK_SEND(WrapperPlayServerResourcePackSend.class),
@@ -1432,7 +1218,7 @@ public final class PacketType {
             SET_TITLE_TIMES(WrapperPlayServerSetTitleTimes.class),
             ENTITY_SOUND_EFFECT(WrapperPlayServerEntitySoundEffect.class),
             SOUND_EFFECT(WrapperPlayServerSoundEffect.class),
-            STOP_SOUND(null),
+            STOP_SOUND(WrapperPlayServerStopSound.class),
             PLAYER_LIST_HEADER_AND_FOOTER(WrapperPlayServerPlayerListHeaderAndFooter.class),
             NBT_QUERY_RESPONSE(WrapperPlayServerNBTQueryResponse.class),
             COLLECT_ITEM(WrapperPlayServerCollectItem.class),
@@ -1706,33 +1492,7 @@ public final class PacketType {
 
             public static void load() {
                 INDEX = 0;
-                loadPacketIds(ClientboundPacketType_1_7_10.values());
-                loadPacketIds(ClientboundPacketType_1_8.values());
-                loadPacketIds(ClientboundPacketType_1_9.values());
-                loadPacketIds(ClientboundPacketType_1_9_3.values());
-                loadPacketIds(ClientboundPacketType_1_12.values());
-                loadPacketIds(ClientboundPacketType_1_12_1.values());
-                loadPacketIds(ClientboundPacketType_1_13.values());
-                loadPacketIds(ClientboundPacketType_1_14.values());
-                loadPacketIds(ClientboundPacketType_1_14_4.values());
-                loadPacketIds(ClientboundPacketType_1_15.values());
-                loadPacketIds(ClientboundPacketType_1_15_2.values());
-                loadPacketIds(ClientboundPacketType_1_16.values());
-                loadPacketIds(ClientboundPacketType_1_16_2.values());
-                loadPacketIds(ClientboundPacketType_1_17.values());
-                loadPacketIds(ClientboundPacketType_1_18.values());
-                loadPacketIds(ClientboundPacketType_1_19.values());
-                loadPacketIds(ClientboundPacketType_1_19_1.values());
-                loadPacketIds(ClientboundPacketType_1_19_3.values());
-                loadPacketIds(ClientboundPacketType_1_19_4.values());
-                loadPacketIds(ClientboundPacketType_1_20_2.values());
-                loadPacketIds(ClientboundPacketType_1_20_3.values());
-                loadPacketIds(ClientboundPacketType_1_20_5.values());
-                loadPacketIds(ClientboundPacketType_1_21.values());
-                loadPacketIds(ClientboundPacketType_1_21_2.values());
-                loadPacketIds(ClientboundPacketType_1_21_5.values());
-                loadPacketIds(ClientboundPacketType_1_21_6.values());
-                loadPacketIds(ClientboundPacketType_1_21_9.values());
+                loadPacketIds(ClientboundPacketType_1_21_11.values());
                 loadPacketIds(ClientboundPacketType_26_1.values());
                 loadPacketIds(ClientboundPacketType_26_3.values());
                 //TODO UPDATE Update packet type mappings (clientbound pt. 2)

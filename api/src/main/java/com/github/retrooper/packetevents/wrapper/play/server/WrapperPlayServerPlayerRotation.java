@@ -19,7 +19,6 @@
 package com.github.retrooper.packetevents.wrapper.play.server;
 
 import com.github.retrooper.packetevents.event.PacketSendEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 
@@ -58,25 +57,17 @@ public class WrapperPlayServerPlayerRotation extends PacketWrapper<WrapperPlaySe
     @Override
     public void read() {
         this.yaw = this.readFloat();
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_9)) {
-            this.relativeYaw = this.readBoolean();
-        }
+        this.relativeYaw = this.readBoolean();
         this.pitch = this.readFloat();
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_9)) {
-            this.relativePitch = this.readBoolean();
-        }
+        this.relativePitch = this.readBoolean();
     }
 
     @Override
     public void write() {
         this.writeFloat(this.yaw);
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_9)) {
-            this.writeBoolean(this.relativeYaw);
-        }
+        this.writeBoolean(this.relativeYaw);
         this.writeFloat(this.pitch);
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_9)) {
-            this.writeBoolean(this.relativePitch);
-        }
+        this.writeBoolean(this.relativePitch);
     }
 
     @Override

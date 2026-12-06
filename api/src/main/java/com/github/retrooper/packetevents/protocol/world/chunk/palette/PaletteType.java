@@ -18,8 +18,6 @@
 
 package com.github.retrooper.packetevents.protocol.world.chunk.palette;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
-import com.github.retrooper.packetevents.protocol.stream.NetStreamInputWrapper;
 import com.github.retrooper.packetevents.protocol.stream.NetStreamOutputWrapper;
 import com.github.retrooper.packetevents.protocol.world.chunk.storage.BitStorage;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
@@ -71,14 +69,10 @@ public enum PaletteType {
     }
 
     public static void write(PacketWrapper<?> wrapper, DataPalette palette) {
-        boolean lengthPrefix = wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_21_5);
-        DataPalette.write(new NetStreamOutputWrapper(wrapper), palette, lengthPrefix);
+        DataPalette.write(new NetStreamOutputWrapper(wrapper), palette, false);
     }
 
     public DataPalette read(PacketWrapper<?> wrapper) {
-        if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_16)) {
-            return DataPalette.readLegacy(new NetStreamInputWrapper(wrapper));
-        }
         return DataPalette.read(wrapper, this);
     }
 

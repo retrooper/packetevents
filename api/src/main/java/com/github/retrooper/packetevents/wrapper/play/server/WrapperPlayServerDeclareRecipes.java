@@ -19,7 +19,6 @@
 package com.github.retrooper.packetevents.wrapper.play.server;
 
 import com.github.retrooper.packetevents.event.PacketSendEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.recipe.Recipe;
 import com.github.retrooper.packetevents.protocol.recipe.RecipePropertySet;
@@ -75,27 +74,19 @@ public class WrapperPlayServerDeclareRecipes extends PacketWrapper<WrapperPlaySe
 
     @Override
     public void read() {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-            this.itemSets = this.readMap(
-                    PacketWrapper::readIdentifier,
-                    RecipePropertySet::read);
-            this.stonecutterRecipes = this.readList(
-                    SingleInputOptionDisplay::read);
-        } else {
-            this.recipes = this.readArray(Recipe::read, Recipe.class);
-        }
+        this.itemSets = this.readMap(
+                PacketWrapper::readIdentifier,
+                RecipePropertySet::read);
+        this.stonecutterRecipes = this.readList(
+                SingleInputOptionDisplay::read);
     }
 
     @Override
     public void write() {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-            this.writeMap(this.itemSets,
-                    PacketWrapper::writeIdentifier,
-                    RecipePropertySet::write);
-            this.writeList(this.stonecutterRecipes, SingleInputOptionDisplay::write);
-        } else {
-            this.writeArray(this.recipes, Recipe::write);
-        }
+        this.writeMap(this.itemSets,
+                PacketWrapper::writeIdentifier,
+                RecipePropertySet::write);
+        this.writeList(this.stonecutterRecipes, SingleInputOptionDisplay::write);
     }
 
     @Override

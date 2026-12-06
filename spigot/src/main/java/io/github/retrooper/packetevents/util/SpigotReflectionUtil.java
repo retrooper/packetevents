@@ -68,7 +68,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.Supplier;
 
 @ApiStatus.Internal
 public final class SpigotReflectionUtil {
@@ -94,21 +93,17 @@ public final class SpigotReflectionUtil {
     }
 
     public static ServerVersion VERSION;
-    //Booleans
-    public static boolean V_1_19_OR_HIGHER;
-    public static boolean V_1_17_OR_HIGHER;
-    public static boolean V_1_12_OR_HIGHER;
     //Minecraft classes
     public static Class<?> MINECRAFT_SERVER_CLASS, NMS_PACKET_DATA_SERIALIZER_CLASS, NMS_ITEM_STACK_CLASS,
             NMS_IMATERIAL_CLASS, NMS_ENTITY_CLASS, ENTITY_PLAYER_CLASS, BOUNDING_BOX_CLASS, NMS_MINECRAFT_KEY_CLASS,
-            ENTITY_HUMAN_CLASS, PLAYER_CONNECTION_CLASS, TRANSFER_COOKIE_CONNECTION_CLASS, SERVER_LOGIN_PACKET_LISTENER_IMPL_CLASS, SERVER_COMMON_PACKETLISTENER_IMPL_CLASS, SERVER_CONNECTION_CLASS, NETWORK_MANAGER_CLASS, NMS_ENUM_PARTICLE_CLASS,
+            ENTITY_HUMAN_CLASS, PLAYER_CONNECTION_CLASS, TRANSFER_COOKIE_CONNECTION_CLASS, SERVER_LOGIN_PACKET_LISTENER_IMPL_CLASS, SERVER_COMMON_PACKETLISTENER_IMPL_CLASS, SERVER_CONNECTION_CLASS, NETWORK_MANAGER_CLASS,
             MOB_EFFECT_LIST_CLASS, NMS_ITEM_CLASS, DEDICATED_SERVER_CLASS, LEVEL_CLASS, SERVER_LEVEL_CLASS, ENUM_PROTOCOL_DIRECTION_CLASS,
             GAME_PROFILE_CLASS, CRAFT_WORLD_CLASS, CRAFT_SERVER_CLASS, CRAFT_PLAYER_CLASS, CRAFT_ENTITY_CLASS, CRAFT_ITEM_STACK_CLASS, CRAFT_PARTICLE_CLASS,
             LEVEL_ENTITY_GETTER_CLASS, ENTITY_ACCESS_CLASS, PERSISTENT_ENTITY_SECTION_MANAGER_CLASS, PAPER_ENTITY_LOOKUP_CLASS, CRAFT_MAGIC_NUMBERS_CLASS, IBLOCK_DATA_CLASS,
             BLOCK_CLASS, CRAFT_BLOCK_DATA_CLASS, PROPERTY_MAP_CLASS, DIMENSION_MANAGER_CLASS, MOJANG_CODEC_CLASS, MOJANG_ENCODER_CLASS, DATA_RESULT_CLASS,
             DYNAMIC_OPS_NBT_CLASS, NMS_NBT_COMPOUND_CLASS, NMS_NBT_BASE_CLASS, NBT_COMPRESSION_STREAM_TOOLS_CLASS,
             STREAM_CODEC, STREAM_DECODER, STREAM_ENCODER, REGISTRY_FRIENDLY_BYTE_BUF, REGISTRY_ACCESS, REGISTRY_ACCESS_FROZEN,
-            RESOURCE_KEY, REGISTRY, WRITABLE_REGISTRY, NBT_ACCOUNTER, CHUNK_PROVIDER_SERVER_CLASS, ICHUNKPROVIDER_CLASS, CHUNK_STATUS_CLASS,
+            RESOURCE_KEY, REGISTRY, NBT_ACCOUNTER, CHUNK_PROVIDER_SERVER_CLASS, ICHUNKPROVIDER_CLASS, CHUNK_STATUS_CLASS,
             BLOCK_POSITION_CLASS, PLAYER_CHUNK_MAP_CLASS, PLAYER_CHUNK_CLASS, CHUNK_CLASS, IBLOCKACCESS_CLASS, ICHUNKACCESS_CLASS, REMOTE_CHAT_SESSION_CLASS,
             DATA_WATCHER_CLASS, CLIENTBOUND_SET_ENTITY_DATA_PACKET_CLASS, DATA_WATCHER_ITEM_CLASS, DATA_WATCHER_VALUE_CLASS,
             PAPER_COMMON_CONNECTION_CLASS, REGISTRY_OPS;
@@ -117,21 +112,21 @@ public final class SpigotReflectionUtil {
     public static Class<?> CHANNEL_CLASS, BYTE_BUF_CLASS, BYTE_TO_MESSAGE_DECODER, MESSAGE_TO_BYTE_ENCODER;
 
     //Fields
-    public static Field ENTITY_PLAYER_PING_FIELD, ENTITY_BOUNDING_BOX_FIELD, BYTE_BUF_IN_PACKET_DATA_SERIALIZER, DIMENSION_CODEC_FIELD,
-            DYNAMIC_OPS_NBT_INSTANCE_FIELD, CHUNK_PROVIDER_SERVER_FIELD, CRAFT_PARTICLE_PARTICLES_FIELD, NMS_MK_KEY_FIELD, LEGACY_NMS_PARTICLE_KEY_FIELD, LEGACY_NMS_KEY_TO_NMS_PARTICLE,
+    public static Field ENTITY_BOUNDING_BOX_FIELD, BYTE_BUF_IN_PACKET_DATA_SERIALIZER, DIMENSION_CODEC_FIELD,
+            DYNAMIC_OPS_NBT_INSTANCE_FIELD, CHUNK_PROVIDER_SERVER_FIELD, CRAFT_PARTICLE_PARTICLES_FIELD, NMS_MK_KEY_FIELD,
             REMOTE_CHAT_SESSION_FIELD, REGISTRY_KEY_LOCATION_FIELD, DATA_WATCHER_FIELD, PAPER_CONNECTION_HANDLE_FIELD, PACKETLISTENER_CONNECTION_FIELD, CONNECTION_CHANNEL_FIELD, ENTITY_ID_COUNTER;
 
     //Methods
     public static Method IS_DEBUGGING, GET_CRAFT_PLAYER_HANDLE_METHOD, GET_CRAFT_ENTITY_HANDLE_METHOD, GET_CRAFT_WORLD_HANDLE_METHOD,
             GET_MOB_EFFECT_LIST_ID_METHOD, GET_MOB_EFFECT_LIST_BY_ID_METHOD, GET_ITEM_ID_METHOD, GET_ITEM_BY_ID_METHOD,
-            GET_BUKKIT_ENTITY_METHOD, GET_LEVEL_ENTITY_GETTER_ITERABLE_METHOD, GET_ENTITY_BY_ID_LEVEL_ENTITY_GETTER_METHOD, GET_ENTITY_BY_ID_METHOD, GET_ENTITY_BY_UUID_LEVEL_ENTITY_GETTER_METHOD, GET_ENTITY_BY_UUID_METHOD,
-            CRAFT_ITEM_STACK_AS_BUKKIT_COPY, CRAFT_ITEM_STACK_AS_NMS_COPY, BUKKIT_PARTICLE_TO_NMS_ENUM_PARTICLE, NMS_ENUM_PARTICLE_TO_BUKKIT_PARTICLE,
+            GET_BUKKIT_ENTITY_METHOD, GET_LEVEL_ENTITY_GETTER_ITERABLE_METHOD, GET_ENTITY_BY_ID_LEVEL_ENTITY_GETTER_METHOD, GET_ENTITY_BY_UUID_LEVEL_ENTITY_GETTER_METHOD,
+            CRAFT_ITEM_STACK_AS_BUKKIT_COPY, CRAFT_ITEM_STACK_AS_NMS_COPY,
             READ_ITEM_STACK_IN_PACKET_DATA_SERIALIZER_METHOD,
             WRITE_ITEM_STACK_IN_PACKET_DATA_SERIALIZER_METHOD, GET_COMBINED_ID,
             GET_BY_COMBINED_ID, GET_CRAFT_BLOCK_DATA_FROM_IBLOCKDATA, PROPERTY_MAP_GET_METHOD,
             GET_DIMENSION_MANAGER, GET_DIMENSION_ID, GET_DIMENSION_KEY, CODEC_ENCODE_METHOD, DATA_RESULT_GET_METHOD,
             READ_NBT_FROM_STREAM_METHOD, WRITE_NBT_TO_STREAM_METHOD, STREAM_DECODER_DECODE, STREAM_ENCODER_ENCODE,
-            CREATE_REGISTRY_RESOURCE_KEY, GET_REGISTRY_OR_THROW, GET_DIMENSION_TYPES, GET_REGISTRY_ID,
+            CREATE_REGISTRY_RESOURCE_KEY, GET_REGISTRY_OR_THROW, GET_REGISTRY_ID,
             NBT_ACCOUNTER_UNLIMITED_HEAP, CHUNK_CACHE_GET_IBLOCKACCESS, CHUNK_CACHE_GET_ICHUNKACCESS,
             IBLOCKACCESS_GET_BLOCK_DATA, CHUNK_GET_BLOCK_DATA, PLAYER_CHUNK_MAP_GET_PLAYER_CHUNK, PLAYER_CHUNK_GET_CHUNK,
             LEGACY_DATA_WATCHER_WRITE_METHOD, CLIENTBOUND_SET_ENTITY_DATA_PACKET_WRITE_DATA_WATCHER_METHOD, GET_DATA_VALUE_FROM_DATA_ITEM_METHOD,
@@ -161,15 +156,10 @@ public final class SpigotReflectionUtil {
         try {
             NMS_ITEM_STACK_CONSTRUCTOR = NMS_ITEM_STACK_CLASS.getConstructor(itemClass, int.class);
             NMS_PACKET_DATA_SERIALIZER_CONSTRUCTOR = NMS_PACKET_DATA_SERIALIZER_CLASS.getConstructor(BYTE_BUF_CLASS);
-            // This constructor doesn't exist on 1.8 - when was it added?
-            if (VERSION.isNewerThanOrEquals(ServerVersion.V_1_9)) {
-                NMS_MINECRAFT_KEY_CONSTRUCTOR = NMS_MINECRAFT_KEY_CLASS.getDeclaredConstructor(String.class, String.class);
-                NMS_MINECRAFT_KEY_CONSTRUCTOR.setAccessible(true); // set to private since 1.21
-            }
-            if (VERSION.isNewerThanOrEquals(ServerVersion.V_1_20_5)) {
-                REGISTRY_FRIENDLY_BYTE_BUF_CONSTRUCTOR = REGISTRY_FRIENDLY_BYTE_BUF.getConstructor(
-                        BYTE_BUF_CLASS, REGISTRY_ACCESS);
-            }
+            NMS_MINECRAFT_KEY_CONSTRUCTOR = NMS_MINECRAFT_KEY_CLASS.getDeclaredConstructor(String.class, String.class);
+            NMS_MINECRAFT_KEY_CONSTRUCTOR.setAccessible(true); // set to private since 1.21
+            REGISTRY_FRIENDLY_BYTE_BUF_CONSTRUCTOR = REGISTRY_FRIENDLY_BYTE_BUF.getConstructor(
+                    BYTE_BUF_CLASS, REGISTRY_ACCESS);
             if (BLOCK_POSITION_CLASS != null) {
                 BLOCK_POSITION_CONSTRUCTOR = BLOCK_POSITION_CLASS.getConstructor(int.class, int.class, int.class);
             }
@@ -184,15 +174,13 @@ public final class SpigotReflectionUtil {
         GET_CRAFT_PLAYER_HANDLE_METHOD = Reflection.getMethod(CRAFT_PLAYER_CLASS, "getHandle", 0);
         GET_CRAFT_ENTITY_HANDLE_METHOD = Reflection.getMethod(CRAFT_ENTITY_CLASS, "getHandle", 0);
         GET_CRAFT_WORLD_HANDLE_METHOD = Reflection.getMethod(CRAFT_WORLD_CLASS, "getHandle", 0);
-        GET_MOB_EFFECT_LIST_ID_METHOD = Reflection.getMethod(MOB_EFFECT_LIST_CLASS, V_1_19_OR_HIGHER ? "g" : "getId", 0);
-        GET_MOB_EFFECT_LIST_BY_ID_METHOD = Reflection.getMethod(MOB_EFFECT_LIST_CLASS, V_1_19_OR_HIGHER ? "a" : "fromId", 0);
-        GET_ITEM_ID_METHOD = Reflection.getMethod(NMS_ITEM_CLASS, V_1_19_OR_HIGHER ? "g" : "getId", 0);
+        GET_MOB_EFFECT_LIST_ID_METHOD = Reflection.getMethod(MOB_EFFECT_LIST_CLASS, "g", 0);
+        GET_MOB_EFFECT_LIST_BY_ID_METHOD = Reflection.getMethod(MOB_EFFECT_LIST_CLASS, "a", 0);
+        GET_ITEM_ID_METHOD = Reflection.getMethod(NMS_ITEM_CLASS, "g", 0);
         GET_ITEM_BY_ID_METHOD = Reflection.getMethod(NMS_ITEM_CLASS, NMS_ITEM_CLASS, 0);
-        if (V_1_17_OR_HIGHER) {
-            GET_LEVEL_ENTITY_GETTER_ITERABLE_METHOD = Reflection.getMethod(LEVEL_ENTITY_GETTER_CLASS, Iterable.class, 0);
-            GET_ENTITY_BY_ID_LEVEL_ENTITY_GETTER_METHOD = Reflection.getMethod(LEVEL_ENTITY_GETTER_CLASS, ENTITY_ACCESS_CLASS, 0, int.class);
-            GET_ENTITY_BY_UUID_LEVEL_ENTITY_GETTER_METHOD = Reflection.getMethod(LEVEL_ENTITY_GETTER_CLASS, ENTITY_ACCESS_CLASS, 0, UUID.class);
-        }
+        GET_LEVEL_ENTITY_GETTER_ITERABLE_METHOD = Reflection.getMethod(LEVEL_ENTITY_GETTER_CLASS, Iterable.class, 0);
+        GET_ENTITY_BY_ID_LEVEL_ENTITY_GETTER_METHOD = Reflection.getMethod(LEVEL_ENTITY_GETTER_CLASS, ENTITY_ACCESS_CLASS, 0, int.class);
+        GET_ENTITY_BY_UUID_LEVEL_ENTITY_GETTER_METHOD = Reflection.getMethod(LEVEL_ENTITY_GETTER_CLASS, ENTITY_ACCESS_CLASS, 0, UUID.class);
         if (DIMENSION_MANAGER_CLASS != null) {
             GET_DIMENSION_KEY = Reflection.getMethod(LEVEL_CLASS, "getTypeKey", 0);
             GET_DIMENSION_MANAGER = Reflection.getMethod(LEVEL_CLASS, DIMENSION_MANAGER_CLASS, 0);
@@ -200,22 +188,6 @@ public final class SpigotReflectionUtil {
         }
         CODEC_ENCODE_METHOD = Reflection.getMethod(MOJANG_ENCODER_CLASS, "encodeStart", 0);
         DATA_RESULT_GET_METHOD = Reflection.getMethod(DATA_RESULT_CLASS, "result", 0);
-        String entityIdMethodName = VERSION.isOlderThan(ServerVersion.V_1_9) ? "a" :
-                VERSION.isOlderThan(ServerVersion.V_1_17) ? "getEntity" : "b";
-        GET_ENTITY_BY_ID_METHOD = Reflection.getMethodExact(SERVER_LEVEL_CLASS, entityIdMethodName, NMS_ENTITY_CLASS, int.class);
-        if (GET_ENTITY_BY_ID_METHOD == null) {
-            GET_ENTITY_BY_ID_METHOD = Reflection.getMethodExact(SERVER_LEVEL_CLASS, "getEntity", NMS_ENTITY_CLASS, int.class);
-        }
-        GET_ENTITY_BY_UUID_METHOD = Reflection.getMethodExact(SERVER_LEVEL_CLASS, "getEntity", NMS_ENTITY_CLASS, UUID.class);
-
-        if (PacketEvents.getAPI().getServerManager().getVersion().isOlderThanOrEquals(ServerVersion.V_1_12_2)) {
-            BUKKIT_PARTICLE_TO_NMS_ENUM_PARTICLE = Reflection.getMethod(CRAFT_PARTICLE_CLASS, "toNMS", NMS_ENUM_PARTICLE_CLASS);
-            // Referencing the Particle class will throw an exception on 1.8, as there is no particle class
-            if (PacketEvents.getAPI().getServerManager().getVersion().isNewerThanOrEquals(ServerVersion.V_1_9)) {
-                Class<?> particleClass = Reflection.getClassByNameWithoutException("org.bukkit.Particle");
-                NMS_ENUM_PARTICLE_TO_BUKKIT_PARTICLE = Reflection.getMethod(CRAFT_PARTICLE_CLASS, "toBukkit", particleClass);
-            }
-        }
 
         CRAFT_ITEM_STACK_AS_BUKKIT_COPY = Reflection.getMethodExact(CRAFT_ITEM_STACK_CLASS, "asBukkitCopy", null, NMS_ITEM_STACK_CLASS);
         if (CRAFT_ITEM_STACK_AS_BUKKIT_COPY == null) {
@@ -242,36 +214,16 @@ public final class SpigotReflectionUtil {
 
         READ_NBT_FROM_STREAM_METHOD = Reflection.getMethod(NBT_COMPRESSION_STREAM_TOOLS_CLASS, 0, DataInputStream.class);
         if (READ_NBT_FROM_STREAM_METHOD == null) {
-            if (VERSION.isNewerThanOrEquals(ServerVersion.V_1_20_2)) {
-                READ_NBT_FROM_STREAM_METHOD = Reflection.getMethod(NBT_COMPRESSION_STREAM_TOOLS_CLASS, 0, DataInput.class, NBT_ACCOUNTER);
-            } else {
-                READ_NBT_FROM_STREAM_METHOD = Reflection.getMethod(NBT_COMPRESSION_STREAM_TOOLS_CLASS, 0, DataInput.class);
-            }
+            READ_NBT_FROM_STREAM_METHOD = Reflection.getMethod(NBT_COMPRESSION_STREAM_TOOLS_CLASS, 0, DataInput.class, NBT_ACCOUNTER);
         }
-        if (VERSION.isNewerThanOrEquals(ServerVersion.V_1_20_2)
-                && VERSION.isOlderThan(ServerVersion.V_1_20_5)) {
-            // somehow the "b" method is before the "a" method on 1.20.2 to 1.20.4
-            WRITE_NBT_TO_STREAM_METHOD = Reflection.getMethod(NBT_COMPRESSION_STREAM_TOOLS_CLASS,
-                    "a", NMS_NBT_BASE_CLASS, DataOutput.class);
-        } else {
-            WRITE_NBT_TO_STREAM_METHOD = Reflection.getMethod(NBT_COMPRESSION_STREAM_TOOLS_CLASS, 0,
-                    VERSION.isNewerThanOrEquals(ServerVersion.V_1_20_2)
-                            ? NMS_NBT_BASE_CLASS : NMS_NBT_COMPOUND_CLASS,
-                    DataOutput.class);
-        }
-        if (VERSION.isNewerThanOrEquals(ServerVersion.V_1_20_2)) {
-            NBT_ACCOUNTER_UNLIMITED_HEAP = Reflection.getMethod(NBT_ACCOUNTER, NBT_ACCOUNTER, 0);
-        }
+        WRITE_NBT_TO_STREAM_METHOD = Reflection.getMethod(NBT_COMPRESSION_STREAM_TOOLS_CLASS, 0,
+                NMS_NBT_BASE_CLASS, DataOutput.class);
+        NBT_ACCOUNTER_UNLIMITED_HEAP = Reflection.getMethod(NBT_ACCOUNTER, NBT_ACCOUNTER, 0);
 
-        if (VERSION.isNewerThanOrEquals(ServerVersion.V_1_20_5)) {
-            STREAM_DECODER_DECODE = STREAM_DECODER.getMethods()[0];
-            STREAM_ENCODER_ENCODE = STREAM_ENCODER.getMethods()[0];
-        }
+        STREAM_DECODER_DECODE = STREAM_DECODER.getMethods()[0];
+        STREAM_ENCODER_ENCODE = STREAM_ENCODER.getMethods()[0];
         CREATE_REGISTRY_RESOURCE_KEY = Reflection.getMethod(RESOURCE_KEY, 0, NMS_MINECRAFT_KEY_CLASS);
-        GET_REGISTRY_OR_THROW = Reflection.getMethod(REGISTRY_ACCESS,
-                VERSION.isNewerThanOrEquals(ServerVersion.V_1_17) ? REGISTRY : WRITABLE_REGISTRY,
-                0, RESOURCE_KEY);
-        GET_DIMENSION_TYPES = Reflection.getMethod(REGISTRY_ACCESS_FROZEN, REGISTRY, 0);
+        GET_REGISTRY_OR_THROW = Reflection.getMethod(REGISTRY_ACCESS, REGISTRY, 0, RESOURCE_KEY);
         GET_REGISTRY_ID = Reflection.getMethod(REGISTRY, int.class, 0, Object.class);
         //Only need to check if the arguments are null. The lookup class being null is handled in the method.
         //Not checking if the arguments passed are null could lead to unintended behavior.
@@ -303,14 +255,9 @@ public final class SpigotReflectionUtil {
 
     private static void initFields() {
         ENTITY_BOUNDING_BOX_FIELD = Reflection.getField(NMS_ENTITY_CLASS, BOUNDING_BOX_CLASS, 0, true);
-        ENTITY_PLAYER_PING_FIELD = Reflection.getField(ENTITY_PLAYER_CLASS, "ping");
         BYTE_BUF_IN_PACKET_DATA_SERIALIZER = Reflection.getField(NMS_PACKET_DATA_SERIALIZER_CLASS, BYTE_BUF_CLASS, 0, true);
         CRAFT_PARTICLE_PARTICLES_FIELD = Reflection.getField(CRAFT_PARTICLE_CLASS, "particles");
         NMS_MK_KEY_FIELD = Reflection.getField(NMS_MINECRAFT_KEY_CLASS, "key");
-        if (PacketEvents.getAPI().getServerManager().getVersion().isOlderThanOrEquals(ServerVersion.V_1_12_2)) {
-            LEGACY_NMS_PARTICLE_KEY_FIELD = Reflection.getField(NMS_ENUM_PARTICLE_CLASS, "X");
-            LEGACY_NMS_KEY_TO_NMS_PARTICLE = Reflection.getField(NMS_ENUM_PARTICLE_CLASS, "ac");
-        }
         DIMENSION_CODEC_FIELD = Reflection.getField(DIMENSION_MANAGER_CLASS, MOJANG_CODEC_CLASS, 0);
         DYNAMIC_OPS_NBT_INSTANCE_FIELD = Reflection.getField(DYNAMIC_OPS_NBT_CLASS, DYNAMIC_OPS_NBT_CLASS, 0);
         CHUNK_PROVIDER_SERVER_FIELD = Reflection.getField(SERVER_LEVEL_CLASS, CHUNK_PROVIDER_SERVER_CLASS, 0);
@@ -352,8 +299,7 @@ public final class SpigotReflectionUtil {
         NMS_ENTITY_CLASS = getServerClass("world.entity.Entity", "Entity");
         ENTITY_PLAYER_CLASS = getServerClass(IS_OBFUSCATED ? "server.level.EntityPlayer" : "server.level.ServerPlayer", "EntityPlayer");
         BOUNDING_BOX_CLASS = getServerClass(IS_OBFUSCATED ? "world.phys.AxisAlignedBB" : "world.phys.AABB", "AxisAlignedBB");
-        String identifierCn = VERSION.isNewerThanOrEquals(ServerVersion.V_1_21_11) ? "resources.Identifier" : "resources.ResourceLocation";
-        NMS_MINECRAFT_KEY_CLASS = getServerClass(IS_OBFUSCATED ? "resources.MinecraftKey" : identifierCn, "MinecraftKey");
+        NMS_MINECRAFT_KEY_CLASS = getServerClass(IS_OBFUSCATED ? "resources.MinecraftKey" : "resources.Identifier", "MinecraftKey");
         ENTITY_HUMAN_CLASS = getServerClass(IS_OBFUSCATED ? "world.entity.player.EntityHuman" : "world.entity.player.Player", "EntityHuman");
         PLAYER_CONNECTION_CLASS = getServerClass(IS_OBFUSCATED ? "server.network.PlayerConnection" : "server.network.ServerGamePacketListenerImpl", "PlayerConnection");
         SERVER_LOGIN_PACKET_LISTENER_IMPL_CLASS = getServerClass(IS_OBFUSCATED ? "server.network.LoginListener" : "server.network.ServerLoginPacketListenerImpl", "LoginListener");
@@ -373,24 +319,18 @@ public final class SpigotReflectionUtil {
         LEVEL_CLASS = getServerClass(IS_OBFUSCATED ? "world.level.World" : "world.level.Level", "World");
         SERVER_LEVEL_CLASS = getServerClass(IS_OBFUSCATED ? "server.level.WorldServer" : "server.level.ServerLevel", "WorldServer");
         ENUM_PROTOCOL_DIRECTION_CLASS = getServerClass(IS_OBFUSCATED ? "network.protocol.EnumProtocolDirection" : "network.protocol.PacketFlow", "EnumProtocolDirection");
-        if (V_1_17_OR_HIGHER) {
-            LEVEL_ENTITY_GETTER_CLASS = getServerClass("world.level.entity.LevelEntityGetter", "");
-            PERSISTENT_ENTITY_SECTION_MANAGER_CLASS = getServerClass("world.level.entity.PersistentEntitySectionManager", "");
-            PAPER_ENTITY_LOOKUP_CLASS = Reflection.getClassByNameWithoutException("ca.spottedleaf.moonrise.patches.chunk_system.level.entity.EntityLookup");
-            if (PAPER_ENTITY_LOOKUP_CLASS == null) {
-                //Older than 1.21 names this differently
-                PAPER_ENTITY_LOOKUP_CLASS = Reflection.getClassByNameWithoutException("io.papermc.paper.chunk.system.entity.EntityLookup");
-            }
-            ENTITY_ACCESS_CLASS = getServerClass("world.level.entity.EntityAccess", "");
+        LEVEL_ENTITY_GETTER_CLASS = getServerClass("world.level.entity.LevelEntityGetter", "");
+        PERSISTENT_ENTITY_SECTION_MANAGER_CLASS = getServerClass("world.level.entity.PersistentEntitySectionManager", "");
+        PAPER_ENTITY_LOOKUP_CLASS = Reflection.getClassByNameWithoutException("ca.spottedleaf.moonrise.patches.chunk_system.level.entity.EntityLookup");
+        if (PAPER_ENTITY_LOOKUP_CLASS == null) {
+            PAPER_ENTITY_LOOKUP_CLASS = Reflection.getClassByNameWithoutException("io.papermc.paper.chunk.system.entity.EntityLookup");
         }
+        ENTITY_ACCESS_CLASS = getServerClass("world.level.entity.EntityAccess", "");
         DIMENSION_MANAGER_CLASS = getServerClass(IS_OBFUSCATED ? "world.level.dimension.DimensionManager" : "world.level.dimension.DimensionType", "DimensionManager");
         MOJANG_CODEC_CLASS = Reflection.getClassByNameWithoutException("com.mojang.serialization.Codec");
         MOJANG_ENCODER_CLASS = Reflection.getClassByNameWithoutException("com.mojang.serialization.Encoder");
         DATA_RESULT_CLASS = Reflection.getClassByNameWithoutException("com.mojang.serialization.DataResult");
         DYNAMIC_OPS_NBT_CLASS = getServerClass(IS_OBFUSCATED ? "nbt.DynamicOpsNBT" : "nbt.NbtOps", "DynamicOpsNBT");
-        if (PacketEvents.getAPI().getServerManager().getVersion().isOlderThanOrEquals(ServerVersion.V_1_12_2)) {
-            NMS_ENUM_PARTICLE_CLASS = getServerClass(null, "EnumParticle");
-        }
 
         CRAFT_MAGIC_NUMBERS_CLASS = getOBCClass("util.CraftMagicNumbers");
         //IBlockData does not exist on 1.7.10
@@ -429,17 +369,14 @@ public final class SpigotReflectionUtil {
         ICHUNKACCESS_CLASS = SpigotReflectionUtil.getServerClass(IS_OBFUSCATED ? "world.level.chunk.IChunkAccess" : "world.level.chunk.ChunkAccess", "IChunkAccess");
 
 
-        if (VERSION.isNewerThanOrEquals(ServerVersion.V_1_20_5)) {
-            STREAM_CODEC = Reflection.getClassByNameWithoutException("net.minecraft.network.codec.StreamCodec");
-            STREAM_DECODER = Reflection.getClassByNameWithoutException("net.minecraft.network.codec.StreamDecoder");
-            STREAM_ENCODER = Reflection.getClassByNameWithoutException("net.minecraft.network.codec.StreamEncoder");
-            REGISTRY_FRIENDLY_BYTE_BUF = Reflection.getClassByNameWithoutException("net.minecraft.network.RegistryFriendlyByteBuf");
-        }
+        STREAM_CODEC = Reflection.getClassByNameWithoutException("net.minecraft.network.codec.StreamCodec");
+        STREAM_DECODER = Reflection.getClassByNameWithoutException("net.minecraft.network.codec.StreamDecoder");
+        STREAM_ENCODER = Reflection.getClassByNameWithoutException("net.minecraft.network.codec.StreamEncoder");
+        REGISTRY_FRIENDLY_BYTE_BUF = Reflection.getClassByNameWithoutException("net.minecraft.network.RegistryFriendlyByteBuf");
         REGISTRY_ACCESS = getServerClass(IS_OBFUSCATED ? "core.IRegistryCustom" : "core.RegistryAccess", "IRegistryCustom");
         REGISTRY_ACCESS_FROZEN = getServerClass(IS_OBFUSCATED ? "core.IRegistryCustom$Dimension" : "core.RegistryAccess$Frozen", "IRegistryCustom$Dimension");
         RESOURCE_KEY = getServerClass("resources.ResourceKey", "ResourceKey");
         REGISTRY = getServerClass(IS_OBFUSCATED ? "core.IRegistry" : "core.Registry", "IRegistry");
-        WRITABLE_REGISTRY = getServerClass(IS_OBFUSCATED ? "core.IRegistryWritable" : "core.WritableRegistry", "IRegistryWritable");
 
         REMOTE_CHAT_SESSION_CLASS = Reflection.getClassByNameWithoutException("net.minecraft.network.chat.RemoteChatSession");
         DATA_WATCHER_CLASS = SpigotReflectionUtil.getServerClass("network.syncher.DataWatcher", "DataWatcher");
@@ -455,9 +392,7 @@ public final class SpigotReflectionUtil {
 
     private static void initObjects() {
         try {
-            if (VERSION.isNewerThanOrEquals(ServerVersion.V_1_20_5)) {
-                ITEM_STACK_OPTIONAL_STREAM_CODEC = Reflection.getField(NMS_ITEM_STACK_CLASS, STREAM_CODEC, 0).get(null);
-            }
+            ITEM_STACK_OPTIONAL_STREAM_CODEC = Reflection.getField(NMS_ITEM_STACK_CLASS, STREAM_CODEC, 0).get(null);
         } catch (IllegalAccessException exception) {
             exception.printStackTrace();
         }
@@ -465,9 +400,6 @@ public final class SpigotReflectionUtil {
 
     public static void init() {
         VERSION = PacketEvents.getAPI().getServerManager().getVersion();
-        V_1_19_OR_HIGHER = VERSION.isNewerThanOrEquals(ServerVersion.V_1_19);
-        V_1_17_OR_HIGHER = VERSION.isNewerThanOrEquals(ServerVersion.V_1_17);
-        V_1_12_OR_HIGHER = VERSION.isNewerThanOrEquals(ServerVersion.V_1_12);
 
         initClasses();
         initFields();
@@ -478,11 +410,7 @@ public final class SpigotReflectionUtil {
 
     @Nullable
     public static Class<?> getServerClass(String modern, String legacy) {
-        if (V_1_17_OR_HIGHER) {
-            return Reflection.getClassByNameWithoutException("net.minecraft." + modern);
-        } else {
-            return Reflection.getClassByNameWithoutException(LEGACY_NMS_PACKAGE + legacy);
-        }
+        return Reflection.getClassByNameWithoutException("net.minecraft." + modern);
     }
 
     public static boolean isMinecraftServerInstanceDebugging() {
@@ -699,17 +627,6 @@ public final class SpigotReflectionUtil {
 
     @Deprecated
     public static int getPlayerPingLegacy(Player player) {
-        if (V_1_17_OR_HIGHER) {
-            return -1;
-        }
-        if (ENTITY_PLAYER_PING_FIELD != null) {
-            Object entityPlayer = getEntityPlayer(player);
-            try {
-                return ENTITY_PLAYER_PING_FIELD.getInt(entityPlayer);
-            } catch (IllegalAccessException e) {
-                e.printStackTrace();
-            }
-        }
         return -1;
     }
 
@@ -757,10 +674,6 @@ public final class SpigotReflectionUtil {
             Object dimensionType = GET_DIMENSION_MANAGER.invoke(worldServer);
             Object dimensionTypeCodec = DIMENSION_CODEC_FIELD.get(null);
             Object nbtOps = DYNAMIC_OPS_NBT_INSTANCE_FIELD.get(null);
-            if (VERSION.isOlderThan(ServerVersion.V_1_16_2)) {
-                Object finalDimensionType = dimensionType;
-                dimensionType = (Supplier<Object>) () -> finalDimensionType;
-            }
             if (REGISTRY_OPS_CREATE != null) {
                 nbtOps = REGISTRY_OPS_CREATE.invoke(null, nbtOps, getFrozenRegistryAccess());
             }
@@ -779,16 +692,11 @@ public final class SpigotReflectionUtil {
             if (false && GET_DIMENSION_ID != null) { // TODO: check with older version
                 return (int) GET_DIMENSION_ID.invoke(dimensionType);
             }
-            Object dimensionTypeRegistry;
-            if (VERSION.isNewerThanOrEquals(ServerVersion.V_1_16_2)) {
-                if (DIMENSION_TYPE_REGISTRY_KEY == null) {
-                    Object registryKeyLoc = NMS_MINECRAFT_KEY_CONSTRUCTOR.newInstance("minecraft", "dimension_type");
-                    DIMENSION_TYPE_REGISTRY_KEY = CREATE_REGISTRY_RESOURCE_KEY.invoke(null, registryKeyLoc);
-                }
-                dimensionTypeRegistry = GET_REGISTRY_OR_THROW.invoke(getFrozenRegistryAccess(), DIMENSION_TYPE_REGISTRY_KEY);
-            } else {
-                dimensionTypeRegistry = GET_DIMENSION_TYPES.invoke(getFrozenRegistryAccess());
+            if (DIMENSION_TYPE_REGISTRY_KEY == null) {
+                Object registryKeyLoc = NMS_MINECRAFT_KEY_CONSTRUCTOR.newInstance("minecraft", "dimension_type");
+                DIMENSION_TYPE_REGISTRY_KEY = CREATE_REGISTRY_RESOURCE_KEY.invoke(null, registryKeyLoc);
             }
+            Object dimensionTypeRegistry = GET_REGISTRY_OR_THROW.invoke(getFrozenRegistryAccess(), DIMENSION_TYPE_REGISTRY_KEY);
             return (int) GET_REGISTRY_ID.invoke(dimensionTypeRegistry, dimensionType);
         } catch (IllegalAccessException | InvocationTargetException | InstantiationException e) {
             e.printStackTrace();
@@ -921,25 +829,7 @@ public final class SpigotReflectionUtil {
     }
 
     public static int getBlockDataCombinedId(MaterialData materialData) {
-        // TODO: Add 1.7.10 support
-        // TODO: Finish adding 1.13+ support
-        int combinedID;
-        if (PacketEvents.getAPI().getServerManager().getVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
-            combinedID = -1;
-        } else {
-            combinedID = materialData.getItemType().getId() << 4 | materialData.getData();
-            //System.out.println("id: " + combinedID + ", material: " + materialData.getItemType().name());
-        }
-        return combinedID;
-        /*
-        Object iBlockDataObj = new ReflectionObject(blockData).readObject(0, IBLOCK_DATA_CLASS);
-        int combinedID = 0;
-        try {
-            combinedID = (int) GET_COMBINED_ID.invoke(null, iBlockDataObj);
-        } catch (IllegalAccessException | InvocationTargetException e) {
-            e.printStackTrace();
-        }
-        return combinedID;*/
+        return -1;
     }
 
     public static MaterialData getBlockDataByCombinedId(int combinedID) {
@@ -996,17 +886,9 @@ public final class SpigotReflectionUtil {
     public static Object getFrozenRegistryAccess() {
         if (MINECRAFT_SERVER_REGISTRY_ACCESS == null) {
             try {
-                if (VERSION.isNewerThanOrEquals(ServerVersion.V_1_16_2)) {
-                    MINECRAFT_SERVER_REGISTRY_ACCESS = Reflection.getMethod(MINECRAFT_SERVER_CLASS,
-                                    VERSION.isNewerThanOrEquals(ServerVersion.V_1_18_2)
-                                            ? REGISTRY_ACCESS_FROZEN : REGISTRY_ACCESS,
-                                    0)
-                            .invoke(getMinecraftServerInstance(Bukkit.getServer()));
-                } else {
-                    MINECRAFT_SERVER_REGISTRY_ACCESS = Reflection.getField(
-                                    MINECRAFT_SERVER_CLASS, REGISTRY_ACCESS_FROZEN, 0)
-                            .get(getMinecraftServerInstance(Bukkit.getServer()));
-                }
+                MINECRAFT_SERVER_REGISTRY_ACCESS = Reflection.getMethod(MINECRAFT_SERVER_CLASS,
+                                REGISTRY_ACCESS_FROZEN, 0)
+                        .invoke(getMinecraftServerInstance(Bukkit.getServer()));
             } catch (IllegalAccessException | InvocationTargetException exception) {
                 exception.printStackTrace();
             }
@@ -1118,7 +1000,7 @@ public final class SpigotReflectionUtil {
 
     private static @Nullable Entity getEntityByIdWithWorldUnsafe(World world, int id) {
         try {
-            return getEntityWithWorldUnsafe(world, id, ENTITY_ID_CACHE, GET_ENTITY_BY_ID_LEVEL_ENTITY_GETTER_METHOD, GET_ENTITY_BY_ID_METHOD);
+            return getEntityWithWorldUnsafe(world, id, ENTITY_ID_CACHE, GET_ENTITY_BY_ID_LEVEL_ENTITY_GETTER_METHOD);
         } catch (IllegalAccessException | InvocationTargetException exception) {
             throw new RuntimeException("Error while looking up entity by id " + id + " in " + world, exception);
         }
@@ -1126,13 +1008,13 @@ public final class SpigotReflectionUtil {
 
     private static @Nullable Entity getEntityByUUIDWithWorldUnsafe(World world, UUID uuid) {
         try {
-            return getEntityWithWorldUnsafe(world, uuid, ENTITY_UUID_CACHE, GET_ENTITY_BY_UUID_LEVEL_ENTITY_GETTER_METHOD, GET_ENTITY_BY_UUID_METHOD);
+            return getEntityWithWorldUnsafe(world, uuid, ENTITY_UUID_CACHE, GET_ENTITY_BY_UUID_LEVEL_ENTITY_GETTER_METHOD);
         } catch (IllegalAccessException | InvocationTargetException exception) {
             throw new RuntimeException("Error while looking up entity by uuid " + uuid + " in " + world, exception);
         }
     }
 
-    private static <T> @Nullable Entity getEntityWithWorldUnsafe(World world, T type, Map<T, Entity> entityCache, Method getEntityLevelEntityGetterMethod, Method getEntityMethod) throws IllegalAccessException, InvocationTargetException {
+    private static <T> @Nullable Entity getEntityWithWorldUnsafe(World world, T type, Map<T, Entity> entityCache, Method getEntityLevelEntityGetterMethod) throws IllegalAccessException, InvocationTargetException {
         if (world == null) {
             return null;
         }
@@ -1141,24 +1023,18 @@ public final class SpigotReflectionUtil {
             return cachedEntity;
         }
         Object serverLevel = GET_CRAFT_WORLD_HANDLE_METHOD.invoke(world);
-        Object nmsEntity;
-        //On 1.17 we need this to bypass
-        if (PacketEvents.getAPI().getServerManager().getVersion().isNewerThanOrEquals(ServerVersion.V_1_17)) {
-            ReflectionObject reflectObj = PAPER_ENTITY_LOOKUP_LEGACY
-                    ? new ReflectionObject(serverLevel, SERVER_LEVEL_CLASS)
-                    : new ReflectionObject(serverLevel, LEVEL_CLASS);
-            Object levelEntityGetter;
-            if (PAPER_ENTITY_LOOKUP_EXISTS) {
-                levelEntityGetter = reflectObj.readObject(0, PAPER_ENTITY_LOOKUP_CLASS);
-            } else {
-                Object entitySectionManager = reflectObj.readObject(0, PERSISTENT_ENTITY_SECTION_MANAGER_CLASS);
-                ReflectionObject reflectEntitySectionManager = new ReflectionObject(entitySectionManager);
-                levelEntityGetter = reflectEntitySectionManager.readObject(0, LEVEL_ENTITY_GETTER_CLASS);
-            }
-            nmsEntity = getEntityLevelEntityGetterMethod.invoke(levelEntityGetter, type);
+        ReflectionObject reflectObj = PAPER_ENTITY_LOOKUP_LEGACY
+                ? new ReflectionObject(serverLevel, SERVER_LEVEL_CLASS)
+                : new ReflectionObject(serverLevel, LEVEL_CLASS);
+        Object levelEntityGetter;
+        if (PAPER_ENTITY_LOOKUP_EXISTS) {
+            levelEntityGetter = reflectObj.readObject(0, PAPER_ENTITY_LOOKUP_CLASS);
         } else {
-            nmsEntity = getEntityMethod.invoke(serverLevel, type);
+            Object entitySectionManager = reflectObj.readObject(0, PERSISTENT_ENTITY_SECTION_MANAGER_CLASS);
+            ReflectionObject reflectEntitySectionManager = new ReflectionObject(entitySectionManager);
+            levelEntityGetter = reflectEntitySectionManager.readObject(0, LEVEL_ENTITY_GETTER_CLASS);
         }
+        Object nmsEntity = getEntityLevelEntityGetterMethod.invoke(levelEntityGetter, type);
         if (nmsEntity == null) {
             return null;
         }
@@ -1227,62 +1103,49 @@ public final class SpigotReflectionUtil {
     }
 
     public static List<Entity> getEntityList(World world) {
-        if (V_1_17_OR_HIGHER) {
-            Object worldServer = convertBukkitWorldToWorldServer(world);
-            ReflectionObject wrappedWorldServer = new ReflectionObject(worldServer);
-            Object levelEntityGetter;
-            if (PAPER_ENTITY_LOOKUP_EXISTS) {
-                if (!PAPER_ENTITY_LOOKUP_LEGACY) {
-                    //Check in the correct class!
-                    wrappedWorldServer = new ReflectionObject(worldServer, LEVEL_CLASS);
-                }
-                levelEntityGetter = wrappedWorldServer.readObject(0, PAPER_ENTITY_LOOKUP_CLASS);
-            } else {
-                Object persistentEntitySectionManager = wrappedWorldServer.readObject(0, PERSISTENT_ENTITY_SECTION_MANAGER_CLASS);
-                ReflectionObject wrappedPersistentEntitySectionManager = new ReflectionObject(persistentEntitySectionManager);
-                levelEntityGetter = wrappedPersistentEntitySectionManager.readObject(0, LEVEL_ENTITY_GETTER_CLASS);
+        Object worldServer = convertBukkitWorldToWorldServer(world);
+        ReflectionObject wrappedWorldServer = new ReflectionObject(worldServer);
+        Object levelEntityGetter;
+        if (PAPER_ENTITY_LOOKUP_EXISTS) {
+            if (!PAPER_ENTITY_LOOKUP_LEGACY) {
+                //Check in the correct class!
+                wrappedWorldServer = new ReflectionObject(worldServer, LEVEL_CLASS);
             }
-            Iterable<Object> nmsEntitiesIterable = null;
-            try {
-                nmsEntitiesIterable = (Iterable<Object>) GET_LEVEL_ENTITY_GETTER_ITERABLE_METHOD.invoke(levelEntityGetter);
-            } catch (IllegalAccessException | InvocationTargetException e) {
-                e.printStackTrace();
-            }
-            List<Entity> entityList = new ArrayList<>();
-            if (nmsEntitiesIterable != null) {
-                for (Object nmsEntity : nmsEntitiesIterable) {
-                    Entity bukkitEntity = getBukkitEntity(nmsEntity);
-                    entityList.add(bukkitEntity);
-                }
-            }
-            return entityList;
+            levelEntityGetter = wrappedWorldServer.readObject(0, PAPER_ENTITY_LOOKUP_CLASS);
         } else {
-            return world.getEntities();
+            Object persistentEntitySectionManager = wrappedWorldServer.readObject(0, PERSISTENT_ENTITY_SECTION_MANAGER_CLASS);
+            ReflectionObject wrappedPersistentEntitySectionManager = new ReflectionObject(persistentEntitySectionManager);
+            levelEntityGetter = wrappedPersistentEntitySectionManager.readObject(0, LEVEL_ENTITY_GETTER_CLASS);
         }
+        Iterable<Object> nmsEntitiesIterable = null;
+        try {
+            nmsEntitiesIterable = (Iterable<Object>) GET_LEVEL_ENTITY_GETTER_ITERABLE_METHOD.invoke(levelEntityGetter);
+        } catch (IllegalAccessException | InvocationTargetException e) {
+            e.printStackTrace();
+        }
+        List<Entity> entityList = new ArrayList<>();
+        if (nmsEntitiesIterable != null) {
+            for (Object nmsEntity : nmsEntitiesIterable) {
+                Entity bukkitEntity = getBukkitEntity(nmsEntity);
+                entityList.add(bukkitEntity);
+            }
+        }
+        return entityList;
     }
 
     public static ParticleType<?> toPacketEventsParticle(Enum<?> particle) {
         try {
-            if (PacketEvents.getAPI().getServerManager().getVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
-                if (CRAFT_PARTICLE_PARTICLES_FIELD == null) {
-                    return ParticleTypes.getByName(((Particle) particle).getKey().toString());
-                }
-
-                BiMap<?, ?> map = (BiMap<?, ?>) CRAFT_PARTICLE_PARTICLES_FIELD.get(null);
-                // must be done because issues happen otherwise since they are actually the same particle 1.13+
-
-                if (particle.name().equals("BLOCK_DUST")) {
-                    particle = Enum.valueOf(particle.getClass(), "BLOCK_CRACK");
-                }
-                Object minecraftKey = map.get(particle);
-                return ParticleTypes.getByName(minecraftKey.toString());
-            } else {
-                Object nmsParticle = BUKKIT_PARTICLE_TO_NMS_ENUM_PARTICLE.invoke(null, particle);
-                String key = (String) LEGACY_NMS_PARTICLE_KEY_FIELD.get(nmsParticle);
-                Object minecraftKey = NMS_MINECRAFT_KEY_CONSTRUCTOR.newInstance("minecraft", key);
-                return ParticleTypes.getByName(minecraftKey.toString());
+            if (CRAFT_PARTICLE_PARTICLES_FIELD == null) {
+                return ParticleTypes.getByName(((Particle) particle).getKey().toString());
             }
-        } catch (IllegalAccessException | InvocationTargetException | InstantiationException e) {
+
+            BiMap<?, ?> map = (BiMap<?, ?>) CRAFT_PARTICLE_PARTICLES_FIELD.get(null);
+            if (particle.name().equals("BLOCK_DUST")) {
+                particle = Enum.valueOf(particle.getClass(), "BLOCK_CRACK");
+            }
+            Object minecraftKey = map.get(particle);
+            return ParticleTypes.getByName(minecraftKey.toString());
+        } catch (IllegalAccessException e) {
             e.printStackTrace();
         }
         return null;
@@ -1290,23 +1153,16 @@ public final class SpigotReflectionUtil {
 
     public static Enum<?> fromPacketEventsParticle(ParticleType<?> particle) {
         try {
-            if (PacketEvents.getAPI().getServerManager().getVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
-                if (CRAFT_PARTICLE_PARTICLES_FIELD == null) {
-                    ResourceLocation particleName = particle.getName();
-                    return Registry.PARTICLE_TYPE.get(new NamespacedKey(
-                            particleName.getNamespace(), particleName.getKey()));
-                }
-
-                BiMap<?, ?> map = (BiMap<?, ?>) CRAFT_PARTICLE_PARTICLES_FIELD.get(null);
-                Object minecraftKey = NMS_MINECRAFT_KEY_CONSTRUCTOR.newInstance(particle.getName().getNamespace(), particle.getName().getKey());
-                Object bukkitParticle = map.inverse().get(minecraftKey);
-                return (Enum<?>) bukkitParticle;
-            } else {
-                Map<String, ?> keyToParticleMap = (Map<String, ?>) LEGACY_NMS_KEY_TO_NMS_PARTICLE.get(null);
-                Object enumParticle = keyToParticleMap.get(particle.getName().getKey());
-                Object bukkitParticle = NMS_ENUM_PARTICLE_TO_BUKKIT_PARTICLE.invoke(null, enumParticle);
-                return (Enum<?>) bukkitParticle;
+            if (CRAFT_PARTICLE_PARTICLES_FIELD == null) {
+                ResourceLocation particleName = particle.getName();
+                return Registry.PARTICLE_TYPE.get(new NamespacedKey(
+                        particleName.getNamespace(), particleName.getKey()));
             }
+
+            BiMap<?, ?> map = (BiMap<?, ?>) CRAFT_PARTICLE_PARTICLES_FIELD.get(null);
+            Object minecraftKey = NMS_MINECRAFT_KEY_CONSTRUCTOR.newInstance(particle.getName().getNamespace(), particle.getName().getKey());
+            Object bukkitParticle = map.inverse().get(minecraftKey);
+            return (Enum<?>) bukkitParticle;
         } catch (IllegalAccessException | InvocationTargetException | InstantiationException e) {
             e.printStackTrace();
         }

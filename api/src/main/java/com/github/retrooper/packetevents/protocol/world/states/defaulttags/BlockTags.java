@@ -18,6 +18,7 @@
 
 package com.github.retrooper.packetevents.protocol.world.states.defaulttags;
 
+import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
 import com.github.retrooper.packetevents.resources.ResourceLocation;
@@ -29,7 +30,9 @@ import org.jetbrains.annotations.VisibleForTesting;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * This class allows you to use block tags on outdated versions.
@@ -829,47 +832,6 @@ public class BlockTags {
     public static final BlockTags DEAD_CORAL_PLANTS = bind("dead_coral_plants");
 
     /**
-     * Unofficial tag for all blocks added in 1.20.5
-     */
-    @VisibleForTesting
-    @ApiStatus.Internal
-    public static final BlockTags V_1_20_5 = bind("v_1_20_5");
-
-    /**
-     * Unofficial tag for all blocks added in 1.21.2
-     */
-    @VisibleForTesting
-    @ApiStatus.Internal
-    public static final BlockTags V_1_21_2 = bind("v_1_21_2");
-
-    /**
-     * Unofficial tag for all blocks added in 1.21.4
-     */
-    @VisibleForTesting
-    @ApiStatus.Internal
-    public static final BlockTags V_1_21_4 = bind("v_1_21_4");
-
-    /**
-     * Unofficial tag for all blocks added in 1.21.5
-     */
-    @VisibleForTesting
-    @ApiStatus.Internal
-    public static final BlockTags V_1_21_5 = bind("v_1_21_5");
-
-    /**
-     * Unofficial tag for all blocks added in 1.21.6
-     */
-    @VisibleForTesting
-    @ApiStatus.Internal
-    public static final BlockTags V_1_21_6 = bind("v_1_21_6");
-
-    /**
-     * Unofficial tag for all blocks added in 1.21.9
-     */
-    @VisibleForTesting
-    @ApiStatus.Internal
-    public static final BlockTags V_1_21_9 = bind("v_1_21_9");
-    /**
      * Unofficial tag for all blocks added in 26.1
      */
     @VisibleForTesting
@@ -1255,12 +1217,6 @@ public class BlockTags {
         BlockTags.GLASS_PANES.add(StateTypes.GLASS_PANE, StateTypes.WHITE_STAINED_GLASS_PANE, StateTypes.ORANGE_STAINED_GLASS_PANE, StateTypes.MAGENTA_STAINED_GLASS_PANE, StateTypes.LIGHT_BLUE_STAINED_GLASS_PANE, StateTypes.YELLOW_STAINED_GLASS_PANE, StateTypes.LIME_STAINED_GLASS_PANE, StateTypes.PINK_STAINED_GLASS_PANE, StateTypes.GRAY_STAINED_GLASS_PANE, StateTypes.LIGHT_GRAY_STAINED_GLASS_PANE, StateTypes.CYAN_STAINED_GLASS_PANE, StateTypes.PURPLE_STAINED_GLASS_PANE, StateTypes.BLUE_STAINED_GLASS_PANE, StateTypes.BROWN_STAINED_GLASS_PANE, StateTypes.GREEN_STAINED_GLASS_PANE, StateTypes.RED_STAINED_GLASS_PANE, StateTypes.BLACK_STAINED_GLASS_PANE);
         BlockTags.ALL_CORAL_PLANTS.add(StateTypes.TUBE_CORAL, StateTypes.BRAIN_CORAL, StateTypes.BUBBLE_CORAL, StateTypes.FIRE_CORAL, StateTypes.HORN_CORAL, StateTypes.DEAD_TUBE_CORAL, StateTypes.DEAD_BRAIN_CORAL, StateTypes.DEAD_BUBBLE_CORAL, StateTypes.DEAD_FIRE_CORAL, StateTypes.DEAD_HORN_CORAL);
         BlockTags.DEAD_CORAL_PLANTS.add(StateTypes.DEAD_TUBE_CORAL, StateTypes.DEAD_BRAIN_CORAL, StateTypes.DEAD_BUBBLE_CORAL, StateTypes.DEAD_FIRE_CORAL, StateTypes.DEAD_HORN_CORAL);
-        BlockTags.V_1_20_5.add(StateTypes.VAULT, StateTypes.HEAVY_CORE);
-        BlockTags.V_1_21_2.add(StateTypes.PALE_OAK_WOOD, StateTypes.PALE_OAK_PLANKS, StateTypes.PALE_OAK_SAPLING, StateTypes.PALE_OAK_LOG, StateTypes.STRIPPED_PALE_OAK_LOG, StateTypes.STRIPPED_PALE_OAK_WOOD, StateTypes.PALE_OAK_LEAVES, StateTypes.CREAKING_HEART, StateTypes.PALE_OAK_SIGN, StateTypes.PALE_OAK_WALL_SIGN, StateTypes.PALE_OAK_HANGING_SIGN, StateTypes.PALE_OAK_WALL_HANGING_SIGN, StateTypes.PALE_OAK_PRESSURE_PLATE, StateTypes.PALE_OAK_TRAPDOOR, StateTypes.POTTED_PALE_OAK_SAPLING, StateTypes.PALE_OAK_BUTTON, StateTypes.PALE_OAK_STAIRS, StateTypes.PALE_OAK_SLAB, StateTypes.PALE_OAK_FENCE_GATE, StateTypes.PALE_OAK_FENCE, StateTypes.PALE_OAK_DOOR, StateTypes.PALE_MOSS_BLOCK, StateTypes.PALE_MOSS_CARPET, StateTypes.PALE_HANGING_MOSS);
-        BlockTags.V_1_21_4.add(StateTypes.RESIN_CLUMP, StateTypes.RESIN_BLOCK, StateTypes.RESIN_BRICKS, StateTypes.RESIN_BRICK_STAIRS, StateTypes.RESIN_BRICK_SLAB, StateTypes.RESIN_BRICK_WALL, StateTypes.CHISELED_RESIN_BRICKS, StateTypes.OPEN_EYEBLOSSOM, StateTypes.CLOSED_EYEBLOSSOM, StateTypes.POTTED_OPEN_EYEBLOSSOM, StateTypes.POTTED_CLOSED_EYEBLOSSOM);
-        BlockTags.V_1_21_5.add(StateTypes.BUSH, StateTypes.FIREFLY_BUSH, StateTypes.SHORT_DRY_GRASS, StateTypes.TALL_DRY_GRASS, StateTypes.WILDFLOWERS, StateTypes.LEAF_LITTER, StateTypes.CACTUS_FLOWER, StateTypes.TEST_BLOCK, StateTypes.TEST_INSTANCE_BLOCK);
-        BlockTags.V_1_21_6.add(StateTypes.DRIED_GHAST);
-        BlockTags.V_1_21_9.add(StateTypes.ACACIA_SHELF, StateTypes.BAMBOO_SHELF, StateTypes.BIRCH_SHELF, StateTypes.CHERRY_SHELF, StateTypes.CRIMSON_SHELF, StateTypes.DARK_OAK_SHELF, StateTypes.JUNGLE_SHELF, StateTypes.MANGROVE_SHELF, StateTypes.OAK_SHELF, StateTypes.PALE_OAK_SHELF, StateTypes.SPRUCE_SHELF, StateTypes.WARPED_SHELF, StateTypes.COPPER_TORCH, StateTypes.COPPER_WALL_TORCH, StateTypes.COPPER_BARS, StateTypes.EXPOSED_COPPER_BARS, StateTypes.WEATHERED_COPPER_BARS, StateTypes.OXIDIZED_COPPER_BARS, StateTypes.WAXED_COPPER_BARS, StateTypes.WAXED_EXPOSED_COPPER_BARS, StateTypes.WAXED_WEATHERED_COPPER_BARS, StateTypes.WAXED_OXIDIZED_COPPER_BARS, StateTypes.IRON_CHAIN, StateTypes.COPPER_CHAIN, StateTypes.EXPOSED_COPPER_CHAIN, StateTypes.WEATHERED_COPPER_CHAIN, StateTypes.OXIDIZED_COPPER_CHAIN, StateTypes.WAXED_COPPER_CHAIN, StateTypes.WAXED_EXPOSED_COPPER_CHAIN, StateTypes.WAXED_WEATHERED_COPPER_CHAIN, StateTypes.WAXED_OXIDIZED_COPPER_CHAIN, StateTypes.COPPER_LANTERN, StateTypes.EXPOSED_COPPER_LANTERN, StateTypes.WEATHERED_COPPER_LANTERN, StateTypes.OXIDIZED_COPPER_LANTERN, StateTypes.WAXED_COPPER_LANTERN, StateTypes.WAXED_EXPOSED_COPPER_LANTERN, StateTypes.WAXED_WEATHERED_COPPER_LANTERN, StateTypes.WAXED_OXIDIZED_COPPER_LANTERN, StateTypes.COPPER_CHEST, StateTypes.EXPOSED_COPPER_CHEST, StateTypes.WEATHERED_COPPER_CHEST, StateTypes.OXIDIZED_COPPER_CHEST, StateTypes.WAXED_COPPER_CHEST, StateTypes.WAXED_EXPOSED_COPPER_CHEST, StateTypes.WAXED_WEATHERED_COPPER_CHEST, StateTypes.WAXED_OXIDIZED_COPPER_CHEST, StateTypes.COPPER_GOLEM_STATUE, StateTypes.EXPOSED_COPPER_GOLEM_STATUE, StateTypes.WEATHERED_COPPER_GOLEM_STATUE, StateTypes.OXIDIZED_COPPER_GOLEM_STATUE, StateTypes.WAXED_COPPER_GOLEM_STATUE, StateTypes.WAXED_EXPOSED_COPPER_GOLEM_STATUE, StateTypes.WAXED_WEATHERED_COPPER_GOLEM_STATUE, StateTypes.WAXED_OXIDIZED_COPPER_GOLEM_STATUE, StateTypes.EXPOSED_LIGHTNING_ROD, StateTypes.WEATHERED_LIGHTNING_ROD, StateTypes.OXIDIZED_LIGHTNING_ROD, StateTypes.WAXED_LIGHTNING_ROD, StateTypes.WAXED_EXPOSED_LIGHTNING_ROD, StateTypes.WAXED_WEATHERED_LIGHTNING_ROD, StateTypes.WAXED_OXIDIZED_LIGHTNING_ROD);
         BlockTags.V_26_1.add(StateTypes.GOLDEN_DANDELION, StateTypes.POTTED_GOLDEN_DANDELION);
         BlockTags.V_26_2.add(StateTypes.SULFUR, StateTypes.POTENT_SULFUR, StateTypes.SULFUR_SLAB, StateTypes.SULFUR_STAIRS, StateTypes.SULFUR_WALL, StateTypes.POLISHED_SULFUR, StateTypes.POLISHED_SULFUR_SLAB, StateTypes.POLISHED_SULFUR_STAIRS, StateTypes.POLISHED_SULFUR_WALL, StateTypes.SULFUR_BRICKS, StateTypes.SULFUR_BRICK_SLAB, StateTypes.SULFUR_BRICK_STAIRS, StateTypes.SULFUR_BRICK_WALL, StateTypes.CHISELED_SULFUR, StateTypes.CINNABAR, StateTypes.CINNABAR_SLAB, StateTypes.CINNABAR_STAIRS, StateTypes.CINNABAR_WALL, StateTypes.POLISHED_CINNABAR, StateTypes.POLISHED_CINNABAR_SLAB, StateTypes.POLISHED_CINNABAR_STAIRS, StateTypes.POLISHED_CINNABAR_WALL, StateTypes.CINNABAR_BRICKS, StateTypes.CINNABAR_BRICK_SLAB, StateTypes.CINNABAR_BRICK_STAIRS, StateTypes.CINNABAR_BRICK_WALL, StateTypes.CHISELED_CINNABAR, StateTypes.SULFUR_SPIKE);
         BlockTags.V_26_3.add(StateTypes.BLACK_CONCRETE_SLAB, StateTypes.BLACK_CONCRETE_STAIRS, StateTypes.BLACK_WOOL_SLAB, StateTypes.BLACK_WOOL_STAIRS, StateTypes.BLUE_CONCRETE_SLAB, StateTypes.BLUE_CONCRETE_STAIRS, StateTypes.BLUE_WOOL_SLAB, StateTypes.BLUE_WOOL_STAIRS, StateTypes.BROWN_CONCRETE_SLAB, StateTypes.BROWN_CONCRETE_STAIRS, StateTypes.BROWN_WOOL_SLAB, StateTypes.BROWN_WOOL_STAIRS, StateTypes.CYAN_CONCRETE_SLAB, StateTypes.CYAN_CONCRETE_STAIRS, StateTypes.CYAN_WOOL_SLAB, StateTypes.CYAN_WOOL_STAIRS, StateTypes.GRAY_CONCRETE_SLAB, StateTypes.GRAY_CONCRETE_STAIRS, StateTypes.GRAY_WOOL_SLAB, StateTypes.GRAY_WOOL_STAIRS, StateTypes.GREEN_CONCRETE_SLAB, StateTypes.GREEN_CONCRETE_STAIRS, StateTypes.GREEN_WOOL_SLAB, StateTypes.GREEN_WOOL_STAIRS, StateTypes.LIGHT_BLUE_CONCRETE_SLAB, StateTypes.LIGHT_BLUE_CONCRETE_STAIRS, StateTypes.LIGHT_BLUE_WOOL_SLAB, StateTypes.LIGHT_BLUE_WOOL_STAIRS, StateTypes.LIGHT_GRAY_CONCRETE_SLAB, StateTypes.LIGHT_GRAY_CONCRETE_STAIRS, StateTypes.LIGHT_GRAY_WOOL_SLAB, StateTypes.LIGHT_GRAY_WOOL_STAIRS, StateTypes.LIME_CONCRETE_SLAB, StateTypes.LIME_CONCRETE_STAIRS, StateTypes.LIME_WOOL_SLAB, StateTypes.LIME_WOOL_STAIRS, StateTypes.MAGENTA_CONCRETE_SLAB, StateTypes.MAGENTA_CONCRETE_STAIRS, StateTypes.MAGENTA_WOOL_SLAB, StateTypes.MAGENTA_WOOL_STAIRS, StateTypes.ORANGE_CONCRETE_SLAB, StateTypes.ORANGE_CONCRETE_STAIRS, StateTypes.ORANGE_POPLAR_LEAVES, StateTypes.ORANGE_WOOL_SLAB, StateTypes.ORANGE_WOOL_STAIRS, StateTypes.PINK_CONCRETE_SLAB, StateTypes.PINK_CONCRETE_STAIRS, StateTypes.PINK_WOOL_SLAB, StateTypes.PINK_WOOL_STAIRS, StateTypes.POPLAR_BUTTON, StateTypes.POPLAR_DOOR, StateTypes.POPLAR_FENCE, StateTypes.POPLAR_FENCE_GATE, StateTypes.POPLAR_HANGING_SIGN, StateTypes.POPLAR_LOG, StateTypes.POPLAR_PLANKS, StateTypes.POPLAR_PRESSURE_PLATE, StateTypes.POPLAR_SAPLING, StateTypes.POPLAR_SHELF, StateTypes.POPLAR_SIGN, StateTypes.POPLAR_SLAB, StateTypes.POPLAR_STAIRS, StateTypes.POPLAR_TRAPDOOR, StateTypes.POPLAR_WALL_HANGING_SIGN, StateTypes.POPLAR_WALL_SIGN, StateTypes.POPLAR_WOOD, StateTypes.POTTED_POPLAR_SAPLING, StateTypes.PURPLE_CONCRETE_SLAB, StateTypes.PURPLE_CONCRETE_STAIRS, StateTypes.PURPLE_WOOL_SLAB, StateTypes.PURPLE_WOOL_STAIRS, StateTypes.RED_CONCRETE_SLAB, StateTypes.RED_CONCRETE_STAIRS, StateTypes.RED_POPLAR_LEAVES, StateTypes.RED_SHRUB, StateTypes.RED_WOOL_SLAB, StateTypes.RED_WOOL_STAIRS, StateTypes.SHELF_MUSHROOM, StateTypes.STRAW_BED, StateTypes.STRIPPED_POPLAR_LOG, StateTypes.STRIPPED_POPLAR_WOOD, StateTypes.WHITE_CONCRETE_SLAB, StateTypes.WHITE_CONCRETE_STAIRS, StateTypes.WHITE_WOOL_SLAB, StateTypes.WHITE_WOOL_STAIRS, StateTypes.YELLOW_CONCRETE_SLAB, StateTypes.YELLOW_CONCRETE_STAIRS, StateTypes.YELLOW_POPLAR_LEAVES, StateTypes.YELLOW_WOOL_SLAB, StateTypes.YELLOW_WOOL_STAIRS);
@@ -1268,6 +1224,7 @@ public class BlockTags {
 
     TagKey name;
     Set<StateType> states = new HashSet<>(); // o(1)
+    private final Map<ClientVersion, Set<StateType>> versionedStates = new ConcurrentHashMap<>();
     boolean reallyEmpty;
 
     public BlockTags(final String name) {
@@ -1304,6 +1261,16 @@ public class BlockTags {
         return this.states.contains(state);
     }
 
+    public boolean contains(StateType state, @Nullable ClientVersion version) {
+        if (state == null) {
+            return false;
+        }
+        if (version == null || version == ClientVersion.UNKNOWN || version.isNewerThanOrEquals(ClientVersion.getLatest())) {
+            return this.contains(state);
+        }
+        return state.getMapped().isRegistered(version) && this.states.contains(state);
+    }
+
     public TagKey getKey() {
         return this.name;
     }
@@ -1318,6 +1285,21 @@ public class BlockTags {
 
     public Set<StateType> getStates() {
         return this.states;
+    }
+
+    public Set<StateType> getStates(@Nullable ClientVersion version) {
+        if (version == null || version == ClientVersion.UNKNOWN || version.isNewerThanOrEquals(ClientVersion.getLatest())) {
+            return this.getStates();
+        }
+        return this.versionedStates.computeIfAbsent(version, v -> {
+            Set<StateType> filtered = new HashSet<>();
+            for (StateType state : this.states) {
+                if (state.getMapped().isRegistered(v)) {
+                    filtered.add(state);
+                }
+            }
+            return Collections.unmodifiableSet(filtered);
+        });
     }
 
     @VisibleForTesting

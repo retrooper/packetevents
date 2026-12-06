@@ -32,10 +32,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class StateTypePropertiesTest extends BaseDummyAPITest {
 
     @Test
-    @DisplayName("Verify 1.21.4 requiresCorrectTool property changes across client versions")
+    @DisplayName("Verify requiresCorrectTool properties across supported client versions")
     @SuppressWarnings("deprecation")
     public void testVersionedRequiresCorrectTool() {
-        StateType[] changedIn1214 = new StateType[]{
+        StateType[] noToolRequired = new StateType[]{
                 StateTypes.BELL,
                 StateTypes.BREWING_STAND,
                 StateTypes.ENDER_CHEST,
@@ -54,41 +54,21 @@ public class StateTypePropertiesTest extends BaseDummyAPITest {
                 StateTypes.WAXED_EXPOSED_COPPER_DOOR,
                 StateTypes.WAXED_WEATHERED_COPPER_DOOR,
                 StateTypes.WAXED_OXIDIZED_COPPER_DOOR,
+                StateTypes.TRIAL_SPAWNER,
+                StateTypes.VAULT,
         };
 
-        for (StateType type : changedIn1214) {
+        for (StateType type : noToolRequired) {
             assertFalse(type.isRequiresCorrectTool(), type.getName() + " default should reflect latest MC");
-            assertTrue(type.isRequiresCorrectTool(ClientVersion.LOWER_THAN_SUPPORTED_VERSIONS), type.getName() + " older sentinel should match pre-1.21.4");
-            assertTrue(type.isRequiresCorrectTool(ClientVersion.V_1_16), type.getName() + " required tool in 1.16");
-            assertTrue(type.isRequiresCorrectTool(ClientVersion.V_1_21), type.getName() + " required tool before 1.21.4");
-            assertTrue(type.isRequiresCorrectTool(ClientVersion.V_1_21_2), type.getName() + " required tool before 1.21.4");
-            assertFalse(type.isRequiresCorrectTool(ClientVersion.V_1_21_4), type.getName() + " stopped requiring tool in 1.21.4");
+            assertFalse(type.isRequiresCorrectTool(ClientVersion.V_1_21_11), type.getName() + " does not require tool in 1.21.11");
             assertFalse(type.isRequiresCorrectTool(ClientVersion.V_26_3), type.getName() + " does not require tool in 26.3");
             assertFalse(type.isRequiresCorrectTool(ClientVersion.HIGHER_THAN_SUPPORTED_VERSIONS), type.getName() + " newer sentinel should reflect latest");
             assertFalse(type.isRequiresCorrectTool(ClientVersion.UNKNOWN), type.getName() + " UNKNOWN should fall back to latest");
             assertFalse(type.isRequiresCorrectTool(null), type.getName() + " null version should fall back to latest");
         }
 
-        StateType[] changedIn121 = new StateType[]{
-                StateTypes.TRIAL_SPAWNER,
-                StateTypes.VAULT,
-        };
-        for (StateType type : changedIn121) {
-            assertFalse(type.isRequiresCorrectTool(), type.getName() + " default should reflect latest MC");
-            assertTrue(type.isRequiresCorrectTool(ClientVersion.LOWER_THAN_SUPPORTED_VERSIONS));
-            assertTrue(type.isRequiresCorrectTool(ClientVersion.V_1_20_3));
-            assertTrue(type.isRequiresCorrectTool(ClientVersion.V_1_20_5));
-            assertFalse(type.isRequiresCorrectTool(ClientVersion.V_1_21));
-            assertFalse(type.isRequiresCorrectTool(ClientVersion.V_1_21_4));
-            assertFalse(type.isRequiresCorrectTool(ClientVersion.V_26_3));
-            assertFalse(type.isRequiresCorrectTool(ClientVersion.HIGHER_THAN_SUPPORTED_VERSIONS));
-            assertFalse(type.isRequiresCorrectTool(ClientVersion.UNKNOWN));
-            assertFalse(type.isRequiresCorrectTool(null));
-        }
-
         assertTrue(StateTypes.STONE.isRequiresCorrectTool());
-        assertTrue(StateTypes.STONE.isRequiresCorrectTool(ClientVersion.V_1_16));
-        assertTrue(StateTypes.STONE.isRequiresCorrectTool(ClientVersion.V_1_21_4));
+        assertTrue(StateTypes.STONE.isRequiresCorrectTool(ClientVersion.V_1_21_11));
         assertTrue(StateTypes.IRON_TRAPDOOR.isRequiresCorrectTool(ClientVersion.V_26_3));
     }
 
@@ -98,39 +78,15 @@ public class StateTypePropertiesTest extends BaseDummyAPITest {
     public void testVersionedStrengthProperties() {
         assertEquals(10.0f, StateTypes.CREAKING_HEART.getHardness());
         assertEquals(10.0f, StateTypes.CREAKING_HEART.getBlastResistance());
-        assertEquals(5.0f, StateTypes.CREAKING_HEART.getHardness(ClientVersion.LOWER_THAN_SUPPORTED_VERSIONS));
-        assertEquals(5.0f, StateTypes.CREAKING_HEART.getHardness(ClientVersion.V_1_21_2));
-        assertEquals(10.0f, StateTypes.CREAKING_HEART.getHardness(ClientVersion.V_1_21_4));
+        assertEquals(10.0f, StateTypes.CREAKING_HEART.getHardness(ClientVersion.V_1_21_11));
         assertEquals(10.0f, StateTypes.CREAKING_HEART.getHardness(ClientVersion.V_26_3));
-        assertEquals(10.0f, StateTypes.CREAKING_HEART.getHardness(ClientVersion.HIGHER_THAN_SUPPORTED_VERSIONS));
-        assertEquals(10.0f, StateTypes.CREAKING_HEART.getHardness(ClientVersion.UNKNOWN));
-        assertEquals(10.0f, StateTypes.CREAKING_HEART.getHardness(null));
-
-        assertEquals(5.0f, StateTypes.CREAKING_HEART.getBlastResistance(ClientVersion.LOWER_THAN_SUPPORTED_VERSIONS));
-        assertEquals(5.0f, StateTypes.CREAKING_HEART.getBlastResistance(ClientVersion.V_1_21_2));
-        assertEquals(10.0f, StateTypes.CREAKING_HEART.getBlastResistance(ClientVersion.V_1_21_4));
+        assertEquals(10.0f, StateTypes.CREAKING_HEART.getBlastResistance(ClientVersion.V_1_21_11));
         assertEquals(10.0f, StateTypes.CREAKING_HEART.getBlastResistance(ClientVersion.V_26_3));
-        assertEquals(10.0f, StateTypes.CREAKING_HEART.getBlastResistance(ClientVersion.HIGHER_THAN_SUPPORTED_VERSIONS));
-        assertEquals(10.0f, StateTypes.CREAKING_HEART.getBlastResistance(ClientVersion.UNKNOWN));
-        assertEquals(10.0f, StateTypes.CREAKING_HEART.getBlastResistance(null));
 
         assertEquals(0.0f, StateTypes.PALE_HANGING_MOSS.getHardness());
         assertEquals(0.0f, StateTypes.PALE_HANGING_MOSS.getBlastResistance());
-        assertEquals(0.1f, StateTypes.PALE_HANGING_MOSS.getHardness(ClientVersion.LOWER_THAN_SUPPORTED_VERSIONS));
-        assertEquals(0.1f, StateTypes.PALE_HANGING_MOSS.getHardness(ClientVersion.V_1_21_2));
-        assertEquals(0.0f, StateTypes.PALE_HANGING_MOSS.getHardness(ClientVersion.V_1_21_4));
+        assertEquals(0.0f, StateTypes.PALE_HANGING_MOSS.getHardness(ClientVersion.V_1_21_11));
         assertEquals(0.0f, StateTypes.PALE_HANGING_MOSS.getHardness(ClientVersion.V_26_3));
-        assertEquals(0.0f, StateTypes.PALE_HANGING_MOSS.getHardness(ClientVersion.HIGHER_THAN_SUPPORTED_VERSIONS));
-        assertEquals(0.0f, StateTypes.PALE_HANGING_MOSS.getHardness(ClientVersion.UNKNOWN));
-        assertEquals(0.0f, StateTypes.PALE_HANGING_MOSS.getHardness(null));
-
-        assertEquals(0.1f, StateTypes.PALE_HANGING_MOSS.getBlastResistance(ClientVersion.LOWER_THAN_SUPPORTED_VERSIONS));
-        assertEquals(0.1f, StateTypes.PALE_HANGING_MOSS.getBlastResistance(ClientVersion.V_1_21_2));
-        assertEquals(0.0f, StateTypes.PALE_HANGING_MOSS.getBlastResistance(ClientVersion.V_1_21_4));
-        assertEquals(0.0f, StateTypes.PALE_HANGING_MOSS.getBlastResistance(ClientVersion.V_26_3));
-        assertEquals(0.0f, StateTypes.PALE_HANGING_MOSS.getBlastResistance(ClientVersion.HIGHER_THAN_SUPPORTED_VERSIONS));
-        assertEquals(0.0f, StateTypes.PALE_HANGING_MOSS.getBlastResistance(ClientVersion.UNKNOWN));
-        assertEquals(0.0f, StateTypes.PALE_HANGING_MOSS.getBlastResistance(null));
 
         StateType[] slabsChangedIn263 = new StateType[]{
                 StateTypes.QUARTZ_SLAB,
@@ -139,7 +95,8 @@ public class StateTypePropertiesTest extends BaseDummyAPITest {
         };
         for (StateType slab : slabsChangedIn263) {
             assertEquals(0.8f, slab.getBlastResistance());
-            assertEquals(6.0f, slab.getBlastResistance(ClientVersion.V_1_16));
+            assertEquals(6.0f, slab.getBlastResistance(ClientVersion.LOWER_THAN_SUPPORTED_VERSIONS));
+            assertEquals(6.0f, slab.getBlastResistance(ClientVersion.V_1_21_11));
             assertEquals(6.0f, slab.getBlastResistance(ClientVersion.V_26_2));
             assertEquals(0.8f, slab.getBlastResistance(ClientVersion.V_26_3));
             assertEquals(0.8f, slab.getBlastResistance(ClientVersion.HIGHER_THAN_SUPPORTED_VERSIONS));

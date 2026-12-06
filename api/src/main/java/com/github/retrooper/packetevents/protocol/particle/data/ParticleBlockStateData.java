@@ -18,7 +18,6 @@
 
 package com.github.retrooper.packetevents.protocol.particle.data;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.world.states.BlockStateCodec;
@@ -47,35 +46,22 @@ public class ParticleBlockStateData extends ParticleData implements LegacyConver
     }
 
     public static ParticleBlockStateData read(PacketWrapper<?> wrapper) {
-        int blockID;
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)) {
-            blockID = wrapper.readVarInt();
-        } else if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13)) {
-            blockID = wrapper.readInt();
-        } else {
-            blockID = wrapper.readVarInt();
-        }
+        int blockID = wrapper.readVarInt();
         return new ParticleBlockStateData(WrappedBlockState.getByGlobalId(wrapper.getServerVersion()
                 .toClientVersion(), blockID));
     }
 
     public static void write(PacketWrapper<?> wrapper, ParticleBlockStateData data) {
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)) {
-            wrapper.writeVarInt(data.getBlockState().getGlobalId());
-        } else {
-            wrapper.writeInt(data.getBlockState().getGlobalId());
-        }
+        wrapper.writeVarInt(data.getBlockState().getGlobalId());
     }
 
     public static ParticleBlockStateData decode(NBTCompound compound, ClientVersion version) {
-        String key = version.isNewerThanOrEquals(ClientVersion.V_1_20_5) ? "block_state" : "value";
-        WrappedBlockState state = compound.getOrThrow(key, BlockStateCodec.CODEC, PacketWrapper.createDummyWrapper(version));
+        WrappedBlockState state = compound.getOrThrow("block_state", BlockStateCodec.CODEC, PacketWrapper.createDummyWrapper(version));
         return new ParticleBlockStateData(state);
     }
 
     public static void encode(ParticleBlockStateData data, ClientVersion version, NBTCompound compound) {
-        String key = version.isNewerThanOrEquals(ClientVersion.V_1_20_5) ? "block_state" : "value";
-        compound.setTag(key, BlockStateCodec.CODEC.encode(PacketWrapper.createDummyWrapper(version), data.blockState));
+        compound.setTag("block_state", BlockStateCodec.CODEC.encode(PacketWrapper.createDummyWrapper(version), data.blockState));
     }
 
     @Override

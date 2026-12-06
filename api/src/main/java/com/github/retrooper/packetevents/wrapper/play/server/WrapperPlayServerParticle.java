@@ -22,11 +22,6 @@ import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.particle.Particle;
-import com.github.retrooper.packetevents.protocol.particle.data.LegacyConvertible;
-import com.github.retrooper.packetevents.protocol.particle.data.LegacyParticleData;
-import com.github.retrooper.packetevents.protocol.particle.data.ParticleData;
-import com.github.retrooper.packetevents.protocol.particle.type.ParticleType;
-import com.github.retrooper.packetevents.protocol.particle.type.ParticleTypes;
 import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.util.Vector3f;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
@@ -101,33 +96,15 @@ public class WrapperPlayServerParticle extends PacketWrapper<WrapperPlayServerPa
         this.randomizationType = randomizationType;
     }
 
-    @SuppressWarnings("unchecked")
     @Override
     public void read() {
         boolean v263 = this.serverVersion.isNewerThanOrEquals(ServerVersion.V_26_3);
-        boolean v1205 = this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_20_5);
         if (v263) {
             this.particle = Particle.read(this);
         }
-
-        int particleTypeId = 0;
-        ParticleType<?> particleType = null;
-        if (this.serverVersion.isOlderThanOrEquals(ServerVersion.V_1_7_10)) {
-            String particleName = readString(64);
-            particleType = ParticleTypes.getByName("minecraft:" + particleName);
-        } else if (!v1205) {
-            particleTypeId = serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19) ? readVarInt() : readInt();
-            particleType = ParticleTypes.getById(serverVersion.toClientVersion(), particleTypeId);
-        }
         longDistance = readBoolean();
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_4)) {
-            this.alwaysShow = this.readBoolean();
-        }
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_15)) {
-            position = Vector3d.read(this);
-        } else {
-            position = new Vector3d(readFloat(), readFloat(), readFloat());
-        }
+        this.alwaysShow = this.readBoolean();
+        position = Vector3d.read(this);
         this.offset = Vector3f.read(this);
         if (v263) {
             this.maxSpeed = Vector3f.read(this);
@@ -139,52 +116,20 @@ public class WrapperPlayServerParticle extends PacketWrapper<WrapperPlayServerPa
 
         if (v263) {
             this.randomizationType = this.readEnum(RandomizationType.values());
-        } else if (v1205) {
-            this.particle = Particle.read(this);
         } else {
-            ParticleData data;
-            if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_13)) {
-                data = particleType.readData(this);
-            } else {
-                data = ParticleData.emptyData();
-                if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_8)) {
-                    //TODO Understand the legacy data: https://wiki.vg/index.php?title=Protocol&oldid=14204
-                    data = LegacyParticleData.read(this, particleTypeId);
-                }
-            }
-            this.particle = new Particle<>((ParticleType<ParticleData>) particleType, data);
+            this.particle = Particle.read(this);
         }
     }
 
-    @SuppressWarnings("unchecked")
     @Override
     public void write() {
         boolean v263 = this.serverVersion.isNewerThanOrEquals(ServerVersion.V_26_3);
-        //TODO on 1.7 we get particle type by 64 len string
-        if (this.serverVersion.isOlderThanOrEquals(ServerVersion.V_1_7_10)) {
-            writeString(particle.getType().getName().getKey(), 64);
-        } else if (this.serverVersion.isOlderThan(ServerVersion.V_1_20_5)) {
-            int id = this.particle.getType().getId(this.serverVersion.toClientVersion());
-            if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19)) {
-                writeVarInt(id);
-            } else {
-                writeInt(id);
-            }
-        }
         if (v263) {
             Particle.write(this, this.particle);
         }
         writeBoolean(longDistance);
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_4)) {
-            this.writeBoolean(this.alwaysShow);
-        }
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_15)) {
-            Vector3d.write(this, this.position);
-        } else {
-            writeFloat((float) position.getX());
-            writeFloat((float) position.getY());
-            writeFloat((float) position.getZ());
-        }
+        this.writeBoolean(this.alwaysShow);
+        Vector3d.write(this, this.position);
         Vector3f.write(this, this.offset);
         if (v263) {
             Vector3f.write(this, this.maxSpeed);
@@ -193,18 +138,7 @@ public class WrapperPlayServerParticle extends PacketWrapper<WrapperPlayServerPa
         } else {
             this.writeFloat(this.maxSpeed.x);
             this.writeInt(this.particleCount);
-
-            if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_20_5)) {
-                Particle.write(this, this.particle);
-            } else if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_13)) {
-                ((ParticleType<ParticleData>) this.particle.getType()).writeData(this, this.particle.getData());
-            } else if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_8)) {
-                int id = this.particle.getType().getId(this.serverVersion.toClientVersion());
-                LegacyParticleData legacyData = this.particle.getData() instanceof LegacyConvertible
-                        ? ((LegacyConvertible) this.particle.getData()).toLegacy(this.serverVersion.toClientVersion())
-                        : LegacyParticleData.nullValue(id);
-                LegacyParticleData.write(this, id, legacyData);
-            }
+            Particle.write(this, this.particle);
         }
     }
 

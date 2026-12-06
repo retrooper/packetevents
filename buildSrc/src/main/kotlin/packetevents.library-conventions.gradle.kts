@@ -38,7 +38,7 @@ tasks {
         options.encoding = Charsets.UTF_8.name()
         // Set the release flag. This configures what version bytecode the compiler will emit, as well as what JDK APIs are usable.
         // See https://openjdk.java.net/jeps/247 for more information.
-        options.release = 8
+        options.release = 21
     }
 
     javadoc {
@@ -53,7 +53,7 @@ tasks {
 
     processResources {
         inputs.property("version", project.version)
-        filesMatching(listOf("plugin.yml", "bungee.yml", "velocity-plugin.json", "fabric.mod.json")) {
+        filesMatching(listOf("plugin.yml", "velocity-plugin.json")) {
             expand("version" to project.version)
         }
     }
@@ -147,7 +147,7 @@ publishing {
             pom {
                 name = "${rootProject.name}-${project.name}"
                 description = rootProject.description
-                url = "https://github.com/retrooper/packetevents"
+                url = "https://github.com/danielmillar/packetevents"
 
                 licenses {
                     license {
@@ -158,35 +158,16 @@ publishing {
 
                 developers {
                     developer {
-                        id = "retrooper"
-                        name = "Retrooper"
-                        email = "retrooperdev@gmail.com"
+                        id = "danielmillar"
+                        name = "Daniel Millar"
                     }
                 }
 
                 scm {
-                    connection = "scm:git:https://github.com/retrooper/packetevents.git"
-                    developerConnection = "scm:git:https://github.com/retrooper/packetevents.git"
-                    url = "https://github.com/retrooper/packetevents/tree/2.0"
+                    connection = "scm:git:https://github.com/danielmillar/packetevents.git"
+                    developerConnection = "scm:git:https://github.com/danielmillar/packetevents.git"
+                    url = "https://github.com/danielmillar/packetevents"
                 }
-            }
-        }
-    }
-
-    repositories {
-        maven {
-            val snapshotUrl = "https://repo.codemc.io/repository/maven-snapshots/"
-            val releaseUrl = "https://repo.codemc.io/repository/maven-releases/"
-
-            // Check which URL should be used
-            url = uri(if ((version as String).endsWith("SNAPSHOT")) snapshotUrl else releaseUrl)
-
-            val mavenUsername = System.getenv("retrooper_username") ?: return@maven
-            val mavenPassword = System.getenv("retrooper_password") ?: return@maven
-
-            credentials {
-                username = mavenUsername
-                password = mavenPassword
             }
         }
     }

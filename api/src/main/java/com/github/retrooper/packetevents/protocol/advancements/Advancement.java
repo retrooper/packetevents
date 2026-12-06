@@ -18,7 +18,6 @@
 
 package com.github.retrooper.packetevents.protocol.advancements;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.resources.ResourceLocation;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jetbrains.annotations.ApiStatus;
@@ -68,26 +67,18 @@ public class Advancement {
     public static Advancement read(PacketWrapper<?> wrapper) {
         ResourceLocation parentId = wrapper.readOptional(ResourceLocation::read);
         AdvancementDisplay display = wrapper.readOptional(AdvancementDisplay::read);
-        List<String> criteria = wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_20_2)
-                ? wrapper.readList(PacketWrapper::readString) : null;
         List<List<String>> requirements = wrapper.readList(
                 ew -> wrapper.readList(PacketWrapper::readString));
-        boolean sendsTelemetryData = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_20)
-                && wrapper.readBoolean();
-        return new Advancement(parentId, display, criteria, requirements, sendsTelemetryData);
+        boolean sendsTelemetryData = wrapper.readBoolean();
+        return new Advancement(parentId, display, null, requirements, sendsTelemetryData);
     }
 
     public static void write(PacketWrapper<?> wrapper, Advancement advancement) {
         wrapper.writeOptional(advancement.parent, ResourceLocation::write);
         wrapper.writeOptional(advancement.display, AdvancementDisplay::write);
-        if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_20_2)) {
-            wrapper.writeList(advancement.criteria, PacketWrapper::writeString);
-        }
         wrapper.writeList(advancement.getRequirements(), (ew, anyList) ->
                 ew.writeList(anyList, PacketWrapper::writeString));
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_20)) {
-            wrapper.writeBoolean(advancement.sendsTelemetryData);
-        }
+        wrapper.writeBoolean(advancement.sendsTelemetryData);
     }
 
     public @Nullable ResourceLocation getParent() {

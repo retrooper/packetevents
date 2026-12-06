@@ -36,7 +36,6 @@ import com.github.retrooper.packetevents.protocol.potion.PotionTypes;
 import com.github.retrooper.packetevents.protocol.world.Dimension;
 import com.github.retrooper.packetevents.protocol.world.Location;
 import com.github.retrooper.packetevents.protocol.world.dimension.DimensionType;
-import com.github.retrooper.packetevents.protocol.world.dimension.DimensionTypes;
 import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState;
 import com.github.retrooper.packetevents.resources.ResourceLocation;
 import com.github.retrooper.packetevents.util.mappings.SimpleTypesBuilderData;
@@ -66,20 +65,12 @@ public final class SpigotConversionUtil {
 
     public static PotionType fromBukkitPotionEffectType(org.bukkit.potion.PotionEffectType potionEffectType) {
         ServerVersion version = PacketEvents.getAPI().getServerManager().getVersion();
-        int id = potionEffectType.getId();
-        if (version.isNewerThanOrEquals(ServerVersion.V_1_20_2)) {
-            id--;
-        }
-        return PotionTypes.getById(id, version);
+        return PotionTypes.getById(potionEffectType.getId() - 1, version);
     }
 
     public static org.bukkit.potion.PotionEffectType toBukkitPotionEffectType(PotionType potionType) {
         ClientVersion version = PacketEvents.getAPI().getServerManager().getVersion().toClientVersion();
-        int id = potionType.getId(version);
-        if (version.isNewerThanOrEquals(ClientVersion.V_1_20_2)) {
-            id++;
-        }
-        return org.bukkit.potion.PotionEffectType.getById(id);
+        return org.bukkit.potion.PotionEffectType.getById(potionType.getId(version) + 1);
     }
 
     public static GameMode fromBukkitGameMode(org.bukkit.GameMode gameMode) {
@@ -100,26 +91,11 @@ public final class SpigotConversionUtil {
     }
 
     public static EntityType fromBukkitEntityType(org.bukkit.entity.EntityType entityType) {
-        ServerVersion serverVersion = PacketEvents.getAPI().getServerManager().getVersion();
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_14)) {
-            return EntityTypes.getByName(entityType.getKey().toString());
-        } else if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_13)) {
-            return EntityTypes.getByName("minecraft:" + entityType.getName());
-        } else {
-            if (entityType.getTypeId() == -1) {
-                return null;
-            }
-            return EntityTypes.getById(serverVersion.toClientVersion(), entityType.getTypeId());
-        }
+        return EntityTypes.getByName(entityType.getKey().toString());
     }
 
     public static org.bukkit.entity.EntityType toBukkitEntityType(EntityType entityType) {
-        ServerVersion serverVersion = PacketEvents.getAPI().getServerManager().getVersion();
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_13)) {
-            return org.bukkit.entity.EntityType.fromName(entityType.getName().getKey());
-        } else {
-            return org.bukkit.entity.EntityType.fromId(entityType.getId(serverVersion.toClientVersion()));
-        }
+        return org.bukkit.entity.EntityType.fromName(entityType.getName().getKey());
     }
 
     //This is sort of a lazy approach, but likely works.
@@ -171,43 +147,23 @@ public final class SpigotConversionUtil {
 
     public static DimensionType typeFromBukkitWorld(World world) {
         ServerVersion version = PacketEvents.getAPI().getServerManager().getVersion();
-        if (version.isOlderThan(ServerVersion.V_1_14)) {
-            int environmentId = world.getEnvironment().getId();
-            return DimensionTypes.getRegistry().getById(version.toClientVersion(), environmentId);
-        } else if (version.isOlderThan(ServerVersion.V_1_16)) {
-            Object worldServer = SpigotReflectionUtil.convertBukkitWorldToWorldServer(world);
-            int dimensionTypeId = SpigotReflectionUtil.getDimensionId(worldServer);
-            return DimensionTypes.getRegistry().getById(version.toClientVersion(), dimensionTypeId);
-        } else {
-            Object serverLevel = SpigotReflectionUtil.convertBukkitWorldToWorldServer(world);
-            Object nbt = SpigotReflectionUtil.convertWorldServerDimensionToNMSNbt(serverLevel);
+        Object serverLevel = SpigotReflectionUtil.convertBukkitWorldToWorldServer(world);
+        Object nbt = SpigotReflectionUtil.convertWorldServerDimensionToNMSNbt(serverLevel);
 
-            NBTCompound peNbt = SpigotReflectionUtil.fromMinecraftNBT(nbt);
-            ResourceLocation dimensionTypeName = new ResourceLocation(SpigotReflectionUtil.getDimensionKey(serverLevel));
-            int dimensionTypeId = SpigotReflectionUtil.getDimensionId(serverLevel);
-            return DimensionType.CODEC.decode(peNbt, PacketWrapper.createDummyWrapper(version.toClientVersion()))
-                    .copy(new SimpleTypesBuilderData(dimensionTypeName, dimensionTypeId));
-        }
+        NBTCompound peNbt = SpigotReflectionUtil.fromMinecraftNBT(nbt);
+        ResourceLocation dimensionTypeName = new ResourceLocation(SpigotReflectionUtil.getDimensionKey(serverLevel));
+        int dimensionTypeId = SpigotReflectionUtil.getDimensionId(serverLevel);
+        return DimensionType.CODEC.decode(peNbt, PacketWrapper.createDummyWrapper(version.toClientVersion()))
+                .copy(new SimpleTypesBuilderData(dimensionTypeName, dimensionTypeId));
     }
 
     @Deprecated
     public static Dimension fromBukkitWorld(World world) {
-        ServerVersion version = PacketEvents.getAPI().getServerManager().getVersion();
-        if (version.isOlderThan(ServerVersion.V_1_14)) {
-            return new Dimension(world.getEnvironment().getId());
-        } else if (version.isOlderThan(ServerVersion.V_1_16)) {
-            Object worldServer = SpigotReflectionUtil.convertBukkitWorldToWorldServer(world);
-            return new Dimension(SpigotReflectionUtil.getDimensionId(worldServer));
-        } else {
-            Object serverLevel = SpigotReflectionUtil.convertBukkitWorldToWorldServer(world);
-            Object nbt = SpigotReflectionUtil.convertWorldServerDimensionToNMSNbt(serverLevel);
-            Dimension dimension = new Dimension(SpigotReflectionUtil.fromMinecraftNBT(nbt));
-            if (version.isOlderThan(ServerVersion.V_1_16_2)) {
-                dimension.setDimensionName(SpigotReflectionUtil.getDimensionKey(serverLevel));
-            }
-            dimension.setId(SpigotReflectionUtil.getDimensionId(serverLevel));
-            return dimension;
-        }
+        Object serverLevel = SpigotReflectionUtil.convertBukkitWorldToWorldServer(world);
+        Object nbt = SpigotReflectionUtil.convertWorldServerDimensionToNMSNbt(serverLevel);
+        Dimension dimension = new Dimension(SpigotReflectionUtil.fromMinecraftNBT(nbt));
+        dimension.setId(SpigotReflectionUtil.getDimensionId(serverLevel));
+        return dimension;
     }
 
     public static ParticleType<?> fromBukkitParticle(Enum<?> particle) {

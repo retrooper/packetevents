@@ -22,8 +22,6 @@ import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.component.PatchableComponentMap;
 import com.github.retrooper.packetevents.protocol.item.type.ItemType;
 import com.github.retrooper.packetevents.protocol.item.type.ItemTypes;
-import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
-import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jetbrains.annotations.Nullable;
 
@@ -91,64 +89,12 @@ public final class ItemStackSerialization {
     }
 
     public static ItemStack read(PacketWrapper<?> wrapper) {
-        return wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_20_5)
-                ? readModern(wrapper) : readLegacy(wrapper);
+        return readModern(wrapper);
     }
 
     public static void write(PacketWrapper<?> wrapper, @Nullable ItemStack stack) {
         ItemStack replacedStack = stack == null ? ItemStack.EMPTY : stack;
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_20_5)) {
-            writeModern(wrapper, replacedStack);
-        } else {
-            writeLegacy(wrapper, replacedStack);
-        }
-    }
-
-    /**
-     * Removed with 1.20.5
-     */
-    private static ItemStack readLegacy(PacketWrapper<?> wrapper) {
-        boolean v1_13_2 = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13_2);
-        if (v1_13_2 && !wrapper.readBoolean()) {
-            return ItemStack.EMPTY;
-        }
-        int typeId = v1_13_2 ? wrapper.readVarInt() : wrapper.readShort();
-        if (typeId < 0 && !v1_13_2) { // 1.13.2 doesn't have this logic
-            return ItemStack.EMPTY;
-        }
-
-        ClientVersion version = wrapper.getServerVersion().toClientVersion();
-        ItemType type = ItemTypes.getRegistry().getByIdOrThrow(version, typeId);
-        int amount = wrapper.readByte();
-        int legacyData = version.isOlderThan(ClientVersion.V_1_13) ? wrapper.readShort() : -1;
-        NBTCompound nbt = wrapper.readNBT();
-        return ItemStack.builder().type(type).amount(amount)
-                .nbt(nbt).legacyData(legacyData)
-                .wrapper(wrapper).build();
-    }
-
-    /**
-     * Removed with 1.20.5
-     */
-    private static void writeLegacy(PacketWrapper<?> wrapper, ItemStack stack) {
-        if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_13_2)) {
-            int typeId = stack.isEmpty() ? -1 : stack.getType().getId(wrapper.getServerVersion().toClientVersion());
-            wrapper.writeShort(typeId);
-            if (typeId != -1) {
-                wrapper.writeByte(stack.getAmount());
-                if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_13)) {
-                    wrapper.writeShort(stack.getLegacyData());
-                }
-                wrapper.writeNBT(stack.getNBT());
-            }
-        } else if (stack.isEmpty()) {
-            wrapper.writeBoolean(false);
-        } else {
-            wrapper.writeBoolean(true);
-            wrapper.writeMappedEntity(stack.getType());
-            wrapper.writeByte(stack.getAmount());
-            wrapper.writeNBT(stack.getNBT());
-        }
+        writeModern(wrapper, replacedStack);
     }
 
     /**

@@ -18,7 +18,6 @@
 
 package com.github.retrooper.packetevents.protocol.recipe.data;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.recipe.CraftingCategory;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jetbrains.annotations.ApiStatus;
@@ -36,15 +35,12 @@ public class SimpleRecipeData implements RecipeData {
     }
 
     public static SimpleRecipeData read(PacketWrapper<?> wrapper) {
-        CraftingCategory category = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_19_3)
-                ? wrapper.readEnum(CraftingCategory.values()) : CraftingCategory.MISC;
+        CraftingCategory category = wrapper.readEnum(CraftingCategory.values());
         return new SimpleRecipeData(category);
     }
 
     public static void write(PacketWrapper<?> wrapper, SimpleRecipeData data) {
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_19_3)) {
-            wrapper.writeEnum(data.getCategory());
-        }
+        wrapper.writeEnum(data.getCategory());
     }
 
     public CraftingCategory getCategory() {

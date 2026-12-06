@@ -18,7 +18,6 @@
 
 package com.github.retrooper.packetevents.protocol.chat.clickevent;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
 import com.github.retrooper.packetevents.protocol.nbt.NBTString;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
@@ -34,14 +33,12 @@ public class OpenUrlClickEvent implements ClickEvent {
     }
 
     public static OpenUrlClickEvent decode(NBTCompound compound, PacketWrapper<?> wrapper) {
-        boolean v1215 = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_5);
-        String url = compound.getStringTagValueOrThrow(v1215 ? "url" : "value");
+        String url = compound.getStringTagValueOrThrow("url");
         return new OpenUrlClickEvent(url);
     }
 
     public static void encode(NBTCompound compound, PacketWrapper<?> wrapper, OpenUrlClickEvent clickEvent) {
-        boolean v1215 = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_5);
-        compound.setTag(v1215 ? "url" : "value", new NBTString(clickEvent.url));
+        compound.setTag("url", new NBTString(clickEvent.url));
     }
 
     @Override

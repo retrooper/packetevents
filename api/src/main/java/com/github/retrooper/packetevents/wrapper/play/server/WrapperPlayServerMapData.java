@@ -18,7 +18,6 @@
 package com.github.retrooper.packetevents.wrapper.play.server;
 
 import com.github.retrooper.packetevents.event.PacketSendEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.item.mapdecoration.MapDecorationType;
 import com.github.retrooper.packetevents.protocol.item.mapdecoration.MapDecorationTypes;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -75,13 +74,9 @@ public class WrapperPlayServerMapData extends PacketWrapper<WrapperPlayServerMap
     public void read() {
         this.mapId = this.readVarInt();
         this.scale = this.readByte();
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_9)
-                && this.serverVersion.isOlderThan(ServerVersion.V_1_17)) {
-            this.trackingPosition = this.readBoolean();
-        }
-        this.locked = this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_14) && this.readBoolean();
+        this.locked = this.readBoolean();
 
-        if (this.serverVersion.isOlderThan(ServerVersion.V_1_17) || this.readBoolean()) {
+        if (this.readBoolean()) {
             this.decorations = this.readList(MapDecoration::read);
         }
 
@@ -98,24 +93,13 @@ public class WrapperPlayServerMapData extends PacketWrapper<WrapperPlayServerMap
     public void write() {
         this.writeVarInt(this.mapId);
         this.writeByte(this.scale);
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_9)
-                && this.serverVersion.isOlderThan(ServerVersion.V_1_17)) {
-            this.writeBoolean(this.trackingPosition);
-        }
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_14)) {
-            this.writeBoolean(this.locked);
-        }
+        this.writeBoolean(this.locked);
 
         if (this.decorations != null) {
-            if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_17)) {
-                this.writeBoolean(true); // decorations are present
-            }
+            this.writeBoolean(true); // decorations are present
             this.writeList(this.decorations, MapDecoration::write);
-        } else if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_17)) {
-            this.writeBoolean(false); // not present
         } else {
-            // write empty list size
-            this.writeVarInt(0);
+            this.writeBoolean(false); // not present
         }
 
         if (this.data != null) {
@@ -162,35 +146,20 @@ public class WrapperPlayServerMapData extends PacketWrapper<WrapperPlayServerMap
         }
 
         public static MapDecoration read(PacketWrapper<?> wrapper) {
-            // first 4 bits determine decoration type, last 4 bits determine rotation below 1.13
-            boolean v113 = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13);
-            byte flags = v113 ? 0 : wrapper.readByte();
-            MapDecorationType type = !v113
-                    ? MapDecorationTypes.getById(wrapper.getServerVersion().toClientVersion(), (flags >> 4) & 0xF)
-                    : wrapper.readMappedEntity(MapDecorationTypes::getById);
-
+            MapDecorationType type = wrapper.readMappedEntity(MapDecorationTypes::getById);
             byte x = wrapper.readByte();
             byte y = wrapper.readByte();
-            byte direction = (byte) ((v113 ? wrapper.readByte() : flags) & 0xF);
-            Component displayName = v113 ? wrapper.readOptional(PacketWrapper::readComponent) : null;
+            byte direction = (byte) (wrapper.readByte() & 0xF);
+            Component displayName = wrapper.readOptional(PacketWrapper::readComponent);
             return new MapDecoration(type, x, y, direction, displayName);
         }
 
         public static void write(PacketWrapper<?> wrapper, MapDecoration decoration) {
-            boolean v113 = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_13);
-            if (v113) {
-                wrapper.writeMappedEntity(decoration.getType());
-            } else {
-                int typeId = decoration.getType().getId(wrapper.getServerVersion().toClientVersion());
-                wrapper.writeByte((typeId & 0xF) << 4 | (decoration.getDirection() & 0xF));
-            }
-
+            wrapper.writeMappedEntity(decoration.getType());
             wrapper.writeByte(decoration.getX());
             wrapper.writeByte(decoration.getY());
-            if (v113) {
-                wrapper.writeByte(decoration.getDirection());
-                wrapper.writeOptional(decoration.getDisplayName(), PacketWrapper::writeComponent);
-            }
+            wrapper.writeByte(decoration.getDirection());
+            wrapper.writeOptional(decoration.getDisplayName(), PacketWrapper::writeComponent);
         }
 
         public MapDecorationType getType() {

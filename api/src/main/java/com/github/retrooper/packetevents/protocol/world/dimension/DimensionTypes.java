@@ -23,7 +23,6 @@ import com.github.retrooper.packetevents.protocol.color.Color;
 import com.github.retrooper.packetevents.protocol.nbt.NBTInt;
 import com.github.retrooper.packetevents.protocol.particle.Particle;
 import com.github.retrooper.packetevents.protocol.particle.type.ParticleTypes;
-import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.sound.Sounds;
 import com.github.retrooper.packetevents.protocol.world.attributes.AmbientSounds;
 import com.github.retrooper.packetevents.protocol.world.attributes.BackgroundMusic;
@@ -47,8 +46,7 @@ import java.util.function.Consumer;
 @NullMarked
 public final class DimensionTypes {
 
-    private static final VersionedRegistry<DimensionType> REGISTRY = new VersionedRegistry<>(
-            "dimension_type", ClientVersion.V_1_18);
+    private static final VersionedRegistry<DimensionType> REGISTRY = new VersionedRegistry<>("dimension_type");
 
     private DimensionTypes() {
     }
@@ -72,23 +70,9 @@ public final class DimensionTypes {
     }
 
     /**
-     * @versions -1.17.2
-     */
-    @ApiStatus.Obsolete
-    public static final DimensionType OVERWORLD_PRE_1_18 = define("overworld", new VersionRange(null, ClientVersion.V_1_17_1),
-            builder -> builder
-                    .setCoordinateScale(1d)
-                    .setMinY(0).setHeight(256).setLogicalHeight(256)
-                    .setInfiniburn(BlockTags.INFINIBURN_OVERWORLD.getKey())
-                    .setHasCeiling(false).setHasSkylight(true).setAmbientLight(0f)
-                    .setNatural(true).setRespawnAnchorWorks(false).setBedWorks(true)
-                    .setEffects(new ResourceLocation("overworld"))
-                    .setAttribute(EnvironmentAttributes.GAMEPLAY_CAN_START_RAID, true)
-    );
-    /**
      * @versions 1.18+
      */
-    public static final DimensionType OVERWORLD = define("overworld", new VersionRange(ClientVersion.V_1_18, null),
+    public static final DimensionType OVERWORLD = define("overworld",
             builder -> builder
                     // .setTimelines(new MappedEntityRef.Named<>()) TODO how?
                     .setMonsterSpawnLightLevel(AdventureNbtUtil.fromAdventure(
@@ -151,20 +135,12 @@ public final class DimensionTypes {
      * @versions -1.17.2
      */
     @ApiStatus.Obsolete
-    public static final DimensionType OVERWORLD_CAVES_PRE_1_18 = define("overworld_caves", new VersionRange(null, ClientVersion.V_1_17_1),
-            builder -> builder
-                    .setCoordinateScale(1d)
-                    .setMinY(0).setHeight(256).setLogicalHeight(256)
-                    .setInfiniburn(BlockTags.INFINIBURN_OVERWORLD.getKey())
-                    .setHasCeiling(true).setHasSkylight(true).setAmbientLight(0f)
-                    .setNatural(true).setRespawnAnchorWorks(false).setBedWorks(true)
-                    .setEffects(new ResourceLocation("overworld"))
-                    .setAttribute(EnvironmentAttributes.GAMEPLAY_CAN_START_RAID, true)
-    );
+    public static final DimensionType OVERWORLD_PRE_1_18 = OVERWORLD;
+
     /**
      * @versions 1.18+
      */
-    public static final DimensionType OVERWORLD_CAVES = define("overworld_caves", new VersionRange(ClientVersion.V_1_18, null),
+    public static final DimensionType OVERWORLD_CAVES = define("overworld_caves",
             builder -> builder
                     // .setTimelines(new MappedEntityRef.Named<>()) TODO how?
                     .setMonsterSpawnLightLevel(AdventureNbtUtil.fromAdventure(
@@ -222,6 +198,12 @@ public final class DimensionTypes {
                     .setAttribute(EnvironmentAttributes.AMBIENT_LIGHT_COLOR, new Color(0x0A0A0A))
                     .setDefaultClock(WorldClocks.OVERWORLD)
     );
+
+    /**
+     * @versions -1.17.2
+     */
+    @ApiStatus.Obsolete
+    public static final DimensionType OVERWORLD_CAVES_PRE_1_18 = OVERWORLD_CAVES;
 
     private static final Consumer<DimensionTypeBuilder> THE_END_COMMON =
             builder -> builder
@@ -269,18 +251,15 @@ public final class DimensionTypes {
                     .setHasEnderDragonFight(true);
 
     /**
+     * @versions 1.21.9+
+     */
+    public static final DimensionType THE_END = define("the_end", THE_END_COMMON);
+
+    /**
      * @versions -1.21.8
      */
     @ApiStatus.Obsolete
-    public static final DimensionType THE_END_PRE_1_21_9 = define("the_end",
-            new VersionRange(null, ClientVersion.V_1_21_7),
-            THE_END_COMMON.andThen(builder -> builder.setHasSkylight(false)));
-
-    /**
-     * @versions 1.21.9+
-     */
-    public static final DimensionType THE_END = define("the_end",
-            new VersionRange(ClientVersion.V_1_21_9, null), THE_END_COMMON);
+    public static final DimensionType THE_END_PRE_1_21_9 = THE_END;
 
     public static final DimensionType THE_NETHER = define("the_nether",
             builder -> builder

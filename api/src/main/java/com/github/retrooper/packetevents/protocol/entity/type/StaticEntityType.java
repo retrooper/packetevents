@@ -19,7 +19,6 @@
 package com.github.retrooper.packetevents.protocol.entity.type;
 
 import com.github.retrooper.packetevents.protocol.mapper.AbstractMappedEntity;
-import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.util.mappings.TypesBuilderData;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
@@ -32,8 +31,6 @@ public class StaticEntityType extends AbstractMappedEntity implements EntityType
 
     private final Optional<EntityType> parent;
     private final Map<EntityType, Boolean> parents;
-
-    private @Nullable TypesBuilderData legacyData;
 
     @ApiStatus.Internal
     public StaticEntityType(@Nullable TypesBuilderData data, @Nullable EntityType parent) {
@@ -49,11 +46,6 @@ public class StaticEntityType extends AbstractMappedEntity implements EntityType
         }
     }
 
-    StaticEntityType setLegacyData(@Nullable TypesBuilderData legacyData) {
-        this.legacyData = legacyData;
-        return this;
-    }
-
     @Override
     public boolean isInstanceOf(EntityType parent) {
         return parent != null && this.parents.containsKey(parent);
@@ -62,15 +54,5 @@ public class StaticEntityType extends AbstractMappedEntity implements EntityType
     @Override
     public Optional<EntityType> getParent() {
         return this.parent;
-    }
-
-    @Override
-    public int getLegacyId(ClientVersion version) {
-        if (version.isNewerThanOrEquals(ClientVersion.V_1_14)) {
-            return -1;
-        } else if (this.legacyData != null) {
-            return this.legacyData.getId(version);
-        }
-        throw new UnsupportedOperationException();
     }
 }

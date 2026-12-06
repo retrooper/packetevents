@@ -19,15 +19,16 @@
 package com.github.retrooper.packetevents.wrapper.play.server;
 
 import com.github.retrooper.packetevents.event.PacketSendEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState;
 import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.Nullable;
 
 public class WrapperPlayServerBlockChange extends PacketWrapper<WrapperPlayServerBlockChange> {
     private Vector3i blockPosition;
     private int blockID;
+    private @Nullable WrappedBlockState blockState;
 
     public WrapperPlayServerBlockChange(PacketSendEvent event) {
         super(event);
@@ -35,6 +36,7 @@ public class WrapperPlayServerBlockChange extends PacketWrapper<WrapperPlayServe
 
     public WrapperPlayServerBlockChange(Vector3i blockPosition, WrappedBlockState state) {
         this(blockPosition, state.getGlobalId());
+        this.blockState = state;
     }
 
     public WrapperPlayServerBlockChange(Vector3i blockPosition, int blockID) {
@@ -45,35 +47,29 @@ public class WrapperPlayServerBlockChange extends PacketWrapper<WrapperPlayServe
 
     @Override
     public void read() {
-        if (this.serverVersion.isOlderThanOrEquals(ServerVersion.V_1_7_10)) {
-            blockPosition = new Vector3i(readInt(), readUnsignedByte(), readInt());
-            int block = readVarInt();
-            int blockData = readUnsignedByte();
-            blockID = block | (blockData << 12);
-        } else {
-            blockPosition = readBlockPosition();
-            blockID = readVarInt();
-        }
+        blockPosition = readBlockPosition();
+        blockID = readVarInt();
+        blockState = null;
     }
 
     @Override
     public void write() {
-        if (this.serverVersion.isOlderThanOrEquals(ServerVersion.V_1_7_10)) {
-            writeInt(blockPosition.getX());
-            writeByte(blockPosition.getY());
-            writeInt(blockPosition.getZ());
-            writeVarInt(blockID & 0xff);
-            writeByte(blockID >> 12);
-        } else {
-            writeBlockPosition(blockPosition);
-            writeVarInt(blockID);
+        writeBlockPosition(blockPosition);
+        int idToWrite = blockID;
+        if (blockState != null) {
+            int resolved = blockState.getGlobalId(serverVersion.toClientVersion());
+            if (resolved != -1) {
+                idToWrite = resolved;
+            }
         }
+        writeVarInt(idToWrite);
     }
 
     @Override
     public void copy(WrapperPlayServerBlockChange wrapper) {
         blockPosition = wrapper.blockPosition;
         blockID = wrapper.blockID;
+        blockState = wrapper.blockState;
     }
 
     public Vector3i getBlockPosition() {
@@ -90,13 +86,18 @@ public class WrapperPlayServerBlockChange extends PacketWrapper<WrapperPlayServe
 
     public void setBlockID(int blockID) {
         this.blockID = blockID;
+        this.blockState = null;
     }
 
     public WrappedBlockState getBlockState() {
+        if (blockState != null) {
+            return blockState;
+        }
         return WrappedBlockState.getByGlobalId(serverVersion.toClientVersion(), blockID);
     }
 
     public void setBlockState(WrappedBlockState blockState) {
         this.blockID = blockState.getGlobalId();
+        this.blockState = blockState;
     }
 }

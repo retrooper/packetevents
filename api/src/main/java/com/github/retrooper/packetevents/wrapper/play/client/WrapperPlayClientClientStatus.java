@@ -42,25 +42,15 @@ public class WrapperPlayClientClientStatus extends PacketWrapper<WrapperPlayClie
 
     @Override
     public void read() {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_8)) {
-            this.action = this.readEnum(Action.VALUES);
-        } else {
-            this.action = Action.VALUES[this.readByte()];
-        }
+        this.action = this.readEnum(Action.VALUES);
     }
 
     @Override
     public void write() {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_8)) {
-            if (this.action == Action.THIRD_ENTRY
-                    && this.serverVersion.isOlderThan(ServerVersion.V_26_1)
-                    && this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_16)) {
-                throw new IllegalStateException("Third entry not supported");
-            }
-            this.writeEnum(this.action);
-        } else {
-            this.writeByte(this.action.ordinal());
+        if (this.action == Action.THIRD_ENTRY && this.serverVersion.isOlderThan(ServerVersion.V_26_1)) {
+            throw new IllegalStateException("Third entry not supported");
         }
+        this.writeEnum(this.action);
     }
 
     @Override

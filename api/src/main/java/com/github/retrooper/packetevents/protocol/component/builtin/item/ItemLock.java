@@ -18,9 +18,7 @@
 
 package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
-import com.github.retrooper.packetevents.protocol.nbt.NBTString;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.NullMarked;
@@ -57,19 +55,11 @@ public class ItemLock {
     }
 
     public static ItemLock read(PacketWrapper<?> wrapper) {
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-            return new ItemLock(wrapper.readNBT());
-        }
-        NBTString codeTag = (NBTString) wrapper.readNBTRaw();
-        return new ItemLock(codeTag.getValue());
+        return new ItemLock(wrapper.readNBT());
     }
 
     public static void write(PacketWrapper<?> wrapper, ItemLock lock) {
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-            wrapper.writeNBT(lock.predicate);
-        } else {
-            wrapper.writeNBTRaw(new NBTString(lock.code));
-        }
+        wrapper.writeNBT(lock.predicate);
     }
 
     /**

@@ -18,10 +18,8 @@
 
 package com.github.retrooper.packetevents.protocol.chat.clickevent;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
 import com.github.retrooper.packetevents.protocol.nbt.NBTInt;
-import com.github.retrooper.packetevents.protocol.nbt.NBTString;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.NullMarked;
@@ -41,18 +39,12 @@ public class ChangePageClickEvent implements ClickEvent {
     }
 
     public static ChangePageClickEvent decode(NBTCompound compound, PacketWrapper<?> wrapper) {
-        int page = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_5)
-                ? compound.getNumberTagValueOrThrow("page").intValue()
-                : Integer.parseInt(compound.getStringTagValueOrThrow("value"));
+        int page = compound.getNumberTagValueOrThrow("page").intValue();
         return new ChangePageClickEvent(page);
     }
 
     public static void encode(NBTCompound compound, PacketWrapper<?> wrapper, ChangePageClickEvent clickEvent) {
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_5)) {
-            compound.setTag("page", new NBTInt(clickEvent.page));
-        } else {
-            compound.setTag("value", new NBTString(Integer.toString(clickEvent.page)));
-        }
+        compound.setTag("page", new NBTInt(clickEvent.page));
     }
 
     @Override

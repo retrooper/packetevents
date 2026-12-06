@@ -146,9 +146,8 @@ public class Chunk_v1_18 implements BaseChunk {
     }
 
     public static void write(PacketWrapper<?> wrapper, Chunk_v1_18 section) {
-        boolean paletteLengthPrefix = wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_21_5);
         boolean hasFluidCount = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_1);
-        write(new NetStreamOutputWrapper(wrapper), section, paletteLengthPrefix, hasFluidCount);
+        write(new NetStreamOutputWrapper(wrapper), section, false, hasFluidCount);
     }
 
     /**

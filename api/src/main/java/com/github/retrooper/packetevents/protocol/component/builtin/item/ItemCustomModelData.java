@@ -18,7 +18,6 @@
 
 package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.color.Color;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jetbrains.annotations.ApiStatus;
@@ -62,26 +61,18 @@ public class ItemCustomModelData {
     }
 
     public static ItemCustomModelData read(PacketWrapper<?> wrapper) {
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_4)) {
-            return new ItemCustomModelData(
-                    wrapper.readList(PacketWrapper::readFloat),
-                    wrapper.readList(PacketWrapper::readBoolean),
-                    wrapper.readList(PacketWrapper::readString),
-                    wrapper.readList(Color::read));
-        } else {
-            return new ItemCustomModelData(wrapper.readVarInt());
-        }
+        return new ItemCustomModelData(
+                wrapper.readList(PacketWrapper::readFloat),
+                wrapper.readList(PacketWrapper::readBoolean),
+                wrapper.readList(PacketWrapper::readString),
+                wrapper.readList(Color::read));
     }
 
     public static void write(PacketWrapper<?> wrapper, ItemCustomModelData data) {
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_4)) {
-            wrapper.writeList(data.floats, PacketWrapper::writeFloat);
-            wrapper.writeList(data.flags, PacketWrapper::writeBoolean);
-            wrapper.writeList(data.strings, PacketWrapper::writeString);
-            wrapper.writeList(data.colors, Color::write);
-        } else {
-            wrapper.writeVarInt(data.getLegacyId());
-        }
+        wrapper.writeList(data.floats, PacketWrapper::writeFloat);
+        wrapper.writeList(data.flags, PacketWrapper::writeBoolean);
+        wrapper.writeList(data.strings, PacketWrapper::writeString);
+        wrapper.writeList(data.colors, Color::write);
     }
 
     public List<Float> getFloats() {

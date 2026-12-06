@@ -85,11 +85,6 @@ public class WrapperPlayServerEntityAnimation extends PacketWrapper<WrapperPlayS
          */
         @ApiStatus.Obsolete
         SWING_MAIN_ARM(0, -1),
-        /**
-         * @versions -1.19.3
-         */
-        @ApiStatus.Obsolete
-        HURT(1, -1),
         WAKE_UP(2, 0),
         /**
          * @versions -26.2
@@ -100,14 +95,19 @@ public class WrapperPlayServerEntityAnimation extends PacketWrapper<WrapperPlayS
         MAGIC_CRITICAL_HIT(5, 2),
         ;
 
-        private static final EntityAnimationType[] LEGACY_VALUES = Arrays.stream(values())
-                .filter(type -> type.legacyId != -1)
-                .sorted(Comparator.comparingInt(type -> type.legacyId))
-                .toArray(EntityAnimationType[]::new);
+        private static final EntityAnimationType[] LEGACY_VALUES = new EntityAnimationType[6];
         private static final EntityAnimationType[] VALUES = Arrays.stream(values())
                 .filter(type -> type.id != -1)
                 .sorted(Comparator.comparingInt(type -> type.id))
                 .toArray(EntityAnimationType[]::new);
+
+        static {
+            for (EntityAnimationType type : values()) {
+                if (type.legacyId >= 0) {
+                    LEGACY_VALUES[type.legacyId] = type;
+                }
+            }
+        }
 
         private final int legacyId;
         private final int id;
@@ -118,7 +118,11 @@ public class WrapperPlayServerEntityAnimation extends PacketWrapper<WrapperPlayS
         }
 
         public static EntityAnimationType getById(ServerVersion version, int id) {
-            return (version.isNewerThanOrEquals(ServerVersion.V_26_3) ? VALUES : LEGACY_VALUES)[id];
+            EntityAnimationType type = (version.isNewerThanOrEquals(ServerVersion.V_26_3) ? VALUES : LEGACY_VALUES)[id];
+            if (type == null) {
+                throw new IllegalArgumentException("Unknown EntityAnimationType id " + id + " for " + version);
+            }
+            return type;
         }
 
         @Deprecated

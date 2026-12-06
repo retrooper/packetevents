@@ -19,15 +19,11 @@
 package com.github.retrooper.packetevents.wrapper.play.server;
 
 import com.github.retrooper.packetevents.event.PacketSendEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.score.ScoreFormat;
-import com.github.retrooper.packetevents.util.LegacyFormat;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.Locale;
 
 public class WrapperPlayServerScoreboardObjective extends PacketWrapper<WrapperPlayServerScoreboardObjective> {
 
@@ -58,60 +54,31 @@ public class WrapperPlayServerScoreboardObjective extends PacketWrapper<WrapperP
 
     @Override
     public void read() {
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_18)) {
-            name = readString();
-        } else {
-            name = readString(16);
-        }
+        name = readString();
         mode = ObjectiveMode.getById(readByte());
         if (mode != ObjectiveMode.CREATE && mode != ObjectiveMode.UPDATE) {
             displayName = Component.empty();
             renderType = RenderType.INTEGER;
-            if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_20_3)) {
-                scoreFormat = null;
-            }
+            scoreFormat = null;
         } else {
-            if (serverVersion.isOlderThan(ServerVersion.V_1_13)) {
-                displayName = this.getSerializers().fromLegacy(this.readString(32));
-                renderType = RenderType.getByName(readString());
-            } else {
-                displayName = readComponent();
-                renderType = RenderType.getById(readVarInt());
-                if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_20_3)) {
-                    scoreFormat = readOptional(ScoreFormat::readTyped);
-                }
-            }
+            displayName = readComponent();
+            renderType = RenderType.getById(readVarInt());
+            scoreFormat = readOptional(ScoreFormat::readTyped);
         }
     }
 
     @Override
     public void write() {
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_18)) {
-            writeString(name);
-        } else {
-            writeString(name, 16);
-        }
+        writeString(name);
         writeByte((byte) mode.ordinal());
         if (this.mode == ObjectiveMode.CREATE || this.mode == ObjectiveMode.UPDATE) {
-            if (serverVersion.isOlderThan(ServerVersion.V_1_13)) {
-                String legacyText = this.getSerializers().asLegacy(this.displayName);
-                writeString(LegacyFormat.trimLegacyFormat(legacyText, 32));
-                if (renderType != null) {
-                    writeString(renderType.name().toLowerCase(Locale.ROOT));
-                } else {
-                    writeString(RenderType.INTEGER.name().toLowerCase(Locale.ROOT));
-                }
+            writeComponent(displayName);
+            if (renderType != null) {
+                writeVarInt(renderType.ordinal());
             } else {
-                writeComponent(displayName);
-                if (renderType != null) {
-                    writeVarInt(renderType.ordinal());
-                } else {
-                    writeVarInt(RenderType.INTEGER.ordinal());
-                }
-                if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_20_3)) {
-                    writeOptional(scoreFormat, ScoreFormat::writeTyped);
-                }
+                writeVarInt(RenderType.INTEGER.ordinal());
             }
+            writeOptional(scoreFormat, ScoreFormat::writeTyped);
         }
     }
 

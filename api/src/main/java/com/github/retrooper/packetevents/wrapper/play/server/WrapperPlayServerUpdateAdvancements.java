@@ -19,7 +19,6 @@
 package com.github.retrooper.packetevents.wrapper.play.server;
 
 import com.github.retrooper.packetevents.event.PacketSendEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.advancements.AdvancementHolder;
 import com.github.retrooper.packetevents.protocol.advancements.AdvancementProgress;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
@@ -70,7 +69,7 @@ public class WrapperPlayServerUpdateAdvancements extends PacketWrapper<WrapperPl
         this.addedAdvancements = this.readList(AdvancementHolder::read);
         this.removedAdvancements = this.readCollection(LinkedHashSet::new, ResourceLocation::read);
         this.progress = this.readMap(ResourceLocation::read, AdvancementProgress::read);
-        this.showAdvancements = this.serverVersion.isOlderThan(ServerVersion.V_1_21_5) || this.readBoolean();
+        this.showAdvancements = this.readBoolean();
     }
 
     @Override
@@ -79,9 +78,7 @@ public class WrapperPlayServerUpdateAdvancements extends PacketWrapper<WrapperPl
         this.writeList(this.addedAdvancements, AdvancementHolder::write);
         this.writeCollection(this.removedAdvancements, ResourceLocation::write);
         this.writeMap(this.progress, ResourceLocation::write, AdvancementProgress::write);
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_5)) {
-            this.writeBoolean(this.showAdvancements);
-        }
+        this.writeBoolean(this.showAdvancements);
     }
 
     @Override

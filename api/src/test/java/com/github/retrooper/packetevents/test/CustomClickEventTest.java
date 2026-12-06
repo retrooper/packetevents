@@ -55,8 +55,8 @@ public class CustomClickEventTest extends BaseDummyAPITest {
                 ));
 
         // Serialize to NBT
-        AdventureNBTSerializer serializer = AdventureSerializer.serializer(ClientVersion.V_1_21_6).nbt();
-        PacketWrapper < ? > wrapper = PacketWrapper.createDummyWrapper(ClientVersion.V_1_21_6);
+        AdventureNBTSerializer serializer = AdventureSerializer.serializer(ClientVersion.V_1_21_11).nbt();
+        PacketWrapper < ? > wrapper = PacketWrapper.createDummyWrapper(ClientVersion.V_1_21_11);
         NBT serialized = serializer.serialize(originalComponent, wrapper);
 
         // Verify the serialized NBT contains the payload
@@ -141,8 +141,8 @@ public class CustomClickEventTest extends BaseDummyAPITest {
                 ));
 
         // Serialize to NBT
-        AdventureNBTSerializer serializer = AdventureSerializer.serializer(ClientVersion.V_1_21_6).nbt();
-        PacketWrapper < ? > wrapper = PacketWrapper.createDummyWrapper(ClientVersion.V_1_21_6);
+        AdventureNBTSerializer serializer = AdventureSerializer.serializer(ClientVersion.V_1_21_11).nbt();
+        PacketWrapper < ? > wrapper = PacketWrapper.createDummyWrapper(ClientVersion.V_1_21_11);
         NBT serialized = serializer.serialize(originalComponent, wrapper);
 
         // Verify the serialized NBT

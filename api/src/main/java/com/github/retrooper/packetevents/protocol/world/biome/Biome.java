@@ -18,7 +18,6 @@
 
 package com.github.retrooper.packetevents.protocol.world.biome;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.mapper.CopyableEntity;
 import com.github.retrooper.packetevents.protocol.mapper.DeepComparableEntity;
 import com.github.retrooper.packetevents.protocol.mapper.MappedEntity;
@@ -50,33 +49,13 @@ public interface Biome extends MappedEntity, CopyableEntity<Biome>, DeepComparab
             TemperatureModifier temperatureModifier = compound.getOr("temperature_modifier", TemperatureModifier.CODEC, TemperatureModifier.NONE, wrapper);
             float downfall = compound.getNumberTagOrThrow("downfall").getAsFloat();
 
-            boolean precipitation;
-            Category category = null;
-            Float depth = null;
-            Float scale = null;
-            if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_19_3)) {
-                precipitation = compound.getBoolean("has_precipitation");
-            } else {
-                precipitation = compound.getOrThrow("precipitation", Precipitation.CODEC, wrapper) != Precipitation.NONE;
-                if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_19)) {
-                    category = compound.getOrThrow("category", Category.CODEC, wrapper);
-                    if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_18)) {
-                        depth = compound.getNumberTagOrThrow("depth").getAsFloat();
-                        scale = compound.getNumberTagOrThrow("scale").getAsFloat();
-                    }
-                }
-            }
-
-            EnvironmentAttributeMap attributes;
-            if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_11)) {
-                attributes = compound.getOr("attributes", EnvironmentAttributeMap.CODEC, EnvironmentAttributeMap.EMPTY, wrapper);
-            } else {
-                attributes = EnvironmentAttributeMap.EMPTY;
-            }
+            boolean precipitation = compound.getBoolean("has_precipitation");
+            EnvironmentAttributeMap attributes = compound.getOr(
+                    "attributes", EnvironmentAttributeMap.CODEC, EnvironmentAttributeMap.EMPTY, wrapper);
 
             BiomeEffects effects = compound.getOrThrow("effects", BiomeEffects.codecWithAttributes(attributes), wrapper);
             return new StaticBiome(null, precipitation, temperature, temperatureModifier,
-                    downfall, category, depth, scale, effects, attributes);
+                    downfall, null, null, null, effects, attributes);
         }
 
         @Override
@@ -87,27 +66,8 @@ public interface Biome extends MappedEntity, CopyableEntity<Biome>, DeepComparab
             }
             compound.setTag("downfall", new NBTFloat(value.getDownfall()));
             compound.set("effects", value.getEffects(), BiomeEffects.CODEC, wrapper);
-            if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_19_3)) {
-                compound.setTag("has_precipitation", new NBTByte(value.hasPrecipitation()));
-                if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_11)) {
-                    compound.set("attributes", value.getAttributes(), EnvironmentAttributeMap.CODEC, wrapper);
-                }
-            } else {
-                compound.set("precipitation", value.getPrecipitation(), Precipitation.CODEC, wrapper);
-                if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_19)) {
-                    if (value.getCategory() != null) {
-                        compound.set("category", value.getCategory(), Category.CODEC, wrapper);
-                    }
-                    if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_18)) {
-                        if (value.getDepth() != null) {
-                            compound.setTag("depth", new NBTFloat(value.getDepth()));
-                        }
-                        if (value.getScale() != null) {
-                            compound.setTag("scale", new NBTFloat(value.getScale()));
-                        }
-                    }
-                }
-            }
+            compound.setTag("has_precipitation", new NBTByte(value.hasPrecipitation()));
+            compound.set("attributes", value.getAttributes(), EnvironmentAttributeMap.CODEC, wrapper);
         }
     }.codec();
 

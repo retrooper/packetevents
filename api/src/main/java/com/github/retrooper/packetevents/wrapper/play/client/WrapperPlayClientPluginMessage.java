@@ -19,7 +19,6 @@
 package com.github.retrooper.packetevents.wrapper.play.client;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.netty.buffer.ByteBufHelper;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.resources.ResourceLocation;
@@ -46,16 +45,7 @@ public class WrapperPlayClientPluginMessage extends WrapperCommonClientPluginMes
 
     @Override
     public void read() {
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_13)) {
-            this.channelName = readString();
-        } else {
-            this.channelName = readString(20);
-        }
-
-        if (this.serverVersion.isOlderThanOrEquals(ServerVersion.V_1_7_10)) {
-            //It is ignored, because we don't need it
-            int legacyDataSize = readShort();
-        }
+        this.channelName = readString();
 
         if (MAX_PAYLOAD_BYTES >= 0) {
             int readable = ByteBufHelper.readableBytes(this.buffer);
@@ -68,15 +58,7 @@ public class WrapperPlayClientPluginMessage extends WrapperCommonClientPluginMes
 
     @Override
     public void write() {
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_13)) {
-            writeString(this.channelName);
-        }
-        else {
-            writeString(this.channelName, 20);
-        }
-        if (this.serverVersion.isOlderThanOrEquals(ServerVersion.V_1_7_10)) {
-            writeShort(this.data.length);
-        }
+        writeString(this.channelName);
         writeBytes(this.data);
     }
 

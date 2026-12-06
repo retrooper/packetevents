@@ -94,7 +94,6 @@ public class PacketEventsDecoder extends MessageToMessageDecoder<ByteBuf> {
             pipe.addBefore("minecraft-encoder", PacketEvents.ENCODER_NAME, encoder);
             PacketEventsDecoder decoder = (PacketEventsDecoder) pipe.remove(PacketEvents.DECODER_NAME);
             pipe.addBefore("minecraft-decoder", PacketEvents.DECODER_NAME, decoder);
-            //System.out.println("Pipe: " + ChannelHelper.pipelineHandlerNamesAsString(ctx.channel()));
             handledCompression = true;
         }
         super.userEventTriggered(ctx, event);

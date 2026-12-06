@@ -16,7 +16,6 @@ import com.github.retrooper.packetevents.wrapper.login.server.WrapperLoginServer
 import io.github.retrooper.packetevents.injector.SpigotChannelInjector;
 import io.github.retrooper.packetevents.injector.handlers.PacketEventsEncoder;
 import io.github.retrooper.packetevents.manager.player.PlayerManagerImpl;
-import io.github.retrooper.packetevents.util.protocolsupport.ProtocolSupportUtil;
 import io.github.retrooper.packetevents.util.viaversion.ViaVersionUtil;
 import io.netty.channel.Channel;
 import org.bukkit.entity.Player;
@@ -94,9 +93,6 @@ public class InternalBukkitPacketListener extends com.github.retrooper.packeteve
             if (ViaVersionUtil.isAvailable()) {
                 clientVersion = ClientVersion.getById(ViaVersionUtil.getProtocolVersion(user));
                 feature = "ViaVersion";
-            } else if (ProtocolSupportUtil.isAvailable()) {
-                clientVersion = ClientVersion.getById(ProtocolSupportUtil.getProtocolVersion(user.getAddress()));
-                feature = "ProtocolSupport";
             } else {
                 feature = null;
             }

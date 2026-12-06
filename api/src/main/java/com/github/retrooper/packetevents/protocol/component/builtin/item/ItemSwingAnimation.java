@@ -30,6 +30,8 @@ import java.util.Objects;
 @NullMarked
 public class ItemSwingAnimation {
 
+    public static final ItemSwingAnimation DEFAULT = new ItemSwingAnimation(Type.WHACK, 6);
+
     private static final Type[] TYPES = Type.values();
 
     private Type type;

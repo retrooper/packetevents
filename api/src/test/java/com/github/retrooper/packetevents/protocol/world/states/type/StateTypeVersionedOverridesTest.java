@@ -49,14 +49,14 @@ public class StateTypeVersionedOverridesTest extends BaseDummyAPITest {
     @SuppressWarnings("deprecation")
     public void testMultiThresholdSortingAndLookup() {
         StateType.VersionedFloat[] hardnessOverrides = StateType.sortFloatOverrides(Arrays.asList(
-                new StateType.VersionedFloat(ClientVersion.V_1_21_4, 5.0f),
-                new StateType.VersionedFloat(ClientVersion.V_1_16, 1.0f),
-                new StateType.VersionedFloat(ClientVersion.V_1_20_5, 3.0f)
+                new StateType.VersionedFloat(ClientVersion.V_26_3, 5.0f),
+                new StateType.VersionedFloat(ClientVersion.V_26_1, 1.0f),
+                new StateType.VersionedFloat(ClientVersion.V_26_2, 3.0f)
         ));
         StateType.VersionedBoolean[] toolOverrides = StateType.sortBooleanOverrides(Arrays.asList(
-                new StateType.VersionedBoolean(ClientVersion.V_1_21_4, false),
-                new StateType.VersionedBoolean(ClientVersion.V_1_16, false),
-                new StateType.VersionedBoolean(ClientVersion.V_1_20_5, true)
+                new StateType.VersionedBoolean(ClientVersion.V_26_3, false),
+                new StateType.VersionedBoolean(ClientVersion.V_26_1, false),
+                new StateType.VersionedBoolean(ClientVersion.V_26_2, true)
         ));
 
         StateType type = new StateType(
@@ -66,13 +66,9 @@ public class StateTypeVersionedOverridesTest extends BaseDummyAPITest {
         );
 
         assertEquals(1.0f, type.getHardness(ClientVersion.LOWER_THAN_SUPPORTED_VERSIONS));
-        assertEquals(1.0f, type.getHardness(ClientVersion.V_1_8));
-        assertEquals(1.0f, type.getHardness(ClientVersion.V_1_15_2));
-        assertEquals(3.0f, type.getHardness(ClientVersion.V_1_16));
-        assertEquals(3.0f, type.getHardness(ClientVersion.V_1_20_3));
-        assertEquals(5.0f, type.getHardness(ClientVersion.V_1_20_5));
-        assertEquals(5.0f, type.getHardness(ClientVersion.V_1_21_2));
-        assertEquals(10.0f, type.getHardness(ClientVersion.V_1_21_4));
+        assertEquals(1.0f, type.getHardness(ClientVersion.V_1_21_11));
+        assertEquals(3.0f, type.getHardness(ClientVersion.V_26_1));
+        assertEquals(5.0f, type.getHardness(ClientVersion.V_26_2));
         assertEquals(10.0f, type.getHardness(ClientVersion.V_26_3));
         assertEquals(10.0f, type.getHardness(ClientVersion.HIGHER_THAN_SUPPORTED_VERSIONS));
         assertEquals(10.0f, type.getHardness(ClientVersion.UNKNOWN));
@@ -80,12 +76,9 @@ public class StateTypeVersionedOverridesTest extends BaseDummyAPITest {
         assertEquals(10.0f, type.getHardness());
 
         assertFalse(type.isRequiresCorrectTool(ClientVersion.LOWER_THAN_SUPPORTED_VERSIONS));
-        assertFalse(type.isRequiresCorrectTool(ClientVersion.V_1_15_2));
-        assertTrue(type.isRequiresCorrectTool(ClientVersion.V_1_16));
-        assertTrue(type.isRequiresCorrectTool(ClientVersion.V_1_20_3));
-        assertFalse(type.isRequiresCorrectTool(ClientVersion.V_1_20_5));
-        assertFalse(type.isRequiresCorrectTool(ClientVersion.V_1_21_2));
-        assertTrue(type.isRequiresCorrectTool(ClientVersion.V_1_21_4));
+        assertFalse(type.isRequiresCorrectTool(ClientVersion.V_1_21_11));
+        assertTrue(type.isRequiresCorrectTool(ClientVersion.V_26_1));
+        assertFalse(type.isRequiresCorrectTool(ClientVersion.V_26_2));
         assertTrue(type.isRequiresCorrectTool(ClientVersion.V_26_3));
         assertTrue(type.isRequiresCorrectTool(ClientVersion.HIGHER_THAN_SUPPORTED_VERSIONS));
         assertTrue(type.isRequiresCorrectTool(ClientVersion.UNKNOWN));
@@ -116,12 +109,12 @@ public class StateTypeVersionedOverridesTest extends BaseDummyAPITest {
         }
 
         assertThrows(IllegalArgumentException.class, () -> StateType.sortFloatOverrides(Arrays.asList(
-                new StateType.VersionedFloat(ClientVersion.V_1_21_4, 1.0f),
-                new StateType.VersionedFloat(ClientVersion.V_1_21_4, 2.0f)
+                new StateType.VersionedFloat(ClientVersion.V_26_2, 1.0f),
+                new StateType.VersionedFloat(ClientVersion.V_26_2, 2.0f)
         )));
         assertThrows(IllegalArgumentException.class, () -> StateType.sortBooleanOverrides(Arrays.asList(
-                new StateType.VersionedBoolean(ClientVersion.V_1_21_4, true),
-                new StateType.VersionedBoolean(ClientVersion.V_1_21_4, false)
+                new StateType.VersionedBoolean(ClientVersion.V_26_2, true),
+                new StateType.VersionedBoolean(ClientVersion.V_26_2, false)
         )));
     }
 
@@ -129,13 +122,13 @@ public class StateTypeVersionedOverridesTest extends BaseDummyAPITest {
     @DisplayName("Include versioned overrides in equals and hashCode")
     public void testEqualsAndHashCodeIncludeOverrides() {
         StateType.VersionedBoolean[] overrideA = StateType.sortBooleanOverrides(
-                Collections.singletonList(new StateType.VersionedBoolean(ClientVersion.V_1_21_4, true))
+                Collections.singletonList(new StateType.VersionedBoolean(ClientVersion.V_26_2, true))
         );
         StateType.VersionedBoolean[] overrideB = StateType.sortBooleanOverrides(
-                Collections.singletonList(new StateType.VersionedBoolean(ClientVersion.V_1_21_4, true))
+                Collections.singletonList(new StateType.VersionedBoolean(ClientVersion.V_26_2, true))
         );
         StateType.VersionedBoolean[] overrideDifferent = StateType.sortBooleanOverrides(
-                Collections.singletonList(new StateType.VersionedBoolean(ClientVersion.V_1_21, true))
+                Collections.singletonList(new StateType.VersionedBoolean(ClientVersion.V_26_1, true))
         );
 
         StateType base = new StateType(

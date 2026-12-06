@@ -19,12 +19,10 @@
 package com.github.retrooper.packetevents.wrapper.play.server;
 
 import com.github.retrooper.packetevents.event.PacketSendEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.entity.EntityPositionData;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.teleport.RelativeFlag;
 import com.github.retrooper.packetevents.protocol.world.Location;
-import com.github.retrooper.packetevents.util.MathUtil;
 import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 
@@ -33,8 +31,6 @@ import com.github.retrooper.packetevents.wrapper.PacketWrapper;
  * If you want to teleport a player, use {@link WrapperPlayServerPlayerPositionAndLook} instead.
  */
 public class WrapperPlayServerEntityTeleport extends PacketWrapper<WrapperPlayServerEntityTeleport> {
-    private static final float ROTATION_FACTOR = 256.0F / 360.0F;
-
     private int entityID;
     /**
      * Changed with 1.21.2
@@ -79,49 +75,18 @@ public class WrapperPlayServerEntityTeleport extends PacketWrapper<WrapperPlaySe
 
     @Override
     public void read() {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-            this.entityID = this.readVarInt();
-            this.values = EntityPositionData.read(this);
-            this.relativeFlags = new RelativeFlag(this.readInt());
-        } else {
-            this.entityID = this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_8) ? this.readVarInt() : this.readInt();
-            Vector3d position = this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_9) ? Vector3d.read(this) :
-                    new Vector3d(this.readInt() / 32d, this.readInt() / 32d, this.readInt() / 32d);
-            float yaw = this.readByte() / ROTATION_FACTOR;
-            float pitch = this.readByte() / ROTATION_FACTOR;
-            this.values = new EntityPositionData(position, Vector3d.zero(), yaw, pitch);
-        }
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_8)) {
-            this.onGround = this.readBoolean();
-        }
+        this.entityID = this.readVarInt();
+        this.values = EntityPositionData.read(this);
+        this.relativeFlags = new RelativeFlag(this.readInt());
+        this.onGround = this.readBoolean();
     }
 
     @Override
     public void write() {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-            this.writeVarInt(this.entityID);
-            EntityPositionData.write(this, this.values);
-            this.writeInt(this.relativeFlags.getFullMask());
-        } else {
-            if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_8)) {
-                this.writeVarInt(this.entityID);
-            } else {
-                this.writeInt(this.entityID);
-            }
-            if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_9)) {
-                Vector3d.write(this, this.values.getPosition());
-            } else {
-                Vector3d pos = this.values.getPosition();
-                this.writeInt(MathUtil.floor(pos.x * 32d));
-                this.writeInt(MathUtil.floor(pos.y * 32d));
-                this.writeInt(MathUtil.floor(pos.z * 32d));
-            }
-            this.writeByte((int) (this.values.getYaw() * ROTATION_FACTOR));
-            this.writeByte((int) (this.values.getPitch() * ROTATION_FACTOR));
-        }
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_8)) {
-            this.writeBoolean(this.onGround);
-        }
+        this.writeVarInt(this.entityID);
+        EntityPositionData.write(this, this.values);
+        this.writeInt(this.relativeFlags.getFullMask());
+        this.writeBoolean(this.onGround);
     }
 
     @Override

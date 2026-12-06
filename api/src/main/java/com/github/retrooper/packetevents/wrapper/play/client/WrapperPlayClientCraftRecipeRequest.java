@@ -19,7 +19,6 @@
 package com.github.retrooper.packetevents.wrapper.play.client;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.recipe.RecipeDisplayId;
 import com.github.retrooper.packetevents.resources.ResourceLocation;
@@ -68,24 +67,14 @@ public class WrapperPlayClientCraftRecipeRequest extends PacketWrapper<WrapperPl
     @Override
     public void read() {
         this.windowId = this.readContainerId();
-        if (this.serverVersion.isOlderThan(ServerVersion.V_1_21_2)
-                && this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_13)) {
-            this.recipeKey = this.readIdentifier();
-        } else {
-            this.recipeId = RecipeDisplayId.read(this);
-        }
+        this.recipeId = RecipeDisplayId.read(this);
         this.makeAll = this.readBoolean();
     }
 
     @Override
     public void write() {
         this.writeContainerId(this.windowId);
-        if (this.serverVersion.isOlderThan(ServerVersion.V_1_21_2)
-                && this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_13)) {
-            this.writeIdentifier(this.recipeKey);
-        } else {
-            RecipeDisplayId.write(this, this.recipeId);
-        }
+        RecipeDisplayId.write(this, this.recipeId);
         this.writeBoolean(this.makeAll);
     }
 
@@ -110,9 +99,7 @@ public class WrapperPlayClientCraftRecipeRequest extends PacketWrapper<WrapperPl
      */
     @Deprecated
     public <T> T getRecipe() {
-        return (T) (this.serverVersion.isOlderThan(ServerVersion.V_1_21_2)
-                && this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_13)
-                ? this.recipeKey : this.recipeId.getId());
+        return (T) Integer.valueOf(this.recipeId.getId());
     }
 
     /**
@@ -120,11 +107,7 @@ public class WrapperPlayClientCraftRecipeRequest extends PacketWrapper<WrapperPl
      */
     @Deprecated
     public <T> void setRecipe(T recipe) {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_13)) {
-            this.recipeKey = new ResourceLocation((String) recipe);
-        } else {
-            this.recipeId = new RecipeDisplayId((Integer) recipe);
-        }
+        this.recipeKey = new ResourceLocation((String) recipe);
     }
 
     public ResourceLocation getRecipeKey() {

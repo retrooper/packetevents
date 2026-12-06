@@ -18,7 +18,6 @@
 
 package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.nbt.NBT;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
 import com.github.retrooper.packetevents.protocol.nbt.NBTString;
@@ -77,7 +76,7 @@ public final class ItemProfile {
     public static ItemProfile read(PacketWrapper<?> wrapper) {
         String name;
         UUID id;
-        boolean partial = wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_21_9) || !wrapper.readBoolean();
+        boolean partial = !wrapper.readBoolean();
         if (!partial) {
             id = wrapper.readUUID();
             name = wrapper.readString(16);
@@ -86,20 +85,13 @@ public final class ItemProfile {
             id = wrapper.readOptional(PacketWrapper::readUUID);
         }
         List<Property> properties = wrapper.readList(Property::read);
-        SkinPatch skinPatch = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_9)
-                ? SkinPatch.read(wrapper) : SkinPatch.EMPTY;
+        SkinPatch skinPatch = SkinPatch.read(wrapper);
         return new ItemProfile(name, id, properties, skinPatch);
     }
 
     public static void write(PacketWrapper<?> wrapper, ItemProfile profile) {
-        boolean partial;
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_9)) {
-            partial = profile.name == null || profile.id == null;
-            wrapper.writeBoolean(!partial);
-        } else {
-            // always partial profile (which is way simpler, why did they change this?)
-            partial = true;
-        }
+        boolean partial = profile.name == null || profile.id == null;
+        wrapper.writeBoolean(!partial);
         if (!partial) {
             wrapper.writeUUID(profile.id);
             wrapper.writeString(profile.name, 16);
@@ -108,9 +100,7 @@ public final class ItemProfile {
             wrapper.writeOptional(profile.id, PacketWrapper::writeUUID);
         }
         wrapper.writeList(profile.properties, Property::write);
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_9)) {
-            SkinPatch.write(wrapper, profile.skinPatch);
-        }
+        SkinPatch.write(wrapper, profile.skinPatch);
     }
 
     public static ItemProfile decode(NBT nbt, PacketWrapper<?> wrapper) {

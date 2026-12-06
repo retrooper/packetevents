@@ -73,20 +73,11 @@ public interface WolfVariant extends MappedEntity, CopyableEntity<WolfVariant>, 
     }
 
     static WolfVariant read(PacketWrapper<?> wrapper) {
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_5)
-                || wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_21)) {
-            return wrapper.readMappedEntity(WolfVariants.getRegistry());
-        }
-        return wrapper.readMappedEntityOrDirect(WolfVariants.getRegistry(), WolfVariant::readDirect);
+        return wrapper.readMappedEntity(WolfVariants.getRegistry());
     }
 
     static void write(PacketWrapper<?> wrapper, WolfVariant variant) {
-        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_5)
-                || wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_21)) {
-            wrapper.writeMappedEntity(variant);
-        } else {
-            wrapper.writeMappedEntityOrDirect(variant, WolfVariant::writeDirect);
-        }
+        wrapper.writeMappedEntity(variant);
     }
 
     @Deprecated
@@ -109,12 +100,6 @@ public interface WolfVariant extends MappedEntity, CopyableEntity<WolfVariant>, 
     NbtCodec<WolfVariant> CODEC = new NbtMapCodec<WolfVariant>() {
         @Override
         public WolfVariant decode(NBTCompound tag, PacketWrapper<?> wrapper) throws NbtCodecException {
-            if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_21_5)) {
-                WolfAssetSet assets = WolfAssetSet.MAP_CODEC.decode(tag, wrapper);
-                MappedEntitySet<Biome> biomes = tag.getOrThrow("biomes", (itag, ew) ->
-                        MappedEntitySet.decode(itag, ew, Biomes.getRegistry()), wrapper);
-                return new StaticWolfVariant(assets, biomes);
-            }
             WolfAssetSet assets = tag.getOrThrow("assets", WolfAssetSet.CODEC, wrapper);
             WolfAssetSet babyAssets = wrapper.getServerVersion().isOlderThan(ServerVersion.V_26_1) ? assets
                     : tag.getOrThrow("baby_assets", WolfAssetSet.CODEC, wrapper);
@@ -123,14 +108,9 @@ public interface WolfVariant extends MappedEntity, CopyableEntity<WolfVariant>, 
 
         @Override
         public void encode(NBTCompound tag, PacketWrapper<?> wrapper, WolfVariant value) throws NbtCodecException {
-            if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_21_5)) {
-                WolfAssetSet.MAP_CODEC.encode(tag, wrapper, value.getAssets());
-                tag.set("biomes", value.getBiomes(), MappedEntitySet::encode, wrapper);
-            } else {
-                tag.set("assets", value.getAssets(), WolfAssetSet.CODEC, wrapper);
-                if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_1)) {
-                    tag.set("baby_assets", value.getBabyAssets(), WolfAssetSet.CODEC, wrapper);
-                }
+            tag.set("assets", value.getAssets(), WolfAssetSet.CODEC, wrapper);
+            if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_1)) {
+                tag.set("baby_assets", value.getBabyAssets(), WolfAssetSet.CODEC, wrapper);
             }
         }
     }.codec();

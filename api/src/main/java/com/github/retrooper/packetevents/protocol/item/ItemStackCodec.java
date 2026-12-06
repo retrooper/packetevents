@@ -1,6 +1,5 @@
 package com.github.retrooper.packetevents.protocol.item;
 
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.item.type.ItemTypes;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
 import com.github.retrooper.packetevents.protocol.nbt.NBTInt;
@@ -42,23 +41,18 @@ public final class ItemStackCodec {
     public static final NbtMapCodec<ItemStack> MAP_CODEC = new NbtMapCodec<ItemStack>() {
         @Override
         public ItemStack decode(NBTCompound tag, PacketWrapper<?> wrapper) throws NbtCodecException {
-            boolean v1205 = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_20_5);
             return ItemStack.builder()
                     .type(tag.getOrThrow("id", ItemTypes.getCodec(), wrapper))
-                    .amount(tag.getOr(v1205 ? "count" : "Count", NbtCodecs.INT, 1, wrapper))
+                    .amount(tag.getOr("count", NbtCodecs.INT, 1, wrapper))
                     .nbt(tag.getCompoundTagOrNull("tag"))
                     .build();
         }
 
         @Override
         public void encode(NBTCompound tag, PacketWrapper<?> wrapper, ItemStack value) throws NbtCodecException {
-            boolean v1205 = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_20_5);
             tag.setTag("id", new NBTString(value.getType().getName().toString()));
-            if (!v1205 || value.getAmount() != 1) {
-                tag.setTag(v1205 ? "count" : "Count", new NBTInt(value.getAmount()));
-            }
-            if (!v1205 && value.getNBT() != null) {
-                tag.setTag("tag", value.getNBT());
+            if (value.getAmount() != 1) {
+                tag.setTag("count", new NBTInt(value.getAmount()));
             }
         }
     };

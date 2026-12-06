@@ -43,17 +43,17 @@ public class ItemBaseComponentTest extends BaseDummyAPITest {
     @Test
     @DisplayName("Test loaded item component data")
     public void testItemComponents() {
-        StaticComponentMap stoneComponents = ItemTypes.STONE.getComponents(ClientVersion.V_1_20_5);
+        StaticComponentMap stoneComponents = ItemTypes.STONE.getComponents(ClientVersion.V_1_21_11);
         assertEquals(64, stoneComponents.get(ComponentTypes.MAX_STACK_SIZE));
 
-        StaticComponentMap oakBoatComponents = ItemTypes.OAK_BOAT.getComponents(ClientVersion.V_1_20_5);
+        StaticComponentMap oakBoatComponents = ItemTypes.OAK_BOAT.getComponents(ClientVersion.V_1_21_11);
         assertEquals(1, oakBoatComponents.get(ComponentTypes.MAX_STACK_SIZE));
 
-        StaticComponentMap airComponents1205 = ItemTypes.AIR.getComponents(ClientVersion.V_1_20_5);
-        StaticComponentMap airComponents1212 = ItemTypes.AIR.getComponents(ClientVersion.V_1_21_2);
-        assertNotEquals(airComponents1212, airComponents1205);
-        assertNull(airComponents1205.get(ComponentTypes.ITEM_NAME));
+        StaticComponentMap airComponents = ItemTypes.AIR.getComponents(ClientVersion.V_1_21_11);
         assertEquals(Component.translatable("block.minecraft.air"),
-                airComponents1212.get(ComponentTypes.ITEM_NAME));
+                airComponents.get(ComponentTypes.ITEM_NAME));
+
+        StaticComponentMap stoneComponentsLatest = ItemTypes.STONE.getComponents(ClientVersion.V_26_3);
+        assertEquals(64, stoneComponentsLatest.get(ComponentTypes.MAX_STACK_SIZE));
     }
 }

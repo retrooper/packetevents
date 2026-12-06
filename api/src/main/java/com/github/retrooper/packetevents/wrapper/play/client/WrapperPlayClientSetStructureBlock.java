@@ -19,7 +19,6 @@
 package com.github.retrooper.packetevents.wrapper.play.client;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.world.StructureMirror;
 import com.github.retrooper.packetevents.protocol.world.StructureRotation;
@@ -29,7 +28,6 @@ import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 
 public class WrapperPlayClientSetStructureBlock extends PacketWrapper<WrapperPlayClientSetStructureBlock> {
 
-    private static final int LIMIT_PRE_1_16_2 = 32;
     private static final int LIMIT = 48;
 
     private Vector3i position;
@@ -94,18 +92,17 @@ public class WrapperPlayClientSetStructureBlock extends PacketWrapper<WrapperPla
         this.updateType = this.readEnum(UpdateType.class);
         this.mode = this.readEnum(StructureMode.class);
         this.name = this.readString();
-        int limit = this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_16_2) ? LIMIT : LIMIT_PRE_1_16_2;
         this.offset = new Vector3i(
-                MathUtil.clamp(this.readByte(), -limit, limit),
-                MathUtil.clamp(this.readByte(), -limit, limit),
-                MathUtil.clamp(this.readByte(), -limit, limit));
+                MathUtil.clamp(this.readByte(), -LIMIT, LIMIT),
+                MathUtil.clamp(this.readByte(), -LIMIT, LIMIT),
+                MathUtil.clamp(this.readByte(), -LIMIT, LIMIT));
         this.size = new Vector3i(
-                MathUtil.clamp(this.readByte(), 0, limit),
-                MathUtil.clamp(this.readByte(), 0, limit),
-                MathUtil.clamp(this.readByte(), 0, limit));
+                MathUtil.clamp(this.readByte(), 0, LIMIT),
+                MathUtil.clamp(this.readByte(), 0, LIMIT),
+                MathUtil.clamp(this.readByte(), 0, LIMIT));
         this.mirror = this.readEnum(StructureMirror.class);
         this.rotation = this.readEnum(StructureRotation.class);
-        this.data = this.readString(this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_17) ? 128 : 12);
+        this.data = this.readString(128);
         this.integrity = MathUtil.clamp(this.readFloat(), 0f, 1f);
         this.seed = this.readVarLong();
         int flags = this.readByte();

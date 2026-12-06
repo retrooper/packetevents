@@ -96,8 +96,7 @@ public class ItemJukeboxPlayable {
             return new ItemJukeboxPlayable(IJukeboxSong.read(wrapper));
         }
         MaybeMappedEntity<IJukeboxSong> song = MaybeMappedEntity.read(wrapper, JukeboxSongs.getRegistry(), IJukeboxSong::read);
-        boolean showInTooltip = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_5) || wrapper.readBoolean();
-        return new ItemJukeboxPlayable(song, showInTooltip);
+        return new ItemJukeboxPlayable(song);
     }
 
     public static void write(PacketWrapper<?> wrapper, ItemJukeboxPlayable jukeboxPlayable) {
@@ -105,9 +104,6 @@ public class ItemJukeboxPlayable {
             IJukeboxSong.write(wrapper, jukeboxPlayable.song.getValueOrThrow());
         } else {
             MaybeMappedEntity.write(wrapper, jukeboxPlayable.song, IJukeboxSong::write);
-        }
-        if (wrapper.getServerVersion().isOlderThan(ServerVersion.V_1_21_5)) {
-            wrapper.writeBoolean(jukeboxPlayable.showInTooltip);
         }
     }
 
