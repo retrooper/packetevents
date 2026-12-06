@@ -189,7 +189,11 @@ public class DataPalette {
     }
 
     public int getAndSet(int x, int y, int z, int state) {
-        return this.palette.idToState(this.set(x, y, z, state));
+        // set() may resize, and its return value is an id of the palette as it is afterwards:
+        // read this.palette only now (it used to be read before the call, decoding the old state
+        // through the pre-resize palette). Without storage, set() returns the unchanged state itself.
+        int curr = this.set(x, y, z, state);
+        return this.storage != null ? this.palette.idToState(curr) : curr;
     }
 
     /**
