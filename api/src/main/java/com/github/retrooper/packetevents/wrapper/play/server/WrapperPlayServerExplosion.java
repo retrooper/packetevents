@@ -355,7 +355,7 @@ public class WrapperPlayServerExplosion extends PacketWrapper<WrapperPlayServerE
      * @versions 1.21.9+
      */
     public int getBlockCount() {
-        if (this.serverVersion.isOlderThan(ServerVersion.V_1_21_9) && this.blockCount == 0) {
+        if (this.serverVersion.isOlderThan(ServerVersion.V_1_21_9) && this.blockCount == 0 && this.records != null) {
             return this.records.size();
         }
         return this.blockCount;
