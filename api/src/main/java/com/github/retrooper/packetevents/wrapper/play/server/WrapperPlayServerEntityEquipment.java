@@ -85,6 +85,9 @@ public class WrapperPlayServerEntityEquipment extends PacketWrapper<WrapperPlayS
         }
         if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_16)) {
             int size = this.equipment.size();
+            if (size == 0) {
+                throw new IllegalStateException("At least one equipment entry is required on >=1.16");
+            }
             for (int i = 0; i < size; i++) {
                 Equipment equipment = this.equipment.get(i);
                 boolean last = i == (size - 1);
@@ -92,6 +95,9 @@ public class WrapperPlayServerEntityEquipment extends PacketWrapper<WrapperPlayS
                 writeItemStack(equipment.getItem());
             }
         } else {
+            if (this.equipment.size() != 1) {
+                throw new IllegalStateException("Exactly one equipment entry is required for <1.16");
+            }
             Equipment equipment = this.equipment.get(0);
             if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_9)) {
                 writeVarInt(equipment.getSlot().getId(serverVersion));
