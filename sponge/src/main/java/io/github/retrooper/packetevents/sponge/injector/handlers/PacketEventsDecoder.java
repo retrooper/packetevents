@@ -56,7 +56,15 @@ public class PacketEventsDecoder extends MessageToMessageDecoder<ByteBuf> {
     }
 
     public void read(ChannelHandlerContext ctx, ByteBuf input, List<Object> out) throws Exception {
-        PacketEventsImplHelper.handleServerBoundPacket(ctx.channel(), user, player == null ? null : Sponge.server().player(player).orElse(null), input, true);
+        try {
+            PacketEventsImplHelper.handleServerBoundPacket(ctx.channel(), user, player == null ? null : Sponge.server().player(player).orElse(null), input, true);
+        } catch (Throwable throwable) {
+            if (ExceptionUtil.isException(throwable, PacketProcessException.class)) {
+                throw throwable;
+            } else {
+                throw new PacketProcessException(throwable);
+            }
+        }
         out.add(ByteBufHelper.retain(input));
     }
 
