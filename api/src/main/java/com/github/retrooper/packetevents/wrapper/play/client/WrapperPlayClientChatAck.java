@@ -56,7 +56,8 @@ public class WrapperPlayClientChatAck extends PacketWrapper<WrapperPlayClientCha
         if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19_3)) {
             writeVarInt(offset);
         } else {
-            writeLegacyLastSeenMessagesUpdate(lastSeenMessages);
+            writeLegacyLastSeenMessagesUpdate(lastSeenMessages != null
+                    ? lastSeenMessages : new LastSeenMessages.LegacyUpdate(LastSeenMessages.EMPTY, null));
         }
     }
 

@@ -28,6 +28,7 @@ import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jetbrains.annotations.Nullable;
 
 import java.time.Instant;
+import java.util.BitSet;
 import java.util.Optional;
 
 /**
@@ -91,13 +92,16 @@ public class WrapperPlayClientChatMessage extends PacketWrapper<WrapperPlayClien
 
 
             if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19_3)) {
-                if (lastSeenMessages != null)
-                    writeLastSeenMessagesUpdate(lastSeenMessages);
+                // always write the message count/acknowledged/checksum tail,
+                // otherwise the packet is malformed for vanilla servers
+                writeLastSeenMessagesUpdate(lastSeenMessages != null
+                        ? lastSeenMessages : new LastSeenMessages.Update(0, new BitSet(), (byte) 0));
             } else {
                 writeBoolean(messageSignData.isSignedPreview());
 
-                if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19_1) && legacyLastSeenMessages != null) {
-                    writeLegacyLastSeenMessagesUpdate(legacyLastSeenMessages);
+                if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19_1)) {
+                    writeLegacyLastSeenMessagesUpdate(legacyLastSeenMessages != null
+                            ? legacyLastSeenMessages : new LastSeenMessages.LegacyUpdate(LastSeenMessages.EMPTY, null));
                 }
             }
         }
