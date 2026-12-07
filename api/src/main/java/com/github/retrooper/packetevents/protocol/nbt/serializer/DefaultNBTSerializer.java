@@ -101,8 +101,8 @@ public class DefaultNBTSerializer extends NBTSerializer<DataInput, DataOutput> {
                 (limiter, stream) -> {
                     limiter.increment(OBJECT_HEADER_BYTES + ARRAY_HEADER_BYTES + Integer.BYTES);
                     int length = stream.readInt();
-                    if (length >= 1 << 24) {
-                        throw new IllegalArgumentException("Byte array length is too large: " + length);
+                    if (length < 0 || length >= 1 << 24) {
+                        throw new IllegalArgumentException("Byte array length is invalid: " + length);
                     }
                     limiter.increment(Byte.BYTES * length);
                     limiter.checkReadability(Byte.BYTES * length);
@@ -132,10 +132,18 @@ public class DefaultNBTSerializer extends NBTSerializer<DataInput, DataOutput> {
                                 + OBJECT_HEADER_BYTES + ARRAY_HEADER_BYTES + Integer.BYTES); // arraylist
                         NBTType<? extends NBT> valueType = readTagType(limiter, stream);
                         int size = stream.readInt();
+                        if (size < 0) {
+                            throw new IllegalArgumentException("NBT list size is negative: " + size);
+                        }
                         if (valueType == NBTType.END && size > 0) {
                             throw new IllegalStateException("Missing nbt list values tag type");
                         }
-                        limiter.increment(OBJECT_REF_BYTES * size);
+                        long referenceBytes = (long) OBJECT_REF_BYTES * size;
+                        if (referenceBytes > Integer.MAX_VALUE) {
+                            throw new IllegalArgumentException("NBT list size is too large: " + size);
+                        }
+                        limiter.increment((int) referenceBytes);
+                        limiter.checkReadability(size);
                         NBTList<NBT> list = new NBTList<>((NBTType<NBT>) valueType, size);
                         for (int i = 0; i < size; i++) {
                             list.addTag(readTag(limiter, stream, valueType));
@@ -190,8 +198,8 @@ public class DefaultNBTSerializer extends NBTSerializer<DataInput, DataOutput> {
                 (limiter, stream) -> {
                     limiter.increment(OBJECT_HEADER_BYTES + ARRAY_HEADER_BYTES + Integer.BYTES);
                     int length = stream.readInt();
-                    if (length >= 1 << 24) {
-                        throw new IllegalArgumentException("Int array length is too large: " + length);
+                    if (length < 0 || length >= 1 << 24) {
+                        throw new IllegalArgumentException("Int array length is invalid: " + length);
                     }
                     limiter.increment(length * Integer.BYTES);
                     limiter.checkReadability(length * Integer.BYTES);
@@ -215,8 +223,8 @@ public class DefaultNBTSerializer extends NBTSerializer<DataInput, DataOutput> {
                 (limiter, stream) -> {
                     limiter.increment(OBJECT_HEADER_BYTES + ARRAY_HEADER_BYTES + Integer.BYTES);
                     int length = stream.readInt();
-                    if (length >= 1 << 24) {
-                        throw new IllegalArgumentException("Long array length is too large: " + length);
+                    if (length < 0 || length >= 1 << 24) {
+                        throw new IllegalArgumentException("Long array length is invalid: " + length);
                     }
                     limiter.increment(length * Long.BYTES);
                     limiter.checkReadability(length * Long.BYTES);
