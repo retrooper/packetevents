@@ -28,7 +28,6 @@ import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jetbrains.annotations.Nullable;
 
 import java.time.Instant;
-import java.util.BitSet;
 import java.util.Optional;
 
 /**
