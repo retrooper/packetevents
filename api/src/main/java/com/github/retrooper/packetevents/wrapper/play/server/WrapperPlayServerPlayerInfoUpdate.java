@@ -301,10 +301,24 @@ public class WrapperPlayServerPlayerInfoUpdate extends PacketWrapper<WrapperPlay
 
     @Override
     public void write() {
-        writeEnumSet(this.actions, Action.class);
+        EnumSet<Action> supportedActions;
+        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_4)) {
+            supportedActions = this.actions;
+        } else {
+            // UPDATE_HAT is only present in 1.21.4+
+            supportedActions = this.actions.clone();
+            supportedActions.remove(Action.UPDATE_HAT);
+
+            // UPDATE_LIST_ORDER is only present in 1.21.2+
+            if (this.serverVersion.isOlderThan(ServerVersion.V_1_21_2)) {
+                supportedActions.remove(Action.UPDATE_LIST_ORDER);
+            }
+        }
+
+        writeEnumSet(supportedActions, Action.class);
         writeList(this.entries, (wrapper, playerInfo) -> {
             wrapper.writeUUID(playerInfo.getProfileId());
-            for (Action action : actions) {
+            for (Action action : supportedActions) {
                 switch (action) {
                     case ADD_PLAYER:
                         wrapper.writeString(playerInfo.getGameProfile().getName(), 16);
@@ -330,14 +344,10 @@ public class WrapperPlayServerPlayerInfoUpdate extends PacketWrapper<WrapperPlay
                         wrapper.writeOptional(playerInfo.getDisplayName(), PacketWrapper::writeComponent);
                         break;
                     case UPDATE_LIST_ORDER:
-                        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
-                            wrapper.writeVarInt(playerInfo.getListOrder());
-                        }
+                        wrapper.writeVarInt(playerInfo.getListOrder());
                         break;
                     case UPDATE_HAT:
-                        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_4)) {
-                            wrapper.writeBoolean(playerInfo.isShowHat());
-                        }
+                        wrapper.writeBoolean(playerInfo.isShowHat());
                         break;
                 }
             }
