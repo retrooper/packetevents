@@ -42,9 +42,7 @@ import java.util.function.Consumer;
  */
 @ApiStatus.Internal
 public class UpdateChecker {
-    // plain Gson on purpose: this runs off the main thread, and touching the adventure
-    // serializer here would class-init adventure (JSONOptions etc.) off-thread, which can
-    // race with plugin class loading and permanently break component serialization
+
     private static final Gson GSON = new Gson();
 
     @ApiStatus.Internal
