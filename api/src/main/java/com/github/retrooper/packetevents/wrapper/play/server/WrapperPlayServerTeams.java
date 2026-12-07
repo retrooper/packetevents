@@ -349,9 +349,7 @@ public class WrapperPlayServerTeams extends PacketWrapper<WrapperPlayServerTeams
                 wrapper.writeString(info.prefix.getLegacy());
                 wrapper.writeString(info.suffix.getLegacy());
                 wrapper.writeEnum(info.optionData);
-                if (wrapper.getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_7_10)) {
-                    // 1.7.10 teams have no tag visibility/collision rule/color fields
-                } else {
+                if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_8)) {
                     wrapper.writeString(info.tagVisibility.getId(), 32);
                     if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)) {
                         wrapper.writeString(info.collisionRule.getId(), 32);
