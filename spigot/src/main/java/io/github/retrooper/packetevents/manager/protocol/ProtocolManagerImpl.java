@@ -26,6 +26,7 @@ import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.player.User;
 import io.github.retrooper.packetevents.util.protocolsupport.ProtocolSupportUtil;
 import io.netty.buffer.ByteBuf;
+import io.netty.channel.Channel;
 
 import java.util.List;
 
@@ -98,6 +99,14 @@ public class ProtocolManagerImpl implements ProtocolManager {
 
     @Override
     public void receivePacket(Object channel, Object byteBuf) {
+        if (!((Channel) channel).eventLoop().inEventLoop()) {
+            runReceiveInEventLoop(channel, byteBuf, () -> this.receivePacket0(channel, byteBuf));
+            return;
+        }
+        this.receivePacket0(channel, byteBuf);
+    }
+
+    private void receivePacket0(Object channel, Object byteBuf) {
         if (ChannelHelper.isOpen(channel)) {
             List<String> handlerNames = ChannelHelper.pipelineHandlerNames(channel);
             //Account for ViaVersion
@@ -131,10 +140,27 @@ public class ProtocolManagerImpl implements ProtocolManager {
 
     @Override
     public void receivePacketSilently(Object channel, Object byteBuf) {
+        if (!((Channel) channel).eventLoop().inEventLoop()) {
+            runReceiveInEventLoop(channel, byteBuf, () -> this.receivePacketSilently0(channel, byteBuf));
+            return;
+        }
+        this.receivePacketSilently0(channel, byteBuf);
+    }
+
+    private void receivePacketSilently0(Object channel, Object byteBuf) {
         if (ChannelHelper.isOpen(channel)) {
             ChannelHelper.fireChannelReadInContext(channel, PacketEvents.DECODER_NAME, byteBuf);
         } else {
             ((ByteBuf) byteBuf).release();
+        }
+    }
+
+    private static void runReceiveInEventLoop(Object channel, Object byteBuf, Runnable task) {
+        try {
+            ((Channel) channel).eventLoop().execute(task);
+        } catch (Throwable t) {
+            ((ByteBuf) byteBuf).release();
+            throw t;
         }
     }
 

@@ -83,19 +83,28 @@ public class EventContainer {
         for (PacketListenerCommon listener : listeners) {
             try {
                 event.call(listener);
-            } catch (Exception t) {
-                // ignore handshake exceptions
-                if (t.getClass() != InvalidHandshakeException.class && (t.getCause() == null || t.getCause().getClass() != InvalidHandshakeException.class)) {
-                    PacketEvents.getAPI().getLogManager().warn("PacketEvents caught an unhandled exception while calling your listener.", t);
-                }
+            } catch (Throwable t) {
+                logListenerFailure(t, "PacketEvents caught an unhandled exception while calling your listener.");
             }
             if (postCallListenerAction != null) {
-                postCallListenerAction.run();
+                try {
+                    postCallListenerAction.run();
+                } catch (Throwable t) {
+                    logListenerFailure(t, "PacketEvents caught an unhandled exception while resetting the packet buffer.");
+                }
             }
         }
         // For performance reasons, we don't want to re-encode the packet if it's not needed.
         if (event instanceof ProtocolPacketEvent && !((ProtocolPacketEvent) event).needsReEncode()) {
             ((ProtocolPacketEvent) event).setLastUsedWrapper(null);
+        }
+    }
+
+    private static void logListenerFailure(Throwable t, String message) {
+        // ignore handshake exceptions
+        if (t.getClass() != InvalidHandshakeException.class
+                && (t.getCause() == null || t.getCause().getClass() != InvalidHandshakeException.class)) {
+            PacketEvents.getAPI().getLogManager().warn(message, t);
         }
     }
 
