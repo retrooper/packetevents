@@ -90,18 +90,19 @@ public class WrapperPlayClientChatMessage extends PacketWrapper<WrapperPlayClien
             writeTimestamp(messageSignData.getTimestamp());
             writeSaltSignature(messageSignData.getSaltSignature());
 
-
             if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19_3)) {
-                // always write the message count/acknowledged/checksum tail,
-                // otherwise the packet is malformed for vanilla servers
-                writeLastSeenMessagesUpdate(lastSeenMessages != null
-                        ? lastSeenMessages : new LastSeenMessages.Update(0, new BitSet(), (byte) 0));
+                if (lastSeenMessages == null) {
+                    throw new IllegalStateException("Last seen messages field is not set, required for >=1.19.3");
+                }
+                writeLastSeenMessagesUpdate(lastSeenMessages);
             } else {
                 writeBoolean(messageSignData.isSignedPreview());
 
                 if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19_1)) {
-                    writeLegacyLastSeenMessagesUpdate(legacyLastSeenMessages != null
-                            ? legacyLastSeenMessages : new LastSeenMessages.LegacyUpdate(LastSeenMessages.EMPTY, null));
+                    if (legacyLastSeenMessages == null) {
+                        throw new IllegalStateException("Legacy last seen messages field is not set, required for 1.19.1-1.19.2");
+                    }
+                    writeLegacyLastSeenMessagesUpdate(legacyLastSeenMessages);
                 }
             }
         }
