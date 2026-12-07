@@ -94,7 +94,6 @@ public class MinecraftEncryptionUtil {
             KeyFactory keyFactory = KeyFactory.getInstance("RSA");
             return keyFactory.generatePublic(encodedKeySpec);
         } catch (Exception ex) {
-            ex.printStackTrace();
             return null;
         }
     }
