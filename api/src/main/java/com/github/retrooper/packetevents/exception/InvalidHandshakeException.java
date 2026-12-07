@@ -1,4 +1,11 @@
 package com.github.retrooper.packetevents.exception;
 
-public class InvalidHandshakeException extends RuntimeException {
+import org.jspecify.annotations.NullMarked;
+
+@NullMarked
+public class InvalidHandshakeException extends PacketProcessException {
+
+    public InvalidHandshakeException() {
+        super((Throwable) null);
+    }
 }

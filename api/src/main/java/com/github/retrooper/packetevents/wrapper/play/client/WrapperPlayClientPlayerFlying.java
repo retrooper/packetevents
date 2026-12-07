@@ -93,11 +93,11 @@ public class WrapperPlayClientPlayerFlying extends PacketWrapper<WrapperPlayClie
     public void write() {
         if (positionChanged) {
             writeDouble(location.getPosition().getX());
+            writeDouble(location.getPosition().getY());
             if (this.serverVersion.isOlderThanOrEquals(ServerVersion.V_1_7_10)) {
-                //Can be ignored, cause stance = (y + 1.62)
+                // stance = y + 1.62; vanilla sends x, y (feet), stance, z
                 writeDouble(location.getPosition().getY() + 1.62);
             }
-            writeDouble(location.getPosition().getY());
             writeDouble(location.getPosition().getZ());
         }
         if (rotationChanged) {

@@ -20,6 +20,7 @@ package com.github.retrooper.packetevents.event;
 
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.exception.InvalidHandshakeException;
+import com.github.retrooper.packetevents.exception.PacketProcessException;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NullMarked;
@@ -80,9 +81,14 @@ public class EventContainer {
      * @param postCallListenerAction The action to be run after all the listeners have finished processing
      */
     public void callEvent(PacketEvent event, @Nullable Runnable postCallListenerAction) {
+        PacketProcessException error = null;
         for (PacketListenerCommon listener : listeners) {
             try {
                 event.call(listener);
+            } catch (PacketProcessException exception) {
+                if (error == null) {
+                    error = exception;
+                }
             } catch (Throwable t) {
                 logListenerFailure(t, "PacketEvents caught an unhandled exception while calling your listener.");
             }
@@ -97,6 +103,9 @@ public class EventContainer {
         // For performance reasons, we don't want to re-encode the packet if it's not needed.
         if (event instanceof ProtocolPacketEvent && !((ProtocolPacketEvent) event).needsReEncode()) {
             ((ProtocolPacketEvent) event).setLastUsedWrapper(null);
+        }
+        if (error != null) {
+            throw error;
         }
     }
 

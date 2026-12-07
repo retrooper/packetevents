@@ -46,6 +46,7 @@ import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.event.ProtocolPacketEvent;
+import com.github.retrooper.packetevents.exception.PacketProcessException;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.manager.server.VersionComparison;
 import com.github.retrooper.packetevents.netty.buffer.ByteBufHelper;
@@ -150,6 +151,7 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
 
     private static final int MODERN_MESSAGE_LENGTH = 262144;
     private static final int LEGACY_MESSAGE_LENGTH = 32767;
+    private static final int MAX_INITIAL_COLLECTION_CAPACITY = 1024;
 
     public PacketWrapper(ClientVersion clientVersion, ServerVersion serverVersion, int packetID) {
         if (packetID == -1) {
@@ -286,11 +288,17 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
     //Current idea change server version, but still think more
 
     public final void readEvent(ProtocolPacketEvent event) {
-        PacketWrapper<?> last = event.getLastUsedWrapper();
-        if (this.getClass().isInstance(last)) {
-            copy((T) last);
-        } else {
-            read();
+        try {
+            PacketWrapper<?> last = event.getLastUsedWrapper();
+            if (this.getClass().isInstance(last)) {
+                copy((T) last);
+            } else {
+                read();
+            }
+        } catch (PacketProcessException exception) {
+            throw exception;
+        } catch (Exception exception) {
+            throw new PacketProcessException(exception);
         }
         event.setLastUsedWrapper(this);
     }
@@ -457,7 +465,7 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
         }
         this.checkElementCount(size);
 
-        Map<K, V> map = new HashMap<>(size);
+        Map<K, V> map = new HashMap<>(Math.min(size, MAX_INITIAL_COLLECTION_CAPACITY));
         for (int i = 0; i < size; i++) {
             K key = keyFunction.apply(this);
             V value = valueFunction.apply(this);
@@ -556,12 +564,15 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
 
     public String readString(int maxLen) {
         int j = readVarInt();
-        // TODO: Don't throw an exception if the string is too long (but still cut it off and probably kick the player)
         if (j > (long) maxLen * 4) {
             throw new RuntimeException("The received encoded string buffer length is longer than maximum allowed (" + j + " > " + (long) maxLen * 4 + ")");
         } else if (j < 0) {
             throw new RuntimeException("The received encoded string buffer length is less than zero! Weird string!");
         } else {
+            int readableBytes = ByteBufHelper.readableBytes(this.buffer);
+            if (j > readableBytes) {
+                throw new RuntimeException("The received encoded string buffer length is longer than the remaining data (" + j + " > " + readableBytes + ")");
+            }
             String s = ByteBufHelper.toString(buffer, ByteBufHelper.readerIndex(buffer), j, StandardCharsets.UTF_8);
             ByteBufHelper.readerIndex(buffer, ByteBufHelper.readerIndex(buffer) + j);
             if (s.length() > maxLen) {
@@ -1461,7 +1472,7 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
     }
 
     public  <K, C extends Collection<K>> C readFixedCollection(IntFunction<C> function, Reader<K> reader, int size) {
-        Collection<K> collection = function.apply(size);
+        Collection<K> collection = function.apply(Math.min(size, MAX_INITIAL_COLLECTION_CAPACITY));
         for (int i = 0; i < size; ++i) {
             collection.add(reader.apply(this));
         }
@@ -1508,11 +1519,12 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
     @SuppressWarnings("unchecked") // not unchecked
     public <K> K[] readArray(Reader<K> reader, Class<K> clazz) {
         int length = this.checkElementCount(this.readVarInt());
-        K[] array = (K[]) Array.newInstance(clazz, length);
+        List<K> values = new ArrayList<>(Math.min(length, MAX_INITIAL_COLLECTION_CAPACITY));
         for (int i = 0; i < length; i++) {
-            array[i] = reader.apply(this);
+            values.add(reader.apply(this));
         }
-        return array;
+        K[] array = (K[]) Array.newInstance(clazz, length);
+        return values.toArray(array);
     }
 
     public <K> void writeArray(K[] array, Writer<K> writer) {
