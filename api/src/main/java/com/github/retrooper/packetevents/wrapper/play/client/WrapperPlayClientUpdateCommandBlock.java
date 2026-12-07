@@ -68,6 +68,7 @@ public class WrapperPlayClientUpdateCommandBlock extends PacketWrapper<WrapperPl
         writeLong(position.getSerializedPosition(this.serverVersion));
         writeString(command);
         writeVarInt(mode.ordinal());
+        int flags = 0;
         if (this.doesTrackOutput) {
             flags |= FLAG_TRACK_OUTPUT;
         }
@@ -145,6 +146,10 @@ public class WrapperPlayClientUpdateCommandBlock extends PacketWrapper<WrapperPl
 
     public void setFlags(short flags) {
         this.flags = flags;
+        // sync boolean view
+        this.doesTrackOutput = (flags & FLAG_TRACK_OUTPUT) != 0;
+        this.conditional = (flags & FLAG_CONDITIONAL) != 0;
+        this.automatic = (flags & FLAG_AUTOMATIC) != 0;
     }
 
     public enum CommandBlockMode {
