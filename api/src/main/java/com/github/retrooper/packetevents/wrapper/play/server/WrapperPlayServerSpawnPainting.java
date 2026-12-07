@@ -103,7 +103,7 @@ public class WrapperPlayServerSpawnPainting extends PacketWrapper<WrapperPlaySer
             writeLong(positionVector);
         } else {
             writeInt(this.position.x);
-            writeShort(this.position.y);
+            writeInt(this.position.y);
             writeInt(this.position.z);
         }
         if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_8)) {
