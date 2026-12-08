@@ -176,8 +176,23 @@ public final class Parsers {
     public static final Parser GAME_PROFILE = define("game_profile", null, null);
     public static final Parser BLOCK_POS = define("block_pos", null, null);
     public static final Parser COLUMN_POS = define("column_pos", null, null);
-    public static final Parser VEC3 = define("vec3", null, null);
-    public static final Parser VEC2 = define("vec2", null, null);
+    /**
+     * @versions 26.4+
+     */
+    private static final Reader VEC_CENTER_READER = wrapper ->
+            wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_4)
+                    ? Collections.singletonList(wrapper.readBoolean())
+                    : Collections.emptyList();
+    /**
+     * @versions 26.4+
+     */
+    private static final Writer VEC_CENTER_WRITER = (wrapper, properties) -> {
+        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_4)) {
+            wrapper.writeBoolean((Boolean) properties.get(0));
+        }
+    };
+    public static final Parser VEC3 = define("vec3", VEC_CENTER_READER, VEC_CENTER_WRITER);
+    public static final Parser VEC2 = define("vec2", VEC_CENTER_READER, VEC_CENTER_WRITER);
     public static final Parser BLOCK_STATE = define("block_state", null, null);
     public static final Parser BLOCK_PREDICATE = define("block_predicate", null, null);
     public static final Parser ITEM_STACK = define("item_stack", null, null);
