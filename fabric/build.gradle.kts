@@ -52,7 +52,7 @@ tasks {
         // always run this task if asked to
         outputs.upToDateWhen { false }
 
-        minecraftVersion = "26.4-rc-1"
+        minecraftVersion = "26.4"
         loaderVersion = libs.versions.fabric.loader
         runDir = project.layout.projectDirectory.dir("run").dir(minecraftVersion.get())
 
