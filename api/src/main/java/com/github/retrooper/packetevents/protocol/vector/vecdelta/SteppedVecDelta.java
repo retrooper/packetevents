@@ -141,14 +141,22 @@ public final class SteppedVecDelta implements VecDelta {
         return false;
     }
 
+    /**
+     * @deprecated please use {@link #getSteps()}
+     */
+    @Deprecated
     public List<DeltaStep> steps() {
+        return this.steps;
+    }
+
+    public List<DeltaStep> getSteps() {
         return this.steps;
     }
 
     /**
      * @versions 26.4+
      */
-    public boolean startImmediately() {
+    public boolean isStartImmediately() {
         return this.startImmediately;
     }
 

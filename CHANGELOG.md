@@ -23,6 +23,7 @@ Thanks to all contributors who helped make this release possible:
 - @bridgelol
 - @caoli5288
 - @coolomet
+- @Cyramek
 - @danielmillar
 - @DevDrizzy
 - @hardcorefactions
