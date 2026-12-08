@@ -29,6 +29,8 @@ import com.github.retrooper.packetevents.wrapper.login.client.WrapperLoginClient
 import java.security.PublicKey;
 
 /**
+ * Mojang name: ClientboundKeyPacket (26.4+), ClientboundHelloPacket (-26.3)
+ *
  * This packet is sent by the server to the client if the server is in online mode.
  * If the server is in offline mode, this packet won't be sent,
  * encryption won't be enabled and no authentication will be performed.
@@ -39,8 +41,15 @@ public class WrapperLoginServerEncryptionRequest extends PacketWrapper<WrapperLo
 
     private String serverID;
     private byte[] publicKeyBytes;
+    /**
+     * @versions -26.3
+     */
     private byte[] verifyToken;
     private boolean shouldAuthenticate;
+    /**
+     * @versions 26.4+
+     */
+    private long salt;
 
     public WrapperLoginServerEncryptionRequest(PacketSendEvent event) {
         super(event);
@@ -66,8 +75,31 @@ public class WrapperLoginServerEncryptionRequest extends PacketWrapper<WrapperLo
         this.shouldAuthenticate = shouldAuthenticate;
     }
 
+    /**
+     * @versions 26.4+
+     */
+    public WrapperLoginServerEncryptionRequest(long salt, String serverID, PublicKey publicKey, boolean shouldAuthenticate) {
+        this(salt, serverID, publicKey.getEncoded(), shouldAuthenticate);
+    }
+
+    /**
+     * @versions 26.4+
+     */
+    public WrapperLoginServerEncryptionRequest(long salt, String serverID, byte[] publicKeyBytes, boolean shouldAuthenticate) {
+        this(serverID, publicKeyBytes, new byte[0], shouldAuthenticate);
+        this.salt = salt;
+    }
+
     @Override
     public void read() {
+        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_26_4)) {
+            this.salt = readLong();
+            this.serverID = readString(20);
+            this.publicKeyBytes = readByteArray(384);
+            this.verifyToken = new byte[0];
+            this.shouldAuthenticate = readBoolean();
+            return;
+        }
         this.serverID = readString(20);
         this.publicKeyBytes = readByteArray(512);
         this.verifyToken = readByteArray(ByteBufHelper.readableBytes(buffer));
@@ -78,6 +110,13 @@ public class WrapperLoginServerEncryptionRequest extends PacketWrapper<WrapperLo
 
     @Override
     public void write() {
+        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_26_4)) {
+            writeLong(this.salt);
+            writeString(this.serverID, 20);
+            writeByteArray(this.publicKeyBytes);
+            writeBoolean(this.shouldAuthenticate);
+            return;
+        }
         writeString(this.serverID, 20);
         writeByteArray(this.publicKeyBytes);
         writeByteArray(this.verifyToken);
@@ -92,6 +131,7 @@ public class WrapperLoginServerEncryptionRequest extends PacketWrapper<WrapperLo
         this.publicKeyBytes = wrapper.publicKeyBytes;
         this.verifyToken = wrapper.verifyToken;
         this.shouldAuthenticate = wrapper.shouldAuthenticate;
+        this.salt = wrapper.salt;
     }
 
     /**
@@ -122,7 +162,10 @@ public class WrapperLoginServerEncryptionRequest extends PacketWrapper<WrapperLo
      * sent to the server via the {@link WrapperLoginClientEncryptionResponse} packet.
      *
      * @return Public key
+     * @deprecated {@link MinecraftEncryptionUtil} is deprecated
+     * @versions -26.3
      */
+    @Deprecated
     public PublicKey getPublicKey() {
         return MinecraftEncryptionUtil.publicKey(publicKeyBytes);
     }
@@ -151,5 +194,19 @@ public class WrapperLoginServerEncryptionRequest extends PacketWrapper<WrapperLo
 
     public void setShouldAuthenticate(boolean shouldAuthenticate) {
         this.shouldAuthenticate = shouldAuthenticate;
+    }
+
+    /**
+     * @versions 26.4+
+     */
+    public long getSalt() {
+        return this.salt;
+    }
+
+    /**
+     * @versions 26.4+
+     */
+    public void setSalt(long salt) {
+        this.salt = salt;
     }
 }

@@ -51,6 +51,8 @@ import com.github.retrooper.packetevents.protocol.entity.wolfvariant.WolfVariant
 import com.github.retrooper.packetevents.protocol.entity.wolfvariant.WolfVariants;
 import com.github.retrooper.packetevents.protocol.item.banner.BannerPattern;
 import com.github.retrooper.packetevents.protocol.item.banner.BannerPatterns;
+import com.github.retrooper.packetevents.protocol.item.dispense.DispenseBehaviorEntry;
+import com.github.retrooper.packetevents.protocol.item.dispense.DispenseBehaviors;
 import com.github.retrooper.packetevents.protocol.item.blocktransformer.BlockTransformer;
 import com.github.retrooper.packetevents.protocol.item.blocktransformer.BlockTransformers;
 import com.github.retrooper.packetevents.protocol.item.enchantment.type.EnchantmentType;
@@ -88,6 +90,8 @@ import com.github.retrooper.packetevents.protocol.world.dimension.DimensionType;
 import com.github.retrooper.packetevents.protocol.world.dimension.DimensionTypes;
 import com.github.retrooper.packetevents.protocol.world.painting.PaintingVariant;
 import com.github.retrooper.packetevents.protocol.world.painting.PaintingVariants;
+import com.github.retrooper.packetevents.protocol.world.states.type.BlockSoundSet;
+import com.github.retrooper.packetevents.protocol.world.states.type.BlockSoundSets;
 import com.github.retrooper.packetevents.resources.ResourceLocation;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import com.github.retrooper.packetevents.wrapper.configuration.server.WrapperConfigServerRegistryData.RegistryElement;
@@ -144,7 +148,9 @@ public final class SynchronizedRegistriesHandler {
                 new RegistryEntry<>(SulfurCubeArchtypes.getRegistry(), SulfurCubeArchtype.DIRECT_CODEC),
                 new RegistryEntry<>(DecoratedPotPatterns.getRegistry(), DecoratedPotPattern.CODEC),
                 new RegistryEntry<>(BlockStateProviders.getRegistry(), BlockStateProvider.DIRECT_CODEC),
-                new RegistryEntry<>(BlockTransformers.getRegistry(), BlockTransformer.DIRECT_CODEC)
+                new RegistryEntry<>(BlockTransformers.getRegistry(), BlockTransformer.DIRECT_CODEC),
+                new RegistryEntry<>(BlockSoundSets.getRegistry(), BlockSoundSet.DIRECT_CODEC),
+                new RegistryEntry<>(DispenseBehaviors.getRegistry(), DispenseBehaviorEntry.DIRECT_CODEC)
         ).forEach(entry -> REGISTRY_KEYS.put(entry.getRegistryKey(), entry));
     }
 

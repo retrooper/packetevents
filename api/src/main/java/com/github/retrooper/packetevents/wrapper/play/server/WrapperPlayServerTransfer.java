@@ -19,40 +19,65 @@
 package com.github.retrooper.packetevents.wrapper.play.server;
 
 import com.github.retrooper.packetevents.event.PacketSendEvent;
+import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class WrapperPlayServerTransfer extends PacketWrapper<WrapperPlayServerTransfer> {
 
     private String host;
     private int port;
+    /**
+     * @versions 26.4+
+     */
+    private Map<String, String> properties;
 
     public WrapperPlayServerTransfer(PacketSendEvent event) {
         super(event);
     }
 
     public WrapperPlayServerTransfer(String host, int port) {
+        this(host, port, new HashMap<>());
+    }
+
+    /**
+     * @versions 26.4+
+     */
+    public WrapperPlayServerTransfer(String host, int port, Map<String, String> properties) {
         super(PacketType.Play.Server.TRANSFER);
         this.host = host;
         this.port = port;
+        this.properties = properties;
     }
 
     @Override
     public void read() {
         this.host = this.readString();
         this.port = this.readVarInt();
+        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_26_4)) {
+            this.properties = this.readMap(PacketWrapper::readString, PacketWrapper::readString);
+        } else {
+            this.properties = new HashMap<>();
+        }
     }
 
     @Override
     public void write() {
         this.writeString(this.host);
         this.writeVarInt(this.port);
+        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_26_4)) {
+            this.writeMap(this.properties, PacketWrapper::writeString, PacketWrapper::writeString);
+        }
     }
 
     @Override
     public void copy(WrapperPlayServerTransfer wrapper) {
         this.host = wrapper.host;
         this.port = wrapper.port;
+        this.properties = wrapper.properties;
     }
 
     public String getHost() {
@@ -69,5 +94,19 @@ public class WrapperPlayServerTransfer extends PacketWrapper<WrapperPlayServerTr
 
     public void setPort(int port) {
         this.port = port;
+    }
+
+    /**
+     * @versions 26.4+
+     */
+    public Map<String, String> getProperties() {
+        return this.properties;
+    }
+
+    /**
+     * @versions 26.4+
+     */
+    public void setProperties(Map<String, String> properties) {
+        this.properties = properties;
     }
 }

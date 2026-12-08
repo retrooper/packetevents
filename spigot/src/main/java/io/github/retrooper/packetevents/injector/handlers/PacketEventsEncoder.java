@@ -141,34 +141,49 @@ public class PacketEventsEncoder extends ChannelOutboundHandlerAdapter {
         this.promise = promise;
 
         if (msg instanceof ByteBuf) {
-            boolean needsRecompression = this.maybeRelocateForCompression(ctx, (ByteBuf) msg);
-            ConnectionState connectionState = this.preVia == PreViaState.PRE_VIA ? this.user.getClientEncoderState() : this.user.getEncoderState();
-            this.handleClientBoundPacket(ctx.channel(), this.user, this.player, (ByteBuf) msg,
-                    this.preVia != PreViaState.PRE_VIA, connectionState, this.preVia == PreViaState.PRE_VIA, this.promise);
-
-            // check if the packet got canceled
-            if (!((ByteBuf) msg).isReadable()) {
-                ReferenceCountUtil.release(msg);
-                promise.trySuccess(); // TODO how to properly handle this?
-                return; // abort handling
-            }
-
-            // no viaversion present, still call fallback handlers
-            if (this.preVia == PreViaState.FALLBACK) {
+            // Netty does not release an outbound message when a handler throws. Track whether we
+            // handed ownership to the next handler (or released it) so failures don't leak it.
+            boolean handled = false;
+            try {
+                boolean needsRecompression = this.maybeRelocateForCompression(ctx, (ByteBuf) msg);
+                ConnectionState connectionState = this.preVia == PreViaState.PRE_VIA ? this.user.getClientEncoderState() : this.user.getEncoderState();
                 this.handleClientBoundPacket(ctx.channel(), this.user, this.player, (ByteBuf) msg,
-                        false, this.user.getClientEncoderState(), true, this.promise);
+                        this.preVia != PreViaState.PRE_VIA, connectionState, this.preVia == PreViaState.PRE_VIA, this.promise);
 
-                // check if the packet got canceled by a client-versioned listener
+                // check if the packet got canceled
                 if (!((ByteBuf) msg).isReadable()) {
+                    handled = true;
                     ReferenceCountUtil.release(msg);
-                    promise.trySuccess();
-                    return;
+                    promise.trySuccess(); // TODO how to properly handle this?
+                    return; // abort handling
+                }
+
+                // no viaversion present, still call fallback handlers
+                if (this.preVia == PreViaState.FALLBACK) {
+                    this.handleClientBoundPacket(ctx.channel(), this.user, this.player, (ByteBuf) msg,
+                            false, this.user.getClientEncoderState(), true, this.promise);
+
+                    // check if the packet got canceled by a client-versioned listener
+                    if (!((ByteBuf) msg).isReadable()) {
+                        handled = true;
+                        ReferenceCountUtil.release(msg);
+                        promise.trySuccess();
+                        return;
+                    }
+                }
+
+                if (needsRecompression) {
+                    PacketHandlerRelocation.compressBuffer(ctx, (ByteBuf) msg);
+                }
+
+                ctx.write(msg, promise);
+                handled = true;
+            } finally {
+                if (!handled) {
+                    ReferenceCountUtil.release(msg);
                 }
             }
-
-            if (needsRecompression) {
-                PacketHandlerRelocation.compressBuffer(ctx, (ByteBuf) msg);
-            }
+            return;
         }
 
         ctx.write(msg, promise);

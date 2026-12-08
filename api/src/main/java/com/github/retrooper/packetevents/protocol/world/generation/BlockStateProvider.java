@@ -23,7 +23,6 @@ import com.github.retrooper.packetevents.protocol.mapper.DeepComparableEntity;
 import com.github.retrooper.packetevents.protocol.mapper.MappedEntity;
 import com.github.retrooper.packetevents.protocol.nbt.NBT;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
-import com.github.retrooper.packetevents.protocol.nbt.NBTString;
 import com.github.retrooper.packetevents.protocol.util.NbtCodec;
 import com.github.retrooper.packetevents.protocol.util.NbtCodecException;
 import com.github.retrooper.packetevents.protocol.util.NbtCodecs;
@@ -32,7 +31,6 @@ import com.github.retrooper.packetevents.protocol.world.generation.provider.Simp
 import com.github.retrooper.packetevents.protocol.world.states.BlockStateCodec;
 import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
-import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
 import org.jspecify.annotations.NullMarked;
 
 /**
@@ -75,35 +73,7 @@ public interface BlockStateProvider extends MappedEntity, CopyableEntity<BlockSt
             return TYPED_CODEC.encode(wrapper, value);
         }
     };
-    NbtCodec<BlockStateProvider> CODEC = new NbtCodec<BlockStateProvider>() {
-        private @MonotonicNonNull NbtCodec<BlockStateProvider> registryCodec;
-
-        // resolve lazily to fix class loading order
-        private NbtCodec<BlockStateProvider> registryCodec() {
-            NbtCodec<BlockStateProvider> codec = this.registryCodec;
-            if (codec == null) {
-                codec = NbtCodecs.forRegistry(BlockStateProviders.getRegistry());
-                this.registryCodec = codec;
-            }
-            return codec;
-        }
-
-        @Override
-        public BlockStateProvider decode(NBT tag, PacketWrapper<?> wrapper) throws NbtCodecException {
-            if (tag instanceof NBTString) {
-                return this.registryCodec().decode(tag, wrapper);
-            }
-            return DIRECT_CODEC.decode(tag, wrapper);
-        }
-
-        @Override
-        public NBT encode(PacketWrapper<?> wrapper, BlockStateProvider value) throws NbtCodecException {
-            if (value.isRegistered()) {
-                return this.registryCodec().encode(wrapper, value);
-            }
-            return DIRECT_CODEC.encode(wrapper, value);
-        }
-    };
+    NbtCodec<BlockStateProvider> CODEC = NbtCodecs.registryOrDirect(DIRECT_CODEC, BlockStateProviders::getRegistry);
 
     BlockStateProviderType<?> getType();
 }

@@ -21,6 +21,7 @@ package com.github.retrooper.packetevents.protocol.particle.type;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
 import com.github.retrooper.packetevents.protocol.particle.data.ParticleBlockStateData;
+import com.github.retrooper.packetevents.protocol.particle.data.ParticleBubbleColumnUpData;
 import com.github.retrooper.packetevents.protocol.particle.data.ParticleColorData;
 import com.github.retrooper.packetevents.protocol.particle.data.ParticleData;
 import com.github.retrooper.packetevents.protocol.particle.data.ParticleDustColorTransitionData;
@@ -34,6 +35,7 @@ import com.github.retrooper.packetevents.protocol.particle.data.ParticleShriekDa
 import com.github.retrooper.packetevents.protocol.particle.data.ParticleSpellData;
 import com.github.retrooper.packetevents.protocol.particle.data.ParticleTrailData;
 import com.github.retrooper.packetevents.protocol.particle.data.ParticleVibrationData;
+import com.github.retrooper.packetevents.protocol.particle.data.ParticleWaterCurrentDownData;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.util.NbtCodec;
 import com.github.retrooper.packetevents.protocol.util.NbtCodecs;
@@ -216,8 +218,12 @@ public final class ParticleTypes {
     public static final ParticleType<ParticleData> SPLASH = define("splash");
     public static final ParticleType<ParticleData> WITCH = define("witch");
     public static final ParticleType<ParticleData> BUBBLE_POP = define("bubble_pop");
-    public static final ParticleType<ParticleData> CURRENT_DOWN = define("current_down");
-    public static final ParticleType<ParticleData> BUBBLE_COLUMN_UP = define("bubble_column_up");
+    public static final ParticleType<ParticleWaterCurrentDownData> CURRENT_DOWN = define("current_down",
+            ParticleWaterCurrentDownData::read, ParticleWaterCurrentDownData::write,
+            ParticleWaterCurrentDownData::decode, ParticleWaterCurrentDownData::encode);
+    public static final ParticleType<ParticleBubbleColumnUpData> BUBBLE_COLUMN_UP = define("bubble_column_up",
+            ParticleBubbleColumnUpData::read, ParticleBubbleColumnUpData::write,
+            ParticleBubbleColumnUpData::decode, ParticleBubbleColumnUpData::encode);
     public static final ParticleType<ParticleData> NAUTILUS = define("nautilus");
     public static final ParticleType<ParticleData> DOLPHIN = define("dolphin");
     public static final ParticleType<ParticleData> CAMPFIRE_COSY_SMOKE = define("campfire_cosy_smoke");
@@ -370,6 +376,11 @@ public final class ParticleTypes {
      * @versions 26.3+
      */
     public static final ParticleType<ParticleData> YELLOW_POPLAR_LEAVES = define("yellow_poplar_leaves");
+
+    /**
+     * @versions 26.4+
+     */
+    public static final ParticleType<ParticleData> FREEZING = define("freezing");
 
     /**
      * Returns an immutable view of the particle types.

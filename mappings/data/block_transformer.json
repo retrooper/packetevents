@@ -2257,5 +2257,1004 @@
       "item_damage_per_use": 1,
       "sound": "minecraft:item.shovel.flatten"
     }
+  ],
+  "minecraft:honeycomb": [
+    {
+      "sound": "minecraft:item.honeycomb.wax_on",
+      "particle": "wax_on",
+      "block_state_provider": {
+        "rules": [
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_copper_block"
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:copper_block",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_exposed_copper"
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:exposed_copper",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_weathered_copper"
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:weathered_copper",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_oxidized_copper"
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:oxidized_copper",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_cut_copper"
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:cut_copper",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_exposed_cut_copper"
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:exposed_cut_copper",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_weathered_cut_copper"
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:weathered_cut_copper",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_oxidized_cut_copper"
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:oxidized_cut_copper",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_cut_copper_slab",
+                "properties": {
+                  "waterlogged": "false",
+                  "type": "bottom"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:cut_copper_slab",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_exposed_cut_copper_slab",
+                "properties": {
+                  "waterlogged": "false",
+                  "type": "bottom"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:exposed_cut_copper_slab",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_weathered_cut_copper_slab",
+                "properties": {
+                  "waterlogged": "false",
+                  "type": "bottom"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:weathered_cut_copper_slab",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_oxidized_cut_copper_slab",
+                "properties": {
+                  "waterlogged": "false",
+                  "type": "bottom"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:oxidized_cut_copper_slab",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_cut_copper_stairs",
+                "properties": {
+                  "waterlogged": "false",
+                  "half": "bottom",
+                  "shape": "straight",
+                  "facing": "north"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:cut_copper_stairs",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_exposed_cut_copper_stairs",
+                "properties": {
+                  "waterlogged": "false",
+                  "half": "bottom",
+                  "shape": "straight",
+                  "facing": "north"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:exposed_cut_copper_stairs",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_weathered_cut_copper_stairs",
+                "properties": {
+                  "waterlogged": "false",
+                  "half": "bottom",
+                  "shape": "straight",
+                  "facing": "north"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:weathered_cut_copper_stairs",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_oxidized_cut_copper_stairs",
+                "properties": {
+                  "waterlogged": "false",
+                  "half": "bottom",
+                  "shape": "straight",
+                  "facing": "north"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:oxidized_cut_copper_stairs",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_chiseled_copper"
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:chiseled_copper",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_exposed_chiseled_copper"
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:exposed_chiseled_copper",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_weathered_chiseled_copper"
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:weathered_chiseled_copper",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_oxidized_chiseled_copper"
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:oxidized_chiseled_copper",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_copper_trapdoor",
+                "properties": {
+                  "waterlogged": "false",
+                  "half": "bottom",
+                  "powered": "false",
+                  "facing": "north",
+                  "open": "false"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:copper_trapdoor",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_exposed_copper_trapdoor",
+                "properties": {
+                  "waterlogged": "false",
+                  "half": "bottom",
+                  "powered": "false",
+                  "facing": "north",
+                  "open": "false"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:exposed_copper_trapdoor",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_weathered_copper_trapdoor",
+                "properties": {
+                  "waterlogged": "false",
+                  "half": "bottom",
+                  "powered": "false",
+                  "facing": "north",
+                  "open": "false"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:weathered_copper_trapdoor",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_oxidized_copper_trapdoor",
+                "properties": {
+                  "waterlogged": "false",
+                  "half": "bottom",
+                  "powered": "false",
+                  "facing": "north",
+                  "open": "false"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:oxidized_copper_trapdoor",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_copper_bars",
+                "properties": {
+                  "east": "false",
+                  "waterlogged": "false",
+                  "south": "false",
+                  "north": "false",
+                  "west": "false"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:copper_bars",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_exposed_copper_bars",
+                "properties": {
+                  "east": "false",
+                  "waterlogged": "false",
+                  "south": "false",
+                  "north": "false",
+                  "west": "false"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:exposed_copper_bars",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_weathered_copper_bars",
+                "properties": {
+                  "east": "false",
+                  "waterlogged": "false",
+                  "south": "false",
+                  "north": "false",
+                  "west": "false"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:weathered_copper_bars",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_oxidized_copper_bars",
+                "properties": {
+                  "east": "false",
+                  "waterlogged": "false",
+                  "south": "false",
+                  "north": "false",
+                  "west": "false"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:oxidized_copper_bars",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_copper_grate",
+                "properties": {
+                  "waterlogged": "false"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:copper_grate",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_exposed_copper_grate",
+                "properties": {
+                  "waterlogged": "false"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:exposed_copper_grate",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_weathered_copper_grate",
+                "properties": {
+                  "waterlogged": "false"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:weathered_copper_grate",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_oxidized_copper_grate",
+                "properties": {
+                  "waterlogged": "false"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:oxidized_copper_grate",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_copper_bulb",
+                "properties": {
+                  "powered": "false",
+                  "lit": "false"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:copper_bulb",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_exposed_copper_bulb",
+                "properties": {
+                  "powered": "false",
+                  "lit": "false"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:exposed_copper_bulb",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_weathered_copper_bulb",
+                "properties": {
+                  "powered": "false",
+                  "lit": "false"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:weathered_copper_bulb",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_oxidized_copper_bulb",
+                "properties": {
+                  "powered": "false",
+                  "lit": "false"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:oxidized_copper_bulb",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_copper_golem_statue",
+                "properties": {
+                  "waterlogged": "false",
+                  "copper_golem_pose": "standing",
+                  "facing": "north"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:copper_golem_statue",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_exposed_copper_golem_statue",
+                "properties": {
+                  "waterlogged": "false",
+                  "copper_golem_pose": "standing",
+                  "facing": "north"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:exposed_copper_golem_statue",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_weathered_copper_golem_statue",
+                "properties": {
+                  "waterlogged": "false",
+                  "copper_golem_pose": "standing",
+                  "facing": "north"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:weathered_copper_golem_statue",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_oxidized_copper_golem_statue",
+                "properties": {
+                  "waterlogged": "false",
+                  "copper_golem_pose": "standing",
+                  "facing": "north"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:oxidized_copper_golem_statue",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_lightning_rod",
+                "properties": {
+                  "waterlogged": "false",
+                  "powered": "false",
+                  "facing": "up"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:lightning_rod",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_exposed_lightning_rod",
+                "properties": {
+                  "waterlogged": "false",
+                  "powered": "false",
+                  "facing": "up"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:exposed_lightning_rod",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_weathered_lightning_rod",
+                "properties": {
+                  "waterlogged": "false",
+                  "powered": "false",
+                  "facing": "up"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:weathered_lightning_rod",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_oxidized_lightning_rod",
+                "properties": {
+                  "waterlogged": "false",
+                  "powered": "false",
+                  "facing": "up"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:oxidized_lightning_rod",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_copper_lantern",
+                "properties": {
+                  "waterlogged": "false",
+                  "hanging": "false"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:copper_lantern",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_exposed_copper_lantern",
+                "properties": {
+                  "waterlogged": "false",
+                  "hanging": "false"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:exposed_copper_lantern",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_weathered_copper_lantern",
+                "properties": {
+                  "waterlogged": "false",
+                  "hanging": "false"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:weathered_copper_lantern",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_oxidized_copper_lantern",
+                "properties": {
+                  "waterlogged": "false",
+                  "hanging": "false"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:oxidized_copper_lantern",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_copper_chain",
+                "properties": {
+                  "waterlogged": "false",
+                  "axis": "y"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:copper_chain",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_exposed_copper_chain",
+                "properties": {
+                  "waterlogged": "false",
+                  "axis": "y"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:exposed_copper_chain",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_weathered_copper_chain",
+                "properties": {
+                  "waterlogged": "false",
+                  "axis": "y"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:weathered_copper_chain",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_oxidized_copper_chain",
+                "properties": {
+                  "waterlogged": "false",
+                  "axis": "y"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:oxidized_copper_chain",
+              "type": "minecraft:matching_blocks"
+            }
+          }
+        ],
+        "type": "minecraft:rule_based"
+      },
+      "item_damage_per_use": 1
+    },
+    {
+      "update_from_neighbors": 0,
+      "transform_type": "copper_chest",
+      "sound": "minecraft:item.honeycomb.wax_on",
+      "particle": "wax_on",
+      "block_state_provider": {
+        "rules": [
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_copper_chest",
+                "properties": {
+                  "waterlogged": "false",
+                  "facing": "north",
+                  "type": "single"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:copper_chest",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_exposed_copper_chest",
+                "properties": {
+                  "waterlogged": "false",
+                  "facing": "north",
+                  "type": "single"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:exposed_copper_chest",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_weathered_copper_chest",
+                "properties": {
+                  "waterlogged": "false",
+                  "facing": "north",
+                  "type": "single"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:weathered_copper_chest",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_oxidized_copper_chest",
+                "properties": {
+                  "waterlogged": "false",
+                  "facing": "north",
+                  "type": "single"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:oxidized_copper_chest",
+              "type": "minecraft:matching_blocks"
+            }
+          }
+        ],
+        "type": "minecraft:rule_based"
+      },
+      "item_damage_per_use": 1
+    },
+    {
+      "update_from_neighbors": 0,
+      "sound": "minecraft:item.honeycomb.wax_on",
+      "particle": "wax_on",
+      "block_state_provider": {
+        "rules": [
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_copper_door",
+                "properties": {
+                  "hinge": "left",
+                  "half": "lower",
+                  "powered": "false",
+                  "facing": "north",
+                  "open": "false"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:copper_door",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_exposed_copper_door",
+                "properties": {
+                  "hinge": "left",
+                  "half": "lower",
+                  "powered": "false",
+                  "facing": "north",
+                  "open": "false"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:exposed_copper_door",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_weathered_copper_door",
+                "properties": {
+                  "hinge": "left",
+                  "half": "lower",
+                  "powered": "false",
+                  "facing": "north",
+                  "open": "false"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:weathered_copper_door",
+              "type": "minecraft:matching_blocks"
+            }
+          },
+          {
+            "then": {
+              "source": {
+                "id": "minecraft:waxed_oxidized_copper_door",
+                "properties": {
+                  "hinge": "left",
+                  "half": "lower",
+                  "powered": "false",
+                  "facing": "north",
+                  "open": "false"
+                }
+              },
+              "type": "minecraft:copy_properties"
+            },
+            "if_true": {
+              "blocks": "minecraft:oxidized_copper_door",
+              "type": "minecraft:matching_blocks"
+            }
+          }
+        ],
+        "type": "minecraft:rule_based"
+      },
+      "item_damage_per_use": 1
+    }
   ]
 }

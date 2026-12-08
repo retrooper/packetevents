@@ -18,11 +18,16 @@
 
 package com.github.retrooper.packetevents.protocol.world.chunk;
 
+import com.github.retrooper.packetevents.protocol.util.CodecNameable;
+import com.github.retrooper.packetevents.protocol.util.NbtCodec;
+import com.github.retrooper.packetevents.protocol.util.NbtCodecs;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import net.kyori.adventure.util.Index;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NullMarked;
 
-public enum HeightmapType {
+@NullMarked
+public enum HeightmapType implements CodecNameable {
 
     WORLD_SURFACE_WG("WORLD_SURFACE_WG", false),
     WORLD_SURFACE("WORLD_SURFACE", true),
@@ -32,6 +37,7 @@ public enum HeightmapType {
     MOTION_BLOCKING_NO_LEAVES("MOTION_BLOCKING_NO_LEAVES", true),
     ;
 
+    public static final NbtCodec<HeightmapType> CODEC = NbtCodecs.forEnum(values());
     public static final Index<String, HeightmapType> SERIALIZATION_KEY_INDEX = Index.create(
             HeightmapType.class, HeightmapType::getSerializationKey);
 
@@ -53,6 +59,11 @@ public enum HeightmapType {
 
     public static void write(PacketWrapper<?> wrapper, HeightmapType type) {
         wrapper.writeEnum(type);
+    }
+
+    @Override
+    public String getCodecName() {
+        return this.serializationKey;
     }
 
     public String getSerializationKey() {

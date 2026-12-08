@@ -26,6 +26,7 @@ import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.util.crypto.MinecraftEncryptionUtil;
 import com.github.retrooper.packetevents.util.crypto.SaltSignature;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 import javax.crypto.SecretKey;
@@ -35,69 +36,121 @@ import java.security.PublicKey;
 import java.util.Optional;
 
 public class WrapperLoginClientEncryptionResponse extends PacketWrapper<WrapperLoginClientEncryptionResponse> {
-    private byte[] encryptedSharedSecret;
-    private byte[] encryptedVerifyToken;
+
+    /**
+     * For 26.4 and newer: client public key bytes
+     * Otherwise: encrypted shared secret
+     */
+    private byte[] keyBytes;
+    /**
+     * For 26.4 and newer: signature bytes
+     * Otherwise: encrypted verification token
+     */
+    private byte[] signatureBytes;
     private SaltSignature saltSignature;
 
     public WrapperLoginClientEncryptionResponse(PacketReceiveEvent event) {
         super(event);
     }
 
-    public WrapperLoginClientEncryptionResponse(ClientVersion clientVersion, byte[] encryptedSharedSecret, byte[] encryptedVerifyToken) {
+    /**
+     * @param keyBytes for 26.4+ client public key bytes, else encrypted shared secret
+     * @param signatureBytes for 26.4+ signature bytes, else encrypted verification token
+     */
+    public WrapperLoginClientEncryptionResponse(ClientVersion clientVersion, byte[] keyBytes, byte[] signatureBytes) {
         super(PacketType.Login.Client.ENCRYPTION_RESPONSE.getId(), clientVersion);
-        this.encryptedSharedSecret = encryptedSharedSecret;
-        this.encryptedVerifyToken = encryptedVerifyToken;
+        this.keyBytes = keyBytes;
+        this.signatureBytes = signatureBytes;
     }
 
+    @ApiStatus.Obsolete
     public WrapperLoginClientEncryptionResponse(ClientVersion clientVersion, SaltSignature saltSignature) {
         super(PacketType.Login.Client.ENCRYPTION_RESPONSE.getId(), clientVersion);
         this.saltSignature = saltSignature;
     }
 
+    /**
+     * @param keyBytes for 26.4+ client public key bytes, else encrypted shared secret
+     * @param signatureBytes for 26.4+ signature bytes, else encrypted verification token
+     */
+    public WrapperLoginClientEncryptionResponse(byte[] keyBytes, byte[] signatureBytes) {
+        super(PacketType.Login.Client.ENCRYPTION_RESPONSE.getId());
+        this.keyBytes = keyBytes;
+        this.signatureBytes = signatureBytes;
+    }
+
+    /**
+     * @versions 26.4+
+     */
+    public WrapperLoginClientEncryptionResponse(PublicKey clientKey, byte[] signature) {
+        this(clientKey.getEncoded(), signature);
+    }
+
     @Override
     public void read() {
-        this.encryptedSharedSecret = readByteArray(ByteBufHelper.readableBytes(buffer));
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19)
-                && serverVersion.isOlderThanOrEquals(ServerVersion.V_1_19_2)
-                && !readBoolean()) {
-            saltSignature = readSaltSignature();
+        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_26_4)) {
+            this.keyBytes = this.readByteArray(384);
+            this.signatureBytes = this.readByteArrayOfSize(32);
+            return;
+        }
+        this.keyBytes = this.readByteArray(ByteBufHelper.readableBytes(this.buffer));
+        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19)
+                && this.serverVersion.isOlderThanOrEquals(ServerVersion.V_1_19_2)
+                && !this.readBoolean()) {
+            this.saltSignature = this.readSaltSignature();
         } else {
-            encryptedVerifyToken = readByteArray();
+            this.signatureBytes = this.readByteArray();
         }
     }
 
     @Override
     public void write() {
-        writeByteArray(encryptedSharedSecret);
+        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_26_4)) {
+            this.writeByteArray(this.keyBytes);
+            this.writeByteArrayOfSize(this.signatureBytes);
+            return;
+        }
+        this.writeByteArray(this.keyBytes);
 
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19)
-                && serverVersion.isOlderThanOrEquals(ServerVersion.V_1_19_2)) {
-            writeBoolean(saltSignature == null);
-            if(saltSignature != null) {
-                writeSaltSignature(saltSignature);
+        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19)
+                && this.serverVersion.isOlderThanOrEquals(ServerVersion.V_1_19_2)) {
+            this.writeBoolean(this.saltSignature == null);
+            if (this.saltSignature != null) {
+                this.writeSaltSignature(this.saltSignature);
             } else {
-                writeByteArray(encryptedVerifyToken);
+                this.writeByteArray(this.signatureBytes);
             }
         } else {
-            writeByteArray(encryptedVerifyToken);
+            this.writeByteArray(this.signatureBytes);
         }
     }
 
     @Override
     public void copy(WrapperLoginClientEncryptionResponse wrapper) {
-        this.encryptedSharedSecret = wrapper.encryptedSharedSecret;
-        this.encryptedVerifyToken = wrapper.encryptedVerifyToken;
+        this.keyBytes = wrapper.keyBytes;
+        this.signatureBytes = wrapper.signatureBytes;
         this.saltSignature = wrapper.saltSignature;
     }
 
+    /**
+     * @versions -26.3
+     */
     public byte[] getEncryptedSharedSecret() {
-        return this.encryptedSharedSecret;
+        return this.keyBytes;
     }
 
+    /**
+     * @versions -26.3
+     */
     public void setEncryptedSharedSecret(byte[] encryptedSharedSecret) {
-        this.encryptedSharedSecret = encryptedSharedSecret;
+        this.keyBytes = encryptedSharedSecret;
     }
 
+    /**
+     * @deprecated {@link MinecraftEncryptionUtil} is deprecated
+     * @versions -26.3
+     */
+    @Deprecated
     public SecretKey getSecretKey(PrivateKey key) {
         byte[] data = getEncryptedSharedSecret();
         byte[] decryptedData = MinecraftEncryptionUtil.decrypt(key.getAlgorithm(), key, data);
@@ -108,17 +161,27 @@ public class WrapperLoginClientEncryptionResponse extends PacketWrapper<WrapperL
         }
     }
 
-    //TODO: Confirm is this is correct
+    /**
+     * @deprecated {@link MinecraftEncryptionUtil} is deprecated
+     * @versions -26.3
+     */
+    @Deprecated
     public void setSharedKey(SecretKey key, PublicKey publicKey) {
-        this.encryptedSharedSecret = MinecraftEncryptionUtil.encrypt(publicKey.getAlgorithm(), publicKey, key.getEncoded());
+        this.keyBytes = MinecraftEncryptionUtil.encrypt(publicKey.getAlgorithm(), publicKey, key.getEncoded());
     }
 
+    /**
+     * @versions -26.3
+     */
     public Optional<byte[]> getEncryptedVerifyToken() {
-        return Optional.ofNullable(this.encryptedVerifyToken);
+        return Optional.ofNullable(this.signatureBytes);
     }
 
+    /**
+     * @versions -26.3
+     */
     public void setEncryptedVerifyToken(byte[] encryptedVerifyToken) {
-        this.encryptedVerifyToken = encryptedVerifyToken;
+        this.signatureBytes = encryptedVerifyToken;
     }
 
     public Optional<SaltSignature> getSaltSignature() {
@@ -127,5 +190,33 @@ public class WrapperLoginClientEncryptionResponse extends PacketWrapper<WrapperL
 
     public void setSaltSignature(@Nullable SaltSignature saltSignature) {
         this.saltSignature = saltSignature;
+    }
+
+    /**
+     * @versions 26.4+
+     */
+    public byte[] getClientKeyBytes() {
+        return this.keyBytes;
+    }
+
+    /**
+     * @versions 26.4+
+     */
+    public void setClientKeyBytes(byte[] clientKeyBytes) {
+        this.keyBytes = clientKeyBytes;
+    }
+
+    /**
+     * @versions 26.4+
+     */
+    public byte[] getSignature() {
+        return this.signatureBytes;
+    }
+
+    /**
+     * @versions 26.4+
+     */
+    public void setSignature(byte[] signature) {
+        this.signatureBytes = signature;
     }
 }

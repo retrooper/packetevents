@@ -2580,6 +2580,118 @@ public final class ItemTypes {
     @Deprecated
     public static final ItemType POTTERY_SHARD_SKULL = builder("POTTERY_SHARD_SKULL").setMaxAmount(64).build();
 
+    /**
+     * @versions 26.4+
+     */
+    public static final ItemType CALCITE_PILLAR = builder("calcite_pillar").setMaxAmount(64).setPlacedType(StateTypes.CALCITE_PILLAR).build();
+    /**
+     * @versions 26.4+
+     */
+    public static final ItemType CALCITE_SLAB = builder("calcite_slab").setMaxAmount(64).setPlacedType(StateTypes.CALCITE_SLAB).build();
+    /**
+     * @versions 26.4+
+     */
+    public static final ItemType CALCITE_STAIRS = builder("calcite_stairs").setMaxAmount(64).setPlacedType(StateTypes.CALCITE_STAIRS).build();
+    /**
+     * @versions 26.4+
+     */
+    public static final ItemType CALCITE_WALL = builder("calcite_wall").setMaxAmount(64).setPlacedType(StateTypes.CALCITE_WALL).build();
+    /**
+     * @versions 26.4+
+     */
+    public static final ItemType POLISHED_CALCITE = builder("polished_calcite").setMaxAmount(64).setPlacedType(StateTypes.POLISHED_CALCITE).build();
+    /**
+     * @versions 26.4+
+     */
+    public static final ItemType POLISHED_CALCITE_SLAB = builder("polished_calcite_slab").setMaxAmount(64).setPlacedType(StateTypes.POLISHED_CALCITE_SLAB).build();
+    /**
+     * @versions 26.4+
+     */
+    public static final ItemType POLISHED_CALCITE_STAIRS = builder("polished_calcite_stairs").setMaxAmount(64).setPlacedType(StateTypes.POLISHED_CALCITE_STAIRS).build();
+    /**
+     * @versions 26.4+
+     */
+    public static final ItemType POLISHED_CALCITE_WALL = builder("polished_calcite_wall").setMaxAmount(64).setPlacedType(StateTypes.POLISHED_CALCITE_WALL).build();
+    /**
+     * @versions 26.4+
+     */
+    public static final ItemType POLISHED_CALCITE_BRICKS = builder("polished_calcite_bricks").setMaxAmount(64).setPlacedType(StateTypes.POLISHED_CALCITE_BRICKS).build();
+    /**
+     * @versions 26.4+
+     */
+    public static final ItemType POLISHED_CALCITE_BRICK_SLAB = builder("polished_calcite_brick_slab").setMaxAmount(64).setPlacedType(StateTypes.POLISHED_CALCITE_BRICK_SLAB).build();
+    /**
+     * @versions 26.4+
+     */
+    public static final ItemType POLISHED_CALCITE_BRICK_STAIRS = builder("polished_calcite_brick_stairs").setMaxAmount(64).setPlacedType(StateTypes.POLISHED_CALCITE_BRICK_STAIRS).build();
+    /**
+     * @versions 26.4+
+     */
+    public static final ItemType POLISHED_CALCITE_BRICK_WALL = builder("polished_calcite_brick_wall").setMaxAmount(64).setPlacedType(StateTypes.POLISHED_CALCITE_BRICK_WALL).build();
+    /**
+     * @versions 26.4+
+     */
+    public static final ItemType SNOW_BRICKS = builder("snow_bricks").setMaxAmount(64).setPlacedType(StateTypes.SNOW_BRICKS).build();
+    /**
+     * @versions 26.4+
+     */
+    public static final ItemType SNOW_BRICK_STAIRS = builder("snow_brick_stairs").setMaxAmount(64).setPlacedType(StateTypes.SNOW_BRICK_STAIRS).build();
+    /**
+     * @versions 26.4+
+     */
+    public static final ItemType SNOW_BRICK_SLAB = builder("snow_brick_slab").setMaxAmount(64).setPlacedType(StateTypes.SNOW_BRICK_SLAB).build();
+    /**
+     * @versions 26.4+
+     */
+    public static final ItemType SNOW_BRICK_WALL = builder("snow_brick_wall").setMaxAmount(64).setPlacedType(StateTypes.SNOW_BRICK_WALL).build();
+    /**
+     * @versions 26.4+
+     */
+    public static final ItemType CHISELED_SOULSHALE = builder("chiseled_soulshale").setMaxAmount(64).setPlacedType(StateTypes.CHISELED_SOULSHALE).build();
+    /**
+     * @versions 26.4+
+     */
+    public static final ItemType PACKED_ICE_BRICKS = builder("packed_ice_bricks").setMaxAmount(64).setPlacedType(StateTypes.PACKED_ICE_BRICKS).build();
+    /**
+     * @versions 26.4+
+     */
+    public static final ItemType PACKED_ICE_BRICK_SLAB = builder("packed_ice_brick_slab").setMaxAmount(64).setPlacedType(StateTypes.PACKED_ICE_BRICK_SLAB).build();
+    /**
+     * @versions 26.4+
+     */
+    public static final ItemType PACKED_ICE_BRICK_STAIRS = builder("packed_ice_brick_stairs").setMaxAmount(64).setPlacedType(StateTypes.PACKED_ICE_BRICK_STAIRS).build();
+    /**
+     * @versions 26.4+
+     */
+    public static final ItemType PACKED_ICE_BRICK_WALL = builder("packed_ice_brick_wall").setMaxAmount(64).setPlacedType(StateTypes.PACKED_ICE_BRICK_WALL).build();
+    /**
+     * @versions 26.4+
+     */
+    public static final ItemType CHISELED_PACKED_ICE = builder("chiseled_packed_ice").setMaxAmount(64).setPlacedType(StateTypes.CHISELED_PACKED_ICE).build();
+    /**
+     * @versions 26.4+
+     */
+    public static final ItemType BRITTLE_ICE = builder("brittle_ice").setMaxAmount(64).setPlacedType(StateTypes.BRITTLE_ICE).build();
+    /**
+     * @versions 26.4+
+     */
+    public static final ItemType ICE_BALL = builder("ice_ball").setMaxAmount(16).build();
+    /**
+     * @versions 26.4+
+     */
+    public static final ItemType FROSTBITE_SPAWN_EGG = builder("frostbite_spawn_egg").setMaxAmount(64).build();
+    /**
+     * @versions 26.4+
+     */
+    public static final ItemType MUSIC_DISC_FLURRY = builder("music_disc_flurry").setMaxAmount(1).setAttributes(ItemAttribute.MUSIC_DISC).build();
+    /**
+     * @versions 26.4+
+     */
+    public static final ItemType ICE_CRYSTAL = builder("ice_crystal").setMaxAmount(64).setPlacedType(StateTypes.ICE_CRYSTAL).build();
+    /**
+     * @versions 26.4+
+     */
+    public static final ItemType ICICLE = builder("icicle").setMaxAmount(64).setPlacedType(StateTypes.ICICLE).build();
     // </editor-fold>
 
     private ItemTypes() {
@@ -2689,7 +2801,7 @@ public final class ItemTypes {
                 ClientVersion.V_1_20_5, ClientVersion.V_1_21, ClientVersion.V_1_21_2,
                 ClientVersion.V_1_21_4, ClientVersion.V_1_21_5, ClientVersion.V_1_21_6,
                 ClientVersion.V_1_21_7, ClientVersion.V_1_21_9, ClientVersion.V_1_21_11,
-                ClientVersion.V_26_1, ClientVersion.V_26_2, ClientVersion.V_26_3,
+                ClientVersion.V_26_1, ClientVersion.V_26_2, ClientVersion.V_26_3, ClientVersion.V_26_4,
         };
         for (ClientVersion version : versions) {
             parseAllComponents(version);
