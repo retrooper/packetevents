@@ -436,14 +436,20 @@ public final class SequentialNBTReader implements NBTReader<NBT, DataInputStream
                     ((Skippable) lastRead).skip();
                 }
 
+                byte typeId = DefaultNBTSerializer.INSTANCE.typeToId.get(listType).byteValue();
+                if (!hasNext()) {
+                    return new byte[]{9, typeId, 0, 0, 0, 0};
+                }
+
                 try (ByteArrayOutputStream bytes = new ByteArrayOutputStream();
                      DataOutputStream out = new DataOutputStream(bytes)) {
                     out.writeByte(9); // list tag
-                    out.writeByte(DefaultNBTSerializer.INSTANCE.typeToId.get(listType));
+                    out.writeByte(typeId);
                     out.writeInt(remaining);
 
+                    TagBinaryReader reader = TAG_BINARY_READERS.get(listType);
                     for (int i = 0; i < remaining; i++) {
-                        out.write(TAG_BINARY_READERS.get(listType).read(limiter, stream));
+                        out.write(reader.read(limiter, stream));
                     }
 
                     remaining = 0;
