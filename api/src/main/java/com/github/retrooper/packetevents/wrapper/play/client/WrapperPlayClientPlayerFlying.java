@@ -84,9 +84,14 @@ public class WrapperPlayClientPlayerFlying extends PacketWrapper<WrapperPlayClie
             pitch = readFloat();
         }
         location = new Location(position, yaw, pitch);
-        byte flags = this.readByte();
-        this.onGround = (flags & 0b01) == 0b01;
-        this.horizontalCollision = (flags & 0b10) == 0b10;
+        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
+            byte flags = this.readByte();
+            this.onGround = (flags & 0b01) == 0b01;
+            this.horizontalCollision = (flags & 0b10) == 0b10;
+        } else {
+            this.onGround = this.readBoolean();
+            this.horizontalCollision = false;
+        }
     }
 
     @Override
@@ -104,7 +109,11 @@ public class WrapperPlayClientPlayerFlying extends PacketWrapper<WrapperPlayClie
             writeFloat(location.getYaw());
             writeFloat(location.getPitch());
         }
-        this.writeByte((this.onGround ? 0b01 : 0b00) | (this.horizontalCollision ? 0b10 : 0b00));
+        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
+            this.writeByte((this.onGround ? 0b01 : 0b00) | (this.horizontalCollision ? 0b10 : 0b00));
+        } else {
+            this.writeBoolean(this.onGround);
+        }
     }
 
     @Override
