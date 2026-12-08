@@ -22,6 +22,7 @@ Thanks to all contributors who helped make this release possible:
 - @booky10
 - @bridgelol
 - @caoli5288
+- @carlodrift
 - @coolomet
 - @Cyramek
 - @danielmillar
