@@ -104,8 +104,9 @@ public class WrapperPlayClientEditBook extends PacketWrapper<WrapperPlayClientEd
             int pageCharLimit = modernLimits ? PAGE_MAX_CHARS : PAGE_MAX_CHARS_LEGACY;
 
             this.writeVarInt(this.slot);
-            this.writeVarInt(this.pages.size());
-            for (String page : this.pages) {
+            List<String> pages = this.pages != null ? this.pages : new ArrayList<>();
+            this.writeVarInt(pages.size());
+            for (String page : pages) {
                 this.writeString(page, pageCharLimit);
             }
             this.writeOptional(this.title, (writer, innerTitle) -> {
@@ -114,7 +115,7 @@ public class WrapperPlayClientEditBook extends PacketWrapper<WrapperPlayClientEd
             });
         } else {
             writeItemStack(itemStack);
-            writeBoolean(signing);
+            writeBoolean(signing != null && signing);
             writeVarInt(slot);
         }
     }
