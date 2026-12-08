@@ -43,18 +43,7 @@ public final class DispenseBehaviorTypes {
     }
 
     private static DispenseBehaviorType<UnitDispenseBehavior> defineUnit(String name) {
-        return define(name, new NbtMapCodec<UnitDispenseBehavior>() {
-            @Override
-            public UnitDispenseBehavior decode(NBTCompound tag, PacketWrapper<?> wrapper) throws NbtCodecException {
-                DispenseBehaviorType<?> type = tag.getOrThrow("type", DispenseBehaviorType.CODEC, wrapper);
-                return new UnitDispenseBehavior(type);
-            }
-
-            @Override
-            public void encode(NBTCompound tag, PacketWrapper<?> wrapper, UnitDispenseBehavior value) throws NbtCodecException {
-                // NO-OP
-            }
-        });
+        return REGISTRY.define(name, UnitDispenseBehaviorType::new);
     }
 
     public static VersionedRegistry<DispenseBehaviorType<?>> getRegistry() {

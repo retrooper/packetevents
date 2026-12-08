@@ -174,14 +174,14 @@ public class WrapperLoginClientEncryptionResponse extends PacketWrapper<WrapperL
      * @versions -26.3
      */
     public Optional<byte[]> getEncryptedVerifyToken() {
-        return Optional.ofNullable(this.keyBytes);
+        return Optional.ofNullable(this.signatureBytes);
     }
 
     /**
      * @versions -26.3
      */
     public void setEncryptedVerifyToken(byte[] encryptedVerifyToken) {
-        this.keyBytes = encryptedVerifyToken;
+        this.signatureBytes = encryptedVerifyToken;
     }
 
     public Optional<SaltSignature> getSaltSignature() {

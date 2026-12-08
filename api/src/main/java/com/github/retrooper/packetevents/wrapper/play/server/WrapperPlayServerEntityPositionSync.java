@@ -74,6 +74,7 @@ public class WrapperPlayServerEntityPositionSync extends PacketWrapper<WrapperPl
         // minimal backward compat
         this.position = new LinearPositionPath(values.getPosition());
         this.yRot = values.getYaw();
+        this.yHeadRot = this.yRot;
         this.xRot = values.getPitch();
     }
 
