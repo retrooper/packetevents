@@ -445,7 +445,7 @@ public final class EntityTypes {
     /**
      * @versions 26.4+
      */
-    public static final EntityType FROSTBITE = define("frostbite", ABSTRACT_MONSTER);
+    public static final EntityType FROSTBITE = define("frostbite", ZOMBIE);
     /**
      * @versions 26.4+
      */

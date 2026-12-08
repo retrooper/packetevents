@@ -1308,11 +1308,7 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
                     SuggestionType type = this.readMappedEntity(SuggestionTypes.getRegistry());
                     suggestionType = type.getName();
                     if (SuggestionTypes.LITERAL.equals(type)) {
-                        int valueCount = this.readVarInt();
-                        suggestionValues = new ArrayList<>(valueCount);
-                        for (int i = 0; i < valueCount; i++) {
-                            suggestionValues.add(this.readString());
-                        }
+                        suggestionValues = this.readList(PacketWrapper::readString);
                     }
                 } else {
                     suggestionType = this.readIdentifier();
@@ -1356,10 +1352,7 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
                 this.writeMappedEntity(type);
                 if (SuggestionTypes.LITERAL.equals(type)) {
                     List<String> values = node.getSuggestionValues().orElse(Collections.emptyList());
-                    this.writeVarInt(values.size());
-                    for (String value : values) {
-                        this.writeString(value);
-                    }
+                    this.writeList(values, PacketWrapper::writeString);
                 }
             } else {
                 this.writeIdentifier(suggestionType);

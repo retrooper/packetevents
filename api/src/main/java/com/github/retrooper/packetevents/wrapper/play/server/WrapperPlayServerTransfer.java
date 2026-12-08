@@ -59,6 +59,8 @@ public class WrapperPlayServerTransfer extends PacketWrapper<WrapperPlayServerTr
         this.port = this.readVarInt();
         if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_26_4)) {
             this.properties = this.readMap(PacketWrapper::readString, PacketWrapper::readString);
+        } else {
+            this.properties = new HashMap<>();
         }
     }
 

@@ -218,13 +218,13 @@ public class WrapperLoginServerLoginSuccess extends PacketWrapper<WrapperLoginSe
      * @versions 26.4+
      */
     public boolean isEncryptionEnabled() {
-        return (this.options & 0x1) != 0;
+        return (this.options & WrapperLoginServerApplyOptions.FLAG_ENCRYPTION) != 0;
     }
 
     /**
      * @versions 26.4+
      */
     public boolean isCompressionEnabled() {
-        return (this.options & 0x2) != 0;
+        return (this.options & WrapperLoginServerApplyOptions.FLAG_COMPRESSION) != 0;
     }
 }

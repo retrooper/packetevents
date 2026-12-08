@@ -15,6 +15,7 @@ Documentation: https://docs.packetevents.com/ \
 Javadoc: https://javadocs.packetevents.com/
 
 Thanks to all contributors who helped make this release possible:
+- @AbhigyaKrishna
 - @aidanvalero
 - @Axionize
 - @Beaness

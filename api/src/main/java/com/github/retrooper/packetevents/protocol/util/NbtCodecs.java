@@ -393,7 +393,7 @@ public final class NbtCodecs {
         };
     }
 
-    public static <T> NbtCodec<T> deferred(Supplier<NbtCodec<T>> delegate) {
+    public static <T> NbtCodec<T> lazy(Supplier<NbtCodec<T>> delegate) {
         return new NbtCodec<T>() {
             private @MonotonicNonNull NbtCodec<T> value;
 
@@ -419,7 +419,7 @@ public final class NbtCodecs {
     }
 
     public static <T extends MappedEntity> NbtCodec<T> forRegistry(Supplier<IRegistry<T>> registry) {
-        return deferred(() -> forRegistry(registry.get()));
+        return lazy(() -> forRegistry(registry.get()));
     }
 
     public static <T extends MappedEntity> NbtCodec<T> registryOrDirect(NbtCodec<T> direct, Supplier<IRegistry<T>> registry) {
