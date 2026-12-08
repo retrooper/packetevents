@@ -20,14 +20,12 @@ package com.github.retrooper.compression.strategy.dir
 
 import com.github.retrooper.compression.strategy.CompressionStrategy
 import java.nio.file.Path
-import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.walk
 
 abstract class DirCompressionStrategy(
     private val strategy: CompressionStrategy
 ) : CompressionStrategy {
 
-    @OptIn(ExperimentalPathApi::class)
     override fun compress(from: Path, to: Path) {
         from.walk().forEach {
             val relativePath = from.relativize(it).toString()

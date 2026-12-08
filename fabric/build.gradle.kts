@@ -48,6 +48,7 @@ configure<ModPublishExtension> {
 
 tasks {
     register<ServerProductionRunTask>("prodServer") {
+        description = "Run Fabric server"
         // always run this task if asked to
         outputs.upToDateWhen { false }
 
