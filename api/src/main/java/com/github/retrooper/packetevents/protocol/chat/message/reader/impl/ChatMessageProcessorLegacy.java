@@ -41,10 +41,8 @@ public class ChatMessageProcessorLegacy implements ChatMessageProcessor {
     @Override
     public void writeChatMessage(@NotNull PacketWrapper<?> wrapper, @NotNull ChatMessage data) {
         if (data.getType() == ChatTypes.GAME_INFO) {
-            String legacyChatContent = LegacyComponentSerializer.legacySection().serialize(data.getChatContent());
-            JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("text", legacyChatContent);
-            wrapper.writeString(jsonObject.toString(), wrapper.getMaxMessageLength());
+            String legacyChatContent = wrapper.getSerializers().asLegacy(data.getChatContent());
+            wrapper.writeString("{\"text\":\"" + legacyChatContent + "\"}", wrapper.getMaxMessageLength());
         } else {
             wrapper.writeComponent(data.getChatContent());
         }
