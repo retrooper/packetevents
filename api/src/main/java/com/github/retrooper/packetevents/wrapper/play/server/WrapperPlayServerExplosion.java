@@ -195,8 +195,8 @@ public class WrapperPlayServerExplosion extends PacketWrapper<WrapperPlayServerE
                 this.blockCount = this.readInt();
             }
             if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_26_4)) {
-                this.particle = this.readBoolean() ? Particle.read(this) : null;
-                this.explosionSound = this.readBoolean() ? Sound.read(this) : null;
+                this.particle = this.readOptional(Particle::read);
+                this.explosionSound = this.readOptional(Sound::read);
                 this.blockParticles = WeightedList.read(this, ParticleInfo::read);
             } else {
                 this.knockback = this.readOptional(Vector3d::read);
