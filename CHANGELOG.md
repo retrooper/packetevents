@@ -5,7 +5,7 @@
 This release includes mainly pre-via packet listeners (only on Paper/Spigot for now) and support for Minecraft 26.4. \
 It also includes various minor bug fixes and security-related improvements, we recommend everyone to upgrade to this release as soon as possible.
 
-Recent donors: **TODO**\
+Recent donors: **@PebbleHost**\
 If you intend on donating and do not wish to be mentioned, please add such a note on your donation.
 
 # Announcement 📢
@@ -47,6 +47,7 @@ Thanks to all contributors who helped make this release possible:
 
 * Add support for 26.4 ([#1643](https://github.com/retrooper/packetevents/pull/1643))
 * Implement pre-via packet listeners for Paper/Spigot ([#1446](https://github.com/retrooper/packetevents/pull/1446))
+* Fix sequential NBT list binary serialization ([#1622](https://github.com/retrooper/packetevents/pull/1622))
 * Avoid integer overflow in NBT size limits ([#1623](https://github.com/retrooper/packetevents/pull/1623))
 * Bound collection lengths read off the wire before allocating ([#1600](https://github.com/retrooper/packetevents/pull/1600))
 * Fix WrapperPlayServerDeleteChat wire format for 1.19.3+ (MessageSignature.Packed) ([#1651](https://github.com/retrooper/packetevents/pull/1651))
