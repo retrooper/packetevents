@@ -103,7 +103,7 @@ public class PatchableComponentMap implements IComponentMap {
         int absentCount = wrapper.readVarInt();
         int totalCount = presentCount + absentCount;
         if (presentCount == 0 && absentCount == 0) {
-            return new PatchableComponentMap(base);
+            return new PatchableComponentMap(base, wrapper.getRegistryHolder());
         }
 
         if (presentCount < 0 || absentCount < 0) {
@@ -240,7 +240,7 @@ public class PatchableComponentMap implements IComponentMap {
     @Override
     public PatchableComponentMap withRegistries(IRegistryHolder registries) {
         if (this.registries != registries) {
-            return new PatchableComponentMap(this.base, this.patches, this.registries);
+            return new PatchableComponentMap(this.base, this.patches, registries);
         }
         return this;
     }
