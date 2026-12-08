@@ -65,6 +65,7 @@ import com.github.retrooper.packetevents.protocol.chat.SuggestionType;
 import com.github.retrooper.packetevents.protocol.chat.SuggestionTypes;
 import com.github.retrooper.packetevents.protocol.chat.filter.FilterMask;
 import com.github.retrooper.packetevents.protocol.chat.filter.FilterMaskType;
+import com.github.retrooper.packetevents.protocol.component.ComponentType;
 import com.github.retrooper.packetevents.protocol.entity.data.EntityData;
 import com.github.retrooper.packetevents.protocol.entity.data.EntityDataType;
 import com.github.retrooper.packetevents.protocol.entity.data.EntityDataTypes;
@@ -148,10 +149,12 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
     @Nullable
     protected User user;
     protected IRegistryHolder registries = GlobalRegistryHolder.INSTANCE;
+    private byte componentDepth;
 
     private static final int MODERN_MESSAGE_LENGTH = 262144;
     private static final int LEGACY_MESSAGE_LENGTH = 32767;
     private static final int MAX_INITIAL_COLLECTION_CAPACITY = 1024;
+    private static final byte MAX_COMPONENT_DEPTH = 16;
 
     public PacketWrapper(ClientVersion clientVersion, ServerVersion serverVersion, int packetID) {
         if (packetID == -1) {
@@ -618,6 +621,20 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
     public void writeComponentJSON(String json) {
         // needs to be converted to nbt as of 1.20.3
         this.writeComponent(this.getSerializers().fromJson(json));
+    }
+
+    @ApiStatus.Internal
+    public <V> V readComponentValue(ComponentType<V> type) {
+        if (this.componentDepth >= MAX_COMPONENT_DEPTH) {
+            throw new IllegalStateException("Component depth limit reached ("
+                    + this.componentDepth + "/" + MAX_COMPONENT_DEPTH + ")");
+        }
+        this.componentDepth++;
+        try {
+            return type.read(this);
+        } finally {
+            this.componentDepth--;
+        }
     }
 
     public Component readComponent() {

@@ -131,7 +131,7 @@ public class PatchableComponentMap implements IComponentMap {
                 expectedReaderIndex = -1;
             }
             // read component value
-            Object value = type.read(wrapper);
+            Object value = wrapper.readComponentValue(type);
             // if this component is length-prefixed, verify the reader index changed to the expected value
             if (expectedReaderIndex != -1) {
                 int readerIndex = ByteBufHelper.readerIndex(wrapper.buffer);
