@@ -2,17 +2,15 @@
 
 ## Supported Versions
 
-We only support the latest v2 version, which will be continuously updated
-to fix issues, bugs, and compatibility problems.
+We only support the latest version of PacketEvents, which will continue to be updated
+to address issues, bugs, and compatibility problems.
 
 ## Reporting a Vulnerability
 
-If you have a bug report which is not security-related and not critical, please open a public issue via the [Issues page](https://github.com/retrooper/packetevents/issues).
+If you have a bug report that is not security-related and not critical, please open a public issue via the [Issues page](https://github.com/retrooper/packetevents/issues).
 
 Report security-related or other critical issues via email to
-[security@packetevents.com](mailto:security@packetevents.com). We accept both issue reports and .patch files.
-If you want attribution once a fix is published, please also include the git
-author username and email which should be used.
+[security@packetevents.com](mailto:security@packetevents.com). We accept both issue reports and ``.patch`` files.
+If you want attribution when a fix is published, please also include the Git author username and email address to be used.
 
-Please do not hook up an AI agent/similar which spams this email with security
-flaws without asking the maintainers - if we'd want to use one to check for security-related problems, we'd do it ourselves.
+Please do not set up an AI agent or similar tool that spams this email address with reports of security flaws without first asking the maintainers. If we wanted to use one to check for security-related issues, we would do so ourselves.
