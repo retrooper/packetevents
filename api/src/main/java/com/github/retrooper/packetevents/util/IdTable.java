@@ -116,7 +116,7 @@ public final class IdTable<T> {
             return null;
         }
         Object[] arr = table[index];
-        return arr != null && id >= -1 && id < arr.length ? (T) arr[id + 1] : null;
+        return arr != null && id >= -1 && id + 1 < arr.length ? (T) arr[id + 1] : null;
     }
 
     public boolean isMutable() {
