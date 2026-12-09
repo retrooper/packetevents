@@ -32,6 +32,7 @@ import com.github.retrooper.packetevents.protocol.world.dimension.DimensionTypeR
 import com.github.retrooper.packetevents.protocol.world.dimension.DimensionTypes;
 import com.github.retrooper.packetevents.util.mappings.IRegistry;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -40,19 +41,25 @@ import java.util.Optional;
 
 import static com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerRespawn.FALLBACK_SEA_LEVEL;
 
+/**
+ * Mojang name: ClientboundLoginPacket
+ */
 public class WrapperPlayServerJoinGame extends PacketWrapper<WrapperPlayServerJoinGame> {
+
     private int entityID;
     private boolean hardcore;
     private GameMode gameMode;
 
-    @Nullable
-    private GameMode previousGameMode;
+    private @Nullable GameMode previousGameMode;
 
     private List<String> worldNames;
     private NBTCompound dimensionCodec;
     private DimensionTypeRef dimensionTypeRef;
     private Difficulty difficulty;
     private String worldName;
+    /**
+     * @versions -26.3
+     */
     private long hashedSeed;
     private int maxPlayers;
     private int viewDistance;
@@ -60,6 +67,9 @@ public class WrapperPlayServerJoinGame extends PacketWrapper<WrapperPlayServerJo
     private boolean reducedDebugInfo;
     private boolean enableRespawnScreen;
     private boolean limitedCrafting;
+    /**
+     * @versions -26.3
+     */
     private boolean isDebug;
     private boolean isFlat;
     private WorldBlockPosition lastDeathPosition;
@@ -347,11 +357,20 @@ public class WrapperPlayServerJoinGame extends PacketWrapper<WrapperPlayServerJo
                 limitedCrafting = readBoolean();
                 this.dimensionTypeRef = DimensionTypeRef.read(this);
                 worldName = readString();
-                hashedSeed = readLong();
+                if (this.serverVersion.isOlderThan(ServerVersion.V_26_4)) {
+                    hashedSeed = readLong();
+                }
                 gameMode = readGameMode();
-                previousGameMode = readGameMode();
+                if (this.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_3)) {
+                    int modeId = this.readVarInt();
+                    this.previousGameMode = modeId == 0 ? null : GameMode.getById(modeId - 1);
+                } else {
+                    this.previousGameMode = this.readGameMode();
+                }
             }
-            isDebug = readBoolean();
+            if (this.serverVersion.isOlderThan(ServerVersion.V_26_4)) {
+                isDebug = readBoolean();
+            }
             isFlat = readBoolean();
         } else {
             maxPlayers = readUnsignedByte();
@@ -408,10 +427,10 @@ public class WrapperPlayServerJoinGame extends PacketWrapper<WrapperPlayServerJo
             writeByte(gameModeId);
         }
         if (v1_16) {
-            if (previousGameMode == null) {
-                previousGameMode = gameMode;
-            }
             if (!v1_20_2) {
+                if (previousGameMode == null) {
+                    previousGameMode = gameMode;
+                }
                 writeGameMode(previousGameMode);
             }
             writeVarInt(worldNames.size());
@@ -447,11 +466,19 @@ public class WrapperPlayServerJoinGame extends PacketWrapper<WrapperPlayServerJo
                 writeBoolean(limitedCrafting);
                 DimensionTypeRef.write(this, this.dimensionTypeRef);
                 writeString(worldName);
-                writeLong(hashedSeed);
+                if (this.serverVersion.isOlderThan(ServerVersion.V_26_4)) {
+                    writeLong(hashedSeed);
+                }
                 writeGameMode(gameMode);
-                writeGameMode(previousGameMode);
+                if (this.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_3)) {
+                    this.writeVarInt(this.previousGameMode != null ? this.previousGameMode.getId() + 1 : 0);
+                } else {
+                    this.writeGameMode(this.previousGameMode);
+                }
             }
-            writeBoolean(isDebug);
+            if (this.serverVersion.isOlderThan(ServerVersion.V_26_4)) {
+                writeBoolean(isDebug);
+            }
             writeBoolean(isFlat);
         } else {
             writeByte(maxPlayers);
@@ -612,10 +639,18 @@ public class WrapperPlayServerJoinGame extends PacketWrapper<WrapperPlayServerJo
         this.worldName = worldName;
     }
 
+    /**
+     * @versions -26.3
+     */
+    @ApiStatus.Obsolete
     public long getHashedSeed() {
         return hashedSeed;
     }
 
+    /**
+     * @versions -26.3
+     */
+    @ApiStatus.Obsolete
     public void setHashedSeed(long hashedSeed) {
         this.hashedSeed = hashedSeed;
     }
@@ -668,10 +703,18 @@ public class WrapperPlayServerJoinGame extends PacketWrapper<WrapperPlayServerJo
         this.limitedCrafting = limitedCrafting;
     }
 
+    /**
+     * @versions -26.3
+     */
+    @ApiStatus.Obsolete
     public boolean isDebug() {
         return isDebug;
     }
 
+    /**
+     * @versions -26.3
+     */
+    @ApiStatus.Obsolete
     public void setDebug(boolean isDebug) {
         this.isDebug = isDebug;
     }

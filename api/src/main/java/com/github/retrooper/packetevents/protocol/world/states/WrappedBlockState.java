@@ -3,8 +3,6 @@ package com.github.retrooper.packetevents.protocol.world.states;
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.protocol.nbt.NBT;
 import com.github.retrooper.packetevents.protocol.nbt.NBTByte;
-import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
-import com.github.retrooper.packetevents.protocol.nbt.NBTInt;
 import com.github.retrooper.packetevents.protocol.nbt.NBTNumber;
 import com.github.retrooper.packetevents.protocol.nbt.NBTString;
 import com.github.retrooper.packetevents.protocol.nbt.serializer.SequentialNBTReader;
@@ -39,11 +37,12 @@ import com.github.retrooper.packetevents.protocol.world.states.enums.West;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateValue;
+import com.github.retrooper.packetevents.util.IdTable;
 import com.github.retrooper.packetevents.util.LogManager;
 import com.github.retrooper.packetevents.util.mappings.MappingHelper;
+import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
-import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.util.Arrays;
@@ -55,8 +54,6 @@ import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
-
-import static com.github.retrooper.packetevents.util.adventure.AdventureIndexUtil.indexValueOrThrow;
 
 /**
  * This class is designed to take advantage of modern minecraft versions
@@ -78,7 +75,7 @@ public class WrappedBlockState {
             ClientVersion.V_1_19_3, ClientVersion.V_1_19_4, ClientVersion.V_1_20, ClientVersion.V_1_20_2,
             ClientVersion.V_1_20_3, ClientVersion.V_1_20_5, ClientVersion.V_1_21_2, ClientVersion.V_1_21_4,
             ClientVersion.V_1_21_5, ClientVersion.V_1_21_6, ClientVersion.V_1_21_9, ClientVersion.V_26_1,
-            ClientVersion.V_26_2,
+            ClientVersion.V_26_2, ClientVersion.V_26_3, ClientVersion.V_26_4,
     };
     private static final byte[] MAPPING_INDEXES;
     private static final ClientVersion[] MAPPING_VERSIONS;
@@ -109,10 +106,11 @@ public class WrappedBlockState {
         HIGHEST_MAPPING_INDEX = MAPPING_INDEXES[versions.length - 1];
     }
 
-    private static final WrappedBlockState AIR = new WrappedBlockState(StateTypes.AIR,
+    protected static final WrappedBlockState AIR = new WrappedBlockState(StateTypes.AIR,
             new EnumMap<>(StateValue.class), 0, AIR_MAPPING_INDEX);
     private static final Map<String, WrappedBlockState>[] BY_STRING = new Map[HIGHEST_MAPPING_INDEX + 1];
-    private static final @Nullable WrappedBlockState[][] BY_ID = new WrappedBlockState[HIGHEST_MAPPING_INDEX + 1][];
+    private static final WrappedBlockState[] EMPTY_STATES = new WrappedBlockState[0];
+    private static final IdTable<WrappedBlockState> BY_ID = new IdTable<>(HIGHEST_MAPPING_INDEX + 1);
     private static final Map<WrappedBlockState, String>[] INTO_STRING = new Map[HIGHEST_MAPPING_INDEX + 1];
     private static final Map<WrappedBlockState, WrappedBlockState>[] INTO_ID = new Map[HIGHEST_MAPPING_INDEX + 1];
     private static final Map<StateType, WrappedBlockState>[] DEFAULT_STATES = new Map[HIGHEST_MAPPING_INDEX + 1];
@@ -123,7 +121,7 @@ public class WrappedBlockState {
         STRING_UPDATER.put("grass_path", "dirt_path"); // 1.16 -> 1.17
 
         Arrays.fill(BY_STRING, Collections.emptyMap());
-        Arrays.fill(BY_ID, new WrappedBlockState[0]);
+        BY_ID.fill(EMPTY_STATES);
         Arrays.fill(INTO_STRING, Collections.emptyMap());
         Arrays.fill(INTO_ID, Collections.emptyMap());
         Arrays.fill(DEFAULT_STATES, Collections.emptyMap());
@@ -131,7 +129,7 @@ public class WrappedBlockState {
         // because AIR is a constant, preload all data for this into a separate mapping index
         String airName = AIR.getType().getMapped().getName().getKey();
         BY_STRING[AIR_MAPPING_INDEX] = Collections.singletonMap(airName, AIR);
-        BY_ID[AIR_MAPPING_INDEX] = new WrappedBlockState[]{AIR};
+        BY_ID.put(AIR_MAPPING_INDEX, 0, AIR); // AIR's global id is 0
         INTO_STRING[AIR_MAPPING_INDEX] = Collections.singletonMap(AIR, airName);
         INTO_ID[AIR_MAPPING_INDEX] = Collections.singletonMap(AIR, AIR);
         DEFAULT_STATES[AIR_MAPPING_INDEX] = Collections.singletonMap(AIR.getType(), AIR);
@@ -171,16 +169,24 @@ public class WrappedBlockState {
         this.mappingsIndex = mappingsIndex;
     }
 
+    public static WrappedBlockState read(PacketWrapper<?> wrapper) {
+        return getByGlobalId(wrapper.getServerVersion().toClientVersion(), wrapper.readVarInt());
+    }
+
+    public static void write(PacketWrapper<?> wrapper, WrappedBlockState state) {
+        wrapper.writeVarInt(state.globalID);
+    }
+
     private static byte loadMappings(ClientVersion version) {
         byte mappingsIndex = getMappingsIndex(version);
-        if (!PRELOAD_BLOCK_STATE_MAPPINGS && BY_ID[mappingsIndex].length == 0) {
+        if (!PRELOAD_BLOCK_STATE_MAPPINGS && BY_ID.get(mappingsIndex).length == 0) {
             loadMappings0(getMappingsVersion(version), mappingsIndex); // try to load mappings
         }
         return mappingsIndex;
     }
 
     private static synchronized void loadMappings0(ClientVersion version, byte mappingsIndex) {
-        if (BY_ID[mappingsIndex].length != 0) {
+        if (BY_ID.get(mappingsIndex).length != 0) {
             return; // already loaded
         }
         PacketEvents.getAPI().getLogManager().info("Loading block mappings for " + version + "/" + mappingsIndex + "...");
@@ -211,79 +217,27 @@ public class WrappedBlockState {
 
         Map<Map<StateValue, Object>, StateCacheValue> cache = new HashMap<>();
         for (byte i = 0; i < HIGHEST_MAPPING_INDEX; i++) {
-            for (WrappedBlockState state : BY_ID[i]) {
-                if (state == null) {
-                    continue;
+            Object[] states = BY_ID.get(i);
+            if (states == null) {
+                continue; // not loaded yet
+            }
+            for (Object state : states) {
+                if (state != null) {
+                    cache.computeIfAbsent(((WrappedBlockState) state).data, StateCacheValue::new);
                 }
-                cache.computeIfAbsent(state.data, StateCacheValue::new);
             }
         }
         return cache;
     }
 
+    @Deprecated
     public static WrappedBlockState decode(NBT nbt, ClientVersion version) {
-        if (nbt instanceof NBTString) {
-            StateType type = StateTypes.getByName(((NBTString) nbt).getValue());
-            return WrappedBlockState.getDefaultState(version, type);
-        }
-
-        NBTCompound compound = (NBTCompound) nbt;
-        String blockName = compound.getStringTagValueOrThrow("Name");
-        StateType block = StateTypes.getByName(blockName);
-        WrappedBlockState state = WrappedBlockState.getDefaultState(version, block);
-
-        if (state != AIR) { // don't modify global air state
-            NBTCompound propsTag = compound.getCompoundTagOrNull("Properties");
-            if (propsTag != null) {
-                for (Map.Entry<String, NBT> entry : propsTag.getTags().entrySet()) {
-                    StateValue stateValue = indexValueOrThrow(StateValue.NAME_INDEX, entry.getKey());
-                    Object value;
-                    if (stateValue.getDataClass() == boolean.class) {
-                        // special parsing
-                        value = ((NBTByte) entry.getValue()).getAsBool();
-                    } else if (entry.getValue() instanceof NBTNumber) {
-                        Number num = ((NBTNumber) entry.getValue()).getAsNumber();
-                        value = stateValue.parse(num.toString());
-                    } else {
-                        value = stateValue.parse((((NBTString) entry.getValue()).getValue()));
-                    }
-                    // safe to modify, gets cloned (if not air)
-                    state.getInternalData().put(stateValue, value);
-                }
-            }
-        }
-
-        return state;
+        return BlockStateCodec.CODEC.decode(nbt, PacketWrapper.createDummyWrapper(version));
     }
 
+    @Deprecated
     public static NBT encode(WrappedBlockState state, ClientVersion version) {
-        String stateTypeStr = state.type.getMapped().getName().toString();
-        WrappedBlockState defaultState;
-        if (state.getInternalData().isEmpty() || state.equals(defaultState = getDefaultState(version, state.type))) {
-            return new NBTString(stateTypeStr);
-        }
-
-        NBTCompound propsTag = new NBTCompound();
-        for (Map.Entry<StateValue, Object> dataEntry : state.getInternalData().entrySet()) {
-            StateValue stateValue = dataEntry.getKey();
-            if (Objects.equals(defaultState.getInternalData().get(stateValue), dataEntry.getValue())) {
-                continue; // don't encode default property values
-            }
-            NBT valueTag;
-            if (stateValue.getDataClass() == boolean.class) {
-                valueTag = new NBTByte((boolean) dataEntry.getValue());
-            } else if (stateValue.getDataClass() == int.class) {
-                valueTag = new NBTInt((int) dataEntry.getValue());
-            } else {
-                valueTag = new NBTString(dataEntry.getValue().toString());
-            }
-            propsTag.setTag(stateValue.getName(), valueTag);
-        }
-
-        NBTCompound compound = new NBTCompound();
-        compound.setTag("Name", new NBTString(stateTypeStr));
-        compound.setTag("Properties", propsTag);
-        return compound;
+        return BlockStateCodec.CODEC.encode(PacketWrapper.createDummyWrapper(version), state);
     }
 
     @NotNull
@@ -302,17 +256,17 @@ public class WrappedBlockState {
     }
 
     @NotNull
+    private static WrappedBlockState lookupById(byte mappingsIndex, int globalID) {
+        WrappedBlockState state = BY_ID.lookup(mappingsIndex, globalID);
+        return state != null ? state : AIR;
+    }
+
+    @NotNull
     public static WrappedBlockState getByGlobalId(ClientVersion version, int globalID, boolean clone) {
         if (globalID <= 0) return AIR; // Hardcode for performance
         byte mappingsIndex = loadMappings(version);
-        final WrappedBlockState state = getByGlobalId0(mappingsIndex, globalID);
+        final WrappedBlockState state = lookupById(mappingsIndex, globalID);
         return clone ? state.clone() : state;
-    }
-
-    private static WrappedBlockState getByGlobalId0(byte mappingsIndex, int globalId) {
-        @Nullable WrappedBlockState[] map = BY_ID[mappingsIndex];
-        final WrappedBlockState state = globalId < map.length ? map[globalId] : null;
-        return state != null ? state : AIR;
     }
 
     @NotNull
@@ -417,7 +371,7 @@ public class WrappedBlockState {
                 this.stateById = Arrays.copyOf(this.stateById, this.maximumId + 1);
             }
 
-            BY_ID[this.mappingsIndex] = this.stateById;
+            BY_ID.put(this.mappingsIndex, this.stateById);
             INTO_ID[this.mappingsIndex] = this.stateToId;
             BY_STRING[this.mappingsIndex] = this.stateByString;
             INTO_STRING[this.mappingsIndex] = this.stateToString;
@@ -1625,7 +1579,7 @@ public class WrappedBlockState {
      * We can't modify all blocks of a type when modifying a single block.
      * Cloning on every wrapped block state is too expensive.
      */
-    private void checkIfCloneNeeded() {
+    protected void checkIfCloneNeeded() {
         if (!hasClonedData) {
             data = new HashMap<>(data);
             hasClonedData = true;
@@ -1638,11 +1592,11 @@ public class WrappedBlockState {
      * This is because I believe it's better to revert illegal modification than to simply set to air for doing so
      * As multi-version makes block data still annoying
      */
-    private void checkIsStillValid() {
+    protected void checkIsStillValid() {
         int oldGlobalID = globalID;
         globalID = getGlobalIdNoCache();
         if (globalID == -1) { // -1 maps to no block as negative ID are impossible
-            WrappedBlockState blockState = getByGlobalId0(this.mappingsIndex, oldGlobalID).clone();
+            WrappedBlockState blockState = lookupById(this.mappingsIndex, oldGlobalID).clone();
             this.type = blockState.type;
             this.globalID = blockState.globalID;
             this.data = new HashMap<>(blockState.data);
@@ -1663,7 +1617,7 @@ public class WrappedBlockState {
      * Unless you know exactly what you are doing, don't touch this method!
      * It can result in invalid block types when modified directly
      */
-    @Deprecated
+    @ApiStatus.Internal
     public Map<StateValue, Object> getInternalData() {
         return data;
     }
@@ -1671,6 +1625,9 @@ public class WrappedBlockState {
     public boolean isFluid() {
         StateType block = this.getType();
         return block == StateTypes.WATER || block == StateTypes.LAVA
+                // always hold water, without a waterlogged property
+                || block == StateTypes.BUBBLE_COLUMN || block == StateTypes.KELP || block == StateTypes.KELP_PLANT
+                || block == StateTypes.SEAGRASS || block == StateTypes.TALL_SEAGRASS
                 || this.hasProperty(StateValue.WATERLOGGED) && this.isWaterlogged();
     }
 

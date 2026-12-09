@@ -1,0 +1,253 @@
+{
+  "minecraft:armor_stand": [
+    {
+      "type": "minecraft:place_armor_stand"
+    }
+  ],
+  "minecraft:boat": [
+    {
+      "type": "minecraft:place_boat"
+    },
+    {
+      "type": "minecraft:drop_item"
+    }
+  ],
+  "minecraft:bone_meal": [
+    {
+      "type": "minecraft:grow_plant"
+    }
+  ],
+  "minecraft:brush": [
+    {
+      "type": "minecraft:brush_armadillo"
+    }
+  ],
+  "minecraft:carved_pumpkin": [
+    {
+      "type": "minecraft:spawn_golem_from_carved_pumpkin"
+    },
+    {
+      "type": "minecraft:equip_sulfur_cube"
+    },
+    {
+      "type": "minecraft:equip"
+    }
+  ],
+  "minecraft:chest": [
+    {
+      "type": "minecraft:equip_chest"
+    },
+    {
+      "type": "minecraft:drop_item"
+    }
+  ],
+  "minecraft:default": [
+    {
+      "type": "minecraft:equip_sulfur_cube"
+    },
+    {
+      "type": "minecraft:drop_item"
+    }
+  ],
+  "minecraft:default_projectile": [
+    {
+      "offset": [
+        0.0,
+        0.1,
+        0.0
+      ],
+      "scale": 0.699999988079071,
+      "power": 1.1,
+      "uncertainty": 6.0,
+      "type": "minecraft:shoot_projectile"
+    }
+  ],
+  "minecraft:dropper": [
+    {
+      "type": "minecraft:insert_into_container"
+    },
+    {
+      "type": "minecraft:drop_item"
+    }
+  ],
+  "minecraft:empty_bucket": [
+    {
+      "type": "minecraft:fill_bucket"
+    },
+    {
+      "type": "minecraft:drop_item"
+    }
+  ],
+  "minecraft:equipment": [
+    {
+      "type": "minecraft:equip"
+    },
+    {
+      "type": "minecraft:drop_item"
+    }
+  ],
+  "minecraft:filled_bucket": [
+    {
+      "type": "minecraft:empty_bucket"
+    },
+    {
+      "type": "minecraft:drop_item"
+    }
+  ],
+  "minecraft:fire_charge": [
+    {
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sound": {
+        "volume": 2.0,
+        "sound": "minecraft:entity.blaze.shoot",
+        "pitch": {
+          "min": 0.8,
+          "max": 1.2,
+          "plateau": 0.0,
+          "type": "minecraft:trapezoid"
+        }
+      },
+      "scale": 1.0,
+      "power": 1.0,
+      "uncertainty": 6.6666665,
+      "type": "minecraft:shoot_projectile"
+    }
+  ],
+  "minecraft:firework_rocket": [
+    {
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sound": {
+        "volume": 1.0,
+        "sound": "minecraft:entity.firework_rocket.shoot",
+        "pitch": 1.2
+      },
+      "scale": 0.5000099999997474,
+      "power": 0.5,
+      "uncertainty": 1.0,
+      "type": "minecraft:shoot_projectile"
+    }
+  ],
+  "minecraft:flint_and_steel": [
+    {
+      "type": "minecraft:ignite"
+    }
+  ],
+  "minecraft:glass_bottle": [
+    {
+      "type": "minecraft:fill_bottle"
+    },
+    {
+      "type": "minecraft:drop_item"
+    }
+  ],
+  "minecraft:glowstone": [
+    {
+      "type": "minecraft:charge_respawn_anchor"
+    },
+    {
+      "type": "minecraft:equip_sulfur_cube"
+    },
+    {
+      "type": "minecraft:drop_item"
+    }
+  ],
+  "minecraft:honeycomb": [
+    {
+      "transformer": "minecraft:honeycomb",
+      "type": "minecraft:transform_block"
+    },
+    {
+      "type": "minecraft:drop_item"
+    }
+  ],
+  "minecraft:minecart": [
+    {
+      "type": "minecraft:place_minecart"
+    },
+    {
+      "type": "minecraft:drop_item"
+    }
+  ],
+  "minecraft:potion": [
+    {
+      "type": "minecraft:convert_to_mud"
+    },
+    {
+      "type": "minecraft:drop_item"
+    }
+  ],
+  "minecraft:shears": [
+    {
+      "type": "minecraft:shear"
+    }
+  ],
+  "minecraft:shulker_box": [
+    {
+      "type": "minecraft:place_block"
+    }
+  ],
+  "minecraft:spawn_egg": [
+    {
+      "type": "minecraft:spawn_mob"
+    }
+  ],
+  "minecraft:thrown_potion": [
+    {
+      "offset": [
+        0.0,
+        0.1,
+        0.0
+      ],
+      "scale": 0.699999988079071,
+      "power": 1.375,
+      "uncertainty": 3.0,
+      "type": "minecraft:shoot_projectile"
+    }
+  ],
+  "minecraft:tnt": [
+    {
+      "type": "minecraft:equip_sulfur_cube"
+    },
+    {
+      "type": "minecraft:spawn_tnt"
+    }
+  ],
+  "minecraft:wind_charge": [
+    {
+      "offset": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sound": {
+        "volume": 0.5,
+        "sound": "minecraft:entity.wind_charge.throw",
+        "pitch": {
+          "min_inclusive": 0.33333334,
+          "max_exclusive": 0.5,
+          "type": "minecraft:uniform"
+        }
+      },
+      "scale": 1.0,
+      "power": 1.0,
+      "uncertainty": 6.6666665,
+      "type": "minecraft:shoot_projectile"
+    }
+  ],
+  "minecraft:wither_skeleton_skull": [
+    {
+      "type": "minecraft:spawn_wither_from_wither_skeleton_skull"
+    },
+    {
+      "type": "minecraft:equip"
+    }
+  ]
+}

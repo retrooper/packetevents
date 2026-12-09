@@ -1,0 +1,31 @@
+{
+  "V_26_4": [
+    "bouncy",
+    "cold",
+    "explosive",
+    "fast_flat",
+    "fast_sliding",
+    "high_resistance",
+    "hot",
+    "light",
+    "regular",
+    "slow_bouncy",
+    "slow_flat",
+    "slow_sliding",
+    "sticky"
+  ],
+  "V_26_2": [
+    "bouncy",
+    "explosive",
+    "fast_flat",
+    "fast_sliding",
+    "high_resistance",
+    "hot",
+    "light",
+    "regular",
+    "slow_bouncy",
+    "slow_flat",
+    "slow_sliding",
+    "sticky"
+  ]
+}

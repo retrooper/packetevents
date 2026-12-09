@@ -25,7 +25,7 @@ import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class WrapperPlayClientEditBook extends PacketWrapper<WrapperPlayClientEditBook> {
@@ -63,7 +63,7 @@ public class WrapperPlayClientEditBook extends PacketWrapper<WrapperPlayClientEd
         super(event);
     }
 
-    public WrapperPlayClientEditBook(int slot, List<String> pages, @Nullable String title) {
+    public WrapperPlayClientEditBook(int slot, @Nullable List<String> pages, @Nullable String title) {
         super(PacketType.Play.Client.EDIT_BOOK);
         this.slot = slot;
         this.pages = pages;
@@ -76,22 +76,13 @@ public class WrapperPlayClientEditBook extends PacketWrapper<WrapperPlayClientEd
             boolean modernLimits = this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2);
             int pageLimit = modernLimits ? MAX_PAGES : MAX_PAGES_LEGACY;
             int pageCharLimit = modernLimits ? PAGE_MAX_CHARS : PAGE_MAX_CHARS_LEGACY;
+            int titleLimit = modernLimits ? TITLE_MAX_CHARS : TITLE_MAX_CHARS_LEGACY;
 
             this.slot = this.readVarInt();
-            int pageCount = this.readVarInt();
-            if (pageCount > pageLimit) {
-                throw new IllegalStateException("Page count " + pageCount + " is larger than limit of " + pageLimit);
-            }
-            this.pages = new ArrayList<>(pageCount);
-            for (int i = 0; i < pageCount; i++) {
-                this.pages.add(this.readString(pageCharLimit));
-            }
-            this.title = this.readOptional(reader -> {
-                int titleLimit = modernLimits ? TITLE_MAX_CHARS : TITLE_MAX_CHARS_LEGACY;
-                return reader.readString(titleLimit);
-            });
+            this.pages = this.readList(reader -> reader.readString(pageCharLimit), pageLimit);
+            this.title = this.readOptional(reader -> reader.readString(titleLimit));
         } else {
-            this.itemStack = readItemStack();
+            this.itemStack = this.readItemStack();
             this.signing = this.readBoolean();
             this.slot = this.readVarInt();
         }
@@ -102,20 +93,15 @@ public class WrapperPlayClientEditBook extends PacketWrapper<WrapperPlayClientEd
         if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_17_1)) {
             boolean modernLimits = this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2);
             int pageCharLimit = modernLimits ? PAGE_MAX_CHARS : PAGE_MAX_CHARS_LEGACY;
+            int titleLimit = modernLimits ? TITLE_MAX_CHARS : TITLE_MAX_CHARS_LEGACY;
 
             this.writeVarInt(this.slot);
-            this.writeVarInt(this.pages.size());
-            for (String page : this.pages) {
-                this.writeString(page, pageCharLimit);
-            }
-            this.writeOptional(this.title, (writer, innerTitle) -> {
-                int titleLimit = modernLimits ? TITLE_MAX_CHARS : TITLE_MAX_CHARS_LEGACY;
-                writer.writeString(innerTitle, titleLimit);
-            });
+            this.writeList(this.pages != null ? this.pages : Collections.emptyList(), (writer, s) -> writer.writeString(s, pageCharLimit));
+            this.writeOptional(this.title, (writer, innerTitle) -> writer.writeString(innerTitle, titleLimit));
         } else {
-            writeItemStack(itemStack);
-            writeBoolean(signing);
-            writeVarInt(slot);
+            this.writeItemStack(itemStack);
+            this.writeBoolean(this.signing != null && this.signing);
+            this.writeVarInt(slot);
         }
     }
 
@@ -140,7 +126,7 @@ public class WrapperPlayClientEditBook extends PacketWrapper<WrapperPlayClientEd
         return pages;
     }
 
-    public void setPages(List<String> pages) {
+    public void setPages(@Nullable List<String> pages) {
         this.pages = pages;
     }
 

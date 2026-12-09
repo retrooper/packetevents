@@ -38,7 +38,7 @@ public class Node {
     public static final byte FLAG_REDIRECT = 0b001000;
     public static final byte FLAG_CUSTOM_SUGGESTIONS = 0b010000;
     /**
-     * Added with 1.21.6
+     * @versions 1.21.6+
      */
     public static final byte FLAG_RESTRICTED = 0b100000;
 
@@ -49,6 +49,10 @@ public class Node {
     private Optional<Parser> parser;
     private Optional<List<Object>> properties;
     private Optional<ResourceLocation> suggestionsType;
+    /**
+     * @versions 26.4+
+     */
+    private Optional<List<String>> suggestionValues;
 
     public Node(
             byte flags, List<Integer> children, int redirectNodeIndex, @Nullable String name,
@@ -70,6 +74,19 @@ public class Node {
         this.parser = Optional.ofNullable(parser);
         this.properties = Optional.ofNullable(properties);
         this.suggestionsType = Optional.ofNullable(suggestionsType);
+        this.suggestionValues = Optional.empty();
+    }
+
+    /**
+     * @versions 26.4+
+     */
+    public Node(
+            byte flags, List<Integer> children, int redirectNodeIndex, @Nullable String name, @Nullable Parser parser,
+            @Nullable List<Object> properties, @Nullable ResourceLocation suggestionsType,
+            @Nullable List<String> suggestionValues
+    ) {
+        this(flags, children, redirectNodeIndex, name, parser, properties, suggestionsType);
+        this.suggestionValues = Optional.ofNullable(suggestionValues);
     }
 
     public byte getFlags() {
@@ -136,5 +153,19 @@ public class Node {
 
     public void setSuggestionsType(Optional<ResourceLocation> suggestionsType) {
         this.suggestionsType = suggestionsType;
+    }
+
+    /**
+     * @versions 26.4+
+     */
+    public Optional<List<String>> getSuggestionValues() {
+        return this.suggestionValues;
+    }
+
+    /**
+     * @versions 26.4+
+     */
+    public void setSuggestionValues(Optional<List<String>> suggestionValues) {
+        this.suggestionValues = suggestionValues;
     }
 }

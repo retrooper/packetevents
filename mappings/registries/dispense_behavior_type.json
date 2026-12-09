@@ -1,0 +1,28 @@
+{
+  "V_26_4": [
+    "brush_armadillo",
+    "charge_respawn_anchor",
+    "convert_to_mud",
+    "drop_item",
+    "empty_bucket",
+    "equip",
+    "equip_chest",
+    "equip_sulfur_cube",
+    "fill_bottle",
+    "fill_bucket",
+    "grow_plant",
+    "ignite",
+    "insert_into_container",
+    "place_armor_stand",
+    "place_boat",
+    "place_minecart",
+    "place_block",
+    "shear",
+    "shoot_projectile",
+    "spawn_golem_from_carved_pumpkin",
+    "spawn_mob",
+    "spawn_tnt",
+    "spawn_wither_from_wither_skeleton_skull",
+    "transform_block"
+  ]
+}

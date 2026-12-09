@@ -430,6 +430,27 @@ public final class EntityTypes {
      * @versions 26.2+
      */
     public static final EntityType SULFUR_CUBE = define("sulfur_cube", ABSTRACT_AGEABLE);
+    /**
+     * @versions 26.3+
+     */
+    public static final EntityType CUSHION = define("cushion", ABSTRACT_HANGING);
+    /**
+     * @versions 26.3+
+     */
+    public static final EntityType POPLAR_BOAT = define("poplar_boat", BOAT);
+    /**
+     * @versions 26.3+
+     */
+    public static final EntityType POPLAR_CHEST_BOAT = define("poplar_chest_boat", CHEST_BOAT);
+    /**
+     * @versions 26.4+
+     */
+    public static final EntityType FROSTBITE = define("frostbite", ZOMBIE);
+    /**
+     * @versions 26.4+
+     */
+    public static final EntityType ICE_BALL = define("ice_ball", PROJECTILE_ABSTRACT);
+
 
     /**
      * Returns an immutable view of the entity types.

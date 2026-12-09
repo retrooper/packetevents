@@ -1,3 +1,141 @@
+!!!!! v2.15.0
+
+# PacketEvents 2.15.0 is finally out! 🎉
+
+This release includes mainly [pre-via packet listeners](https://github.com/retrooper/packetevents/pull/1446) (only on Paper/Spigot for now)
+and [support for Minecraft 26.4](https://github.com/retrooper/packetevents/pull/1643). \
+It also includes various minor bug fixes and security-related improvements, we recommend everyone to upgrade to this release as soon as possible.
+
+Recent donors: **@PebbleHost**\
+If you intend on donating and do not wish to be mentioned, please add such a note on your donation.
+
+# Announcement 📢
+
+Visit our website: https://packetevents.com/ \
+Documentation: https://docs.packetevents.com/ \
+Javadoc: https://javadocs.packetevents.com/
+
+Thanks to all contributors who helped make this release possible:
+- @AbhigyaKrishna
+- @aidanvalero
+- @Axionize
+- @Beaness
+- @booky10
+- @bridgelol
+- @caoli5288
+- @carlodrift
+- @coolomet
+- @Cyramek
+- @danielmillar
+- @DevDrizzy
+- @hardcorefactions
+- @HEBEI77
+- @ItsClairton
+- @Jan1k1
+- @JavaRoot1337
+- @kinehuh
+- @Kowagirl
+- @kripypastishka
+- @LeonTG
+- @milanundso
+- @MythicalFlame
+- @ramenrrami
+- @retrooper
+- @ShyyYuki
+- @TheFaser
+- @WhiteProject1
+- @ytnoos
+
+## What's Changed
+
+* Add support for 26.4 ([#1643](https://github.com/retrooper/packetevents/pull/1643))
+* Implement pre-via packet listeners for Paper/Spigot ([#1446](https://github.com/retrooper/packetevents/pull/1446))
+* Fix two minor issues with PatchableComponentMap ([#1653](https://github.com/retrooper/packetevents/pull/1653))
+* Use dense table implementation for id storage ([#1579](https://github.com/retrooper/packetevents/pull/1579))
+* Fix sequential NBT list binary serialization ([#1622](https://github.com/retrooper/packetevents/pull/1622))
+* Avoid integer overflow in NBT size limits ([#1623](https://github.com/retrooper/packetevents/pull/1623))
+* Bound collection lengths read off the wire before allocating ([#1600](https://github.com/retrooper/packetevents/pull/1600))
+* Fix WrapperPlayServerDeleteChat wire format for 1.19.3+ (MessageSignature.Packed) ([#1651](https://github.com/retrooper/packetevents/pull/1651))
+* Fix pre-1.8 entity movement and head look packet wire formats ([#1652](https://github.com/retrooper/packetevents/pull/1652))
+* Fix pre-1.8 player flying stance field order on write ([#1644](https://github.com/retrooper/packetevents/pull/1644))
+* Fix pre-1.8 spawn painting y coordinate type on write ([#1646](https://github.com/retrooper/packetevents/pull/1646))
+* Fix keep alive id version gate on write ([#1645](https://github.com/retrooper/packetevents/pull/1645))
+* Stop writing 1.8 teams fields on 1.7.10 ([#1650](https://github.com/retrooper/packetevents/pull/1650))
+* Write chat packet tail even when message fields are null ([#1647](https://github.com/retrooper/packetevents/pull/1647))
+* Clear update command block flag bits set to false ([#1648](https://github.com/retrooper/packetevents/pull/1648))
+* Write at least one equipment entry on 1.16+ like vanilla ([#1649](https://github.com/retrooper/packetevents/pull/1649))
+* Fix ClickWindowButton windowId/buttonId encoding ([#1590](https://github.com/retrooper/packetevents/pull/1590))
+* Fix Bungee receivePacketSilently injecting past packet-decoder ([#1589](https://github.com/retrooper/packetevents/pull/1589))
+* Fix WrapperPlayServerStatistics read on 1.13+ servers ([#1560](https://github.com/retrooper/packetevents/pull/1560))
+* Fix reading WrapperPlayServerUpdateScore erasing target objective in 1.8 until 1.20.2 ([#1610](https://github.com/retrooper/packetevents/pull/1610))
+* Fix reset team color being read as white on 1.17+ ([#1639](https://github.com/retrooper/packetevents/pull/1639))
+* Fix NPE in WrapperPlayServerExplosion#getBlockCount on 1.21.2-1.21.8 ([#1640](https://github.com/retrooper/packetevents/pull/1640))
+* Fix flag order of WrapperPlayServerEntityEffect ([#1593](https://github.com/retrooper/packetevents/pull/1593))
+* Fix reading/writing TrimMaterial.overrideArmorMaterials before 26.3 ([#1598](https://github.com/retrooper/packetevents/pull/1598))
+* Read instrument durability damage on 26.3 ([#1606](https://github.com/retrooper/packetevents/pull/1606))
+* Count water-holding blocks in the 26.1+ fluid count ([#1616](https://github.com/retrooper/packetevents/pull/1616))
+* Decode getAndSet's previous state with the post-resize palette ([#1641](https://github.com/retrooper/packetevents/pull/1641))
+* Improve Chunk_v1_9 ([#1603](https://github.com/retrooper/packetevents/pull/1603))
+* Remove length limit for WrapperPlayClientPluginMessage ([#1502](https://github.com/retrooper/packetevents/pull/1502))
+* Handle compression only if the server sends the compression packet ([#1456](https://github.com/retrooper/packetevents/pull/1456))
+* Fix user leak when a channel closes during injection ([#1602](https://github.com/retrooper/packetevents/pull/1602))
+* Don't initialize adventure from the update checker thread ([#1636](https://github.com/retrooper/packetevents/pull/1636))
+* Don't fire UserLoginEvent for players without a User (fake players) ([#1627](https://github.com/retrooper/packetevents/pull/1627))
+* Adventure component serialization fix ([#1626](https://github.com/retrooper/packetevents/pull/1626))
+* Filter unsupported player info update actions on write ([#1637](https://github.com/retrooper/packetevents/pull/1637))
+* fix(sponge): pass MethodHandles.lookup() and skip CancelPacketException ([#1617](https://github.com/retrooper/packetevents/pull/1617))
+* Avoid allocations in StateType.hashCode ([#1621](https://github.com/retrooper/packetevents/pull/1621))
+* perf: avoid hashCode boxing allocations ([#1612](https://github.com/retrooper/packetevents/pull/1612))
+* Add way to get entity by uuid, like you can for entity by id ([#1608](https://github.com/retrooper/packetevents/pull/1608))
+* Fix GlobalPalette BITS_PER_ENTRY for 26.3 ([`36cee94`](https://github.com/retrooper/packetevents/commit/36cee94757d70310c8cdb382d80cdf5932d90942))
+* Fix promise and buffer release on outbound fabric packet cancel ([`7ceabae`](https://github.com/retrooper/packetevents/commit/7ceabaef7350e512c4b4cd88f9eb982d93f77029))
+
+**View Full Changelog**: [`v2.14.0...v2.15.0`](https://github.com/retrooper/packetevents/compare/v2.14.0...v2.15.0)
+
+!!!!! v2.14.0
+
+# PacketEvents 2.14.0 is finally out! 🎉
+
+This minor release includes mainly support for Minecraft 26.3, but also includes a few smaller fixes and improvements.
+
+Recent donors: **@PebbleHost, Aurel (Advanced GUI), @zer0origin**\
+If you intend on donating and do not wish to be mentioned, please add such a note on your donation.
+
+# Announcement 📢
+
+Visit our website: https://packetevents.com/ \
+Documentation: https://docs.packetevents.com/ \
+Javadoc: https://javadocs.packetevents.com/
+
+Thanks to all contributors who helped make this release possible:
+- @booky10
+- @Bram1903
+- @carragrive
+- @ChengZhiMeow
+- @Jan1k1
+- @ManInMyVan
+- @R00tB33rMan
+- @ThatApplePieGuy
+- @TheFaser
+
+## What's Changed
+
+* Add support for 26.3 ([#1582](https://github.com/retrooper/packetevents/pull/1582))
+* Fix state type in wrapper for `block_event` packet ([#1571](https://github.com/retrooper/packetevents/pull/1571))
+* Fix dialog body encoding for versions prior to 26.1 ([`2e49ec0`](https://github.com/retrooper/packetevents/commit/2e49ec0965d949de69f54f6f2eea5be75ca25ac0))
+* Fix equippable item component ([#1573](https://github.com/retrooper/packetevents/pull/1573))
+* Prevent null types in ItemStack ([#1574](https://github.com/retrooper/packetevents/pull/1574))
+* Fix errors in WrapperPlayServerUseBed copying ([#1580](https://github.com/retrooper/packetevents/pull/1580))
+* Add short Javadoc to bundle packet wrapper ([#1570](https://github.com/retrooper/packetevents/pull/1570))
+* Minor NBT component serializer performance improvements ([#1549](https://github.com/retrooper/packetevents/pull/1549))
+* Fix limits for clientbound `custom_payload` packets ([#1566](https://github.com/retrooper/packetevents/pull/1566))
+* Implement `Location#equals` ([#1561](https://github.com/retrooper/packetevents/pull/1561))
+* Fix Vector3i decode for versions prior to 1.14 ([`f52b3b9`](https://github.com/retrooper/packetevents/commit/f52b3b92323b380f2ffb061ebd8e22ef1836d75c)
+* Fix interact action in 1.7 ([#1562](https://github.com/retrooper/packetevents/pull/1562))
+* Fix NBT Component serialization bug with numbers ([#1543](https://github.com/retrooper/packetevents/pull/1543))
+
+**View Full Changelog**: [`v2.13.0...v2.14.0`](https://github.com/retrooper/packetevents/compare/v2.13.0...v2.14.0)
+
 !!!!! v2.13.0
 
 # PacketEvents 2.13.0 is finally out! 🎉
@@ -192,7 +330,7 @@ If you intend on donating and do not wish to be mentioned, please add such a not
 
 ## What's Changed (Summary)
 * Fixed 'Can't resolve 'minecraft:day' in 'minecraft:timeline' for V_1_21_11'
-* Fixed decoding & encoding for WrapperLoginServerPluginRequest & WrapperLoginClientPluginResponse 
+* Fixed decoding & encoding for WrapperLoginServerPluginRequest & WrapperLoginClientPluginResponse
 * Improve StateTypes testing
 * Added system property packetevents.debug.nbt-codec-trace
 * Fixed Sound Codec

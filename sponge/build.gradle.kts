@@ -42,7 +42,8 @@ sponge {
 val adventureVersion: String = libs.versions.adventure.get()
 
 // Automatically generates AdventureInfo class based on current target Sponge and Adventure version.
-val generateAdventureVersionClass by tasks.registering {
+val generateAdventureVersionClass = tasks.register("generateAdventureVersionClass") {
+    description = "Generate the adventure version class"
     val outputDir = layout.buildDirectory.dir("generated/sources/adventureVersion").get().asFile
     val pkg = "io.github.retrooper.packetevents.sponge.internal"
     val file = File(outputDir, "${pkg.replace(".", "/")}/AdventureInfo.java")

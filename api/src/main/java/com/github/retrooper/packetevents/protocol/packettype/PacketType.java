@@ -48,12 +48,16 @@ import com.github.retrooper.packetevents.protocol.packettype.clientbound.Clientb
 import com.github.retrooper.packetevents.protocol.packettype.clientbound.ClientboundPacketType_1_9;
 import com.github.retrooper.packetevents.protocol.packettype.clientbound.ClientboundPacketType_1_9_3;
 import com.github.retrooper.packetevents.protocol.packettype.clientbound.ClientboundPacketType_26_1;
+import com.github.retrooper.packetevents.protocol.packettype.clientbound.ClientboundPacketType_26_3;
+import com.github.retrooper.packetevents.protocol.packettype.clientbound.ClientboundPacketType_26_4;
 import com.github.retrooper.packetevents.protocol.packettype.config.clientbound.ClientboundConfigPacketType_1_20_2;
 import com.github.retrooper.packetevents.protocol.packettype.config.clientbound.ClientboundConfigPacketType_1_20_3;
 import com.github.retrooper.packetevents.protocol.packettype.config.clientbound.ClientboundConfigPacketType_1_20_5;
 import com.github.retrooper.packetevents.protocol.packettype.config.clientbound.ClientboundConfigPacketType_1_21;
 import com.github.retrooper.packetevents.protocol.packettype.config.clientbound.ClientboundConfigPacketType_1_21_6;
 import com.github.retrooper.packetevents.protocol.packettype.config.clientbound.ClientboundConfigPacketType_1_21_9;
+import com.github.retrooper.packetevents.protocol.packettype.config.clientbound.ClientboundConfigPacketType_26_3;
+import com.github.retrooper.packetevents.protocol.packettype.config.clientbound.ClientboundConfigPacketType_26_4;
 import com.github.retrooper.packetevents.protocol.packettype.config.serverbound.ServerboundConfigPacketType_1_20_2;
 import com.github.retrooper.packetevents.protocol.packettype.config.serverbound.ServerboundConfigPacketType_1_20_5;
 import com.github.retrooper.packetevents.protocol.packettype.config.serverbound.ServerboundConfigPacketType_1_21_6;
@@ -82,7 +86,9 @@ import com.github.retrooper.packetevents.protocol.packettype.serverbound.Serverb
 import com.github.retrooper.packetevents.protocol.packettype.serverbound.ServerboundPacketType_1_8;
 import com.github.retrooper.packetevents.protocol.packettype.serverbound.ServerboundPacketType_1_9;
 import com.github.retrooper.packetevents.protocol.packettype.serverbound.ServerboundPacketType_26_1;
+import com.github.retrooper.packetevents.protocol.packettype.serverbound.ServerboundPacketType_26_3;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
+import com.github.retrooper.packetevents.util.IdTable;
 import com.github.retrooper.packetevents.util.VersionMapper;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import com.github.retrooper.packetevents.wrapper.configuration.client.WrapperConfigClientAcceptCodeOfConduct;
@@ -104,6 +110,8 @@ import com.github.retrooper.packetevents.wrapper.configuration.server.WrapperCon
 import com.github.retrooper.packetevents.wrapper.configuration.server.WrapperConfigServerKeepAlive;
 import com.github.retrooper.packetevents.wrapper.configuration.server.WrapperConfigServerPing;
 import com.github.retrooper.packetevents.wrapper.configuration.server.WrapperConfigServerPluginMessage;
+import com.github.retrooper.packetevents.wrapper.configuration.server.WrapperConfigServerDeclareCommands;
+import com.github.retrooper.packetevents.wrapper.configuration.server.WrapperConfigServerPostEffects;
 import com.github.retrooper.packetevents.wrapper.configuration.server.WrapperConfigServerRegistryData;
 import com.github.retrooper.packetevents.wrapper.configuration.server.WrapperConfigServerResetChat;
 import com.github.retrooper.packetevents.wrapper.configuration.server.WrapperConfigServerResourcePackRemove;
@@ -118,8 +126,10 @@ import com.github.retrooper.packetevents.wrapper.handshaking.client.WrapperHands
 import com.github.retrooper.packetevents.wrapper.login.client.WrapperLoginClientCookieResponse;
 import com.github.retrooper.packetevents.wrapper.login.client.WrapperLoginClientEncryptionResponse;
 import com.github.retrooper.packetevents.wrapper.login.client.WrapperLoginClientLoginStart;
+import com.github.retrooper.packetevents.wrapper.login.client.WrapperLoginClientOptionsApplied;
 import com.github.retrooper.packetevents.wrapper.login.client.WrapperLoginClientLoginSuccessAck;
 import com.github.retrooper.packetevents.wrapper.login.client.WrapperLoginClientPluginResponse;
+import com.github.retrooper.packetevents.wrapper.login.server.WrapperLoginServerApplyOptions;
 import com.github.retrooper.packetevents.wrapper.login.server.WrapperLoginServerCookieRequest;
 import com.github.retrooper.packetevents.wrapper.login.server.WrapperLoginServerDisconnect;
 import com.github.retrooper.packetevents.wrapper.login.server.WrapperLoginServerEncryptionRequest;
@@ -172,6 +182,7 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPl
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerRotation;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPluginMessage;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPong;
+import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPunch;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientQueryBlockNBT;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientQueryEntityNBT;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientResourcePackStatus;
@@ -203,6 +214,7 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientWi
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerAcknowledgeBlockChanges;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerAcknowledgePlayerDigging;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerActionBar;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerAddTransientBlock;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerAttachEntity;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerBlockAction;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerBlockBreakAnimation;
@@ -216,8 +228,8 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerCh
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerChatPreview;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerChunkBatchBegin;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerChunkBatchEnd;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerChunkData;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerChunkBiomes;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerChunkData;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerChunkDataBulk;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerClearDialog;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerClearTitles;
@@ -292,6 +304,7 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPl
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPlayerPositionAndLook;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPlayerRotation;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPluginMessage;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPostEffects;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerProjectilePower;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerRecipeBookAdd;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerRecipeBookRemove;
@@ -327,6 +340,8 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSp
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSpawnWeatherEntity;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerStatistics;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerStoreCookie;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerAddEntityMotion;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSwingAnimation;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSystemChatMessage;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerTabComplete;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerTags;
@@ -367,8 +382,6 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
-import java.util.HashMap;
-import java.util.Map;
 
 public final class PacketType {
 
@@ -404,7 +417,9 @@ public final class PacketType {
             ClientVersion.V_1_21_5,
             ClientVersion.V_1_21_6,
             ClientVersion.V_1_21_9,
-            ClientVersion.V_26_1);
+            ClientVersion.V_26_1,
+            ClientVersion.V_26_3,
+            ClientVersion.V_26_4);
 
     //TODO UPDATE Update packet type mappings (serverbound pt. 1)
     private static final VersionMapper SERVERBOUND_PLAY_VERSION_MAPPER = new VersionMapper(
@@ -431,7 +446,8 @@ public final class PacketType {
             ClientVersion.V_1_21_5,
             ClientVersion.V_1_21_6,
             ClientVersion.V_1_21_9,
-            ClientVersion.V_26_1);
+            ClientVersion.V_26_1,
+            ClientVersion.V_26_3);
 
     // TODO UPDATE Update packet type mappings (config clientbound pt. 1)
     private static final VersionMapper CLIENTBOUND_CONFIG_VERSION_MAPPER = new VersionMapper(
@@ -440,7 +456,9 @@ public final class PacketType {
             ClientVersion.V_1_20_5,
             ClientVersion.V_1_21,
             ClientVersion.V_1_21_6,
-            ClientVersion.V_1_21_9);
+            ClientVersion.V_1_21_9,
+            ClientVersion.V_26_3,
+            ClientVersion.V_26_4);
     // TODO UPDATE Update packet type mappings (config serverbound pt. 1)
     private static final VersionMapper SERVERBOUND_CONFIG_VERSION_MAPPER = new VersionMapper(
             ClientVersion.V_1_20_2,
@@ -682,15 +700,22 @@ public final class PacketType {
 
             LOGIN_START(0x00, WrapperLoginClientLoginStart.class),
             ENCRYPTION_RESPONSE(0x01, WrapperLoginClientEncryptionResponse.class),
-
-            // Added in 1.13
+            /**
+             * @versions 1.13+
+             */
             LOGIN_PLUGIN_RESPONSE(0x02, WrapperLoginClientPluginResponse.class),
-
-            // Added in 1.20.2
+            /**
+             * @versions 1.20.2+
+             */
             LOGIN_SUCCESS_ACK(0x03, WrapperLoginClientLoginSuccessAck.class),
-
-            // Added in 1.20.5
+            /**
+             * @versions 1.20.5+
+             */
             COOKIE_RESPONSE(0x04, WrapperLoginClientCookieResponse.class),
+            /**
+             * @versions 26.4+
+             */
+            OPTIONS_APPLIED(0x05, WrapperLoginClientOptionsApplied.class),
             ;
 
             private final int id;
@@ -719,6 +744,8 @@ public final class PacketType {
                         return LOGIN_SUCCESS_ACK;
                     case 0x04:
                         return COOKIE_RESPONSE;
+                    case 0x05:
+                        return OPTIONS_APPLIED;
                     default:
                         return null;
                 }
@@ -739,15 +766,22 @@ public final class PacketType {
             DISCONNECT(0x00, WrapperLoginServerDisconnect.class),
             ENCRYPTION_REQUEST(0x01, WrapperLoginServerEncryptionRequest.class),
             LOGIN_SUCCESS(0x02, WrapperLoginServerLoginSuccess.class),
-
-            // Added in 1.8
+            /**
+             * @versions 1.8+
+             */
             SET_COMPRESSION(0x03, WrapperLoginServerSetCompression.class),
-
-            // Added in 1.13
+            /**
+             * @versions 1.13+
+             */
             LOGIN_PLUGIN_REQUEST(0x04, WrapperLoginServerPluginRequest.class),
-
-            // Added in 1.20.5
+            /**
+             * @versions 1.20.5+
+             */
             COOKIE_REQUEST(0x05, WrapperLoginServerCookieRequest.class),
+            /**
+             * @versions 26.4+
+             */
+            APPLY_OPTIONS(0x06, WrapperLoginServerApplyOptions.class),
             ;
 
             private final int id;
@@ -778,6 +812,8 @@ public final class PacketType {
                         return LOGIN_PLUGIN_REQUEST;
                     case 0x05:
                         return COOKIE_REQUEST;
+                    case 0x06:
+                        return APPLY_OPTIONS;
                     default:
                         return null;
                 }
@@ -828,7 +864,8 @@ public final class PacketType {
             ;
 
             private static int INDEX = 0;
-            private static final Map<Byte, Map<Integer, PacketTypeCommon>> PACKET_TYPE_ID_MAP = new HashMap<>();
+            private final static IdTable<PacketTypeCommon> PACKET_TYPE_ID_TABLE =
+                    new IdTable<>(SERVERBOUND_CONFIG_VERSION_MAPPER.size());
             private final int[] ids;
             private final Class<? extends PacketWrapper<?>> wrapper;
 
@@ -845,22 +882,25 @@ public final class PacketType {
 
             public static void load() {
                 INDEX = 0;
+                PACKET_TYPE_ID_TABLE.mutable();
                 loadPacketIds(ServerboundConfigPacketType_1_20_2.values());
                 loadPacketIds(ServerboundConfigPacketType_1_20_5.values());
                 loadPacketIds(ServerboundConfigPacketType_1_21_6.values());
                 loadPacketIds(ServerboundConfigPacketType_1_21_9.values());
                 // TODO UPDATE Update packet type mappings (config serverbound pt. 2)
+                PACKET_TYPE_ID_TABLE.immutable();
             }
 
             private static void loadPacketIds(Enum<?>[] enumConstants) {
                 int index = INDEX;
+                PacketTypeCommon[] packetIdTable = new PacketTypeCommon[enumConstants.length];
                 for (Enum<?> constant : enumConstants) {
                     int id = constant.ordinal();
                     Configuration.Client value = Configuration.Client.valueOf(constant.name());
                     value.ids[index] = id;
-                    Map<Integer, PacketTypeCommon> packetIdMap = PACKET_TYPE_ID_MAP.computeIfAbsent((byte) index, k -> new HashMap<>());
-                    packetIdMap.put(id, value);
+                    packetIdTable[id] = value;
                 }
+                PACKET_TYPE_ID_TABLE.put(index, packetIdTable);
                 INDEX++;
             }
 
@@ -872,8 +912,7 @@ public final class PacketType {
                 PacketType.prepare();
 
                 int index = SERVERBOUND_CONFIG_VERSION_MAPPER.getIndex(version);
-                Map<Integer, PacketTypeCommon> map = PACKET_TYPE_ID_MAP.get((byte) index);
-                return map.get(packetId);
+                return PACKET_TYPE_ID_TABLE.lookup(index, packetId);
             }
 
             @Deprecated
@@ -955,10 +994,21 @@ public final class PacketType {
              * @versions 1.21.9+
              */
             CODE_OF_CONDUCT(WrapperConfigServerCodeOfConduct.class),
+
+            /**
+             * @versions 26.3+
+             */
+            POST_EFFECTS(WrapperConfigServerPostEffects.class),
+
+            /**
+             * @versions 26.4+
+             */
+            DECLARE_COMMANDS(WrapperConfigServerDeclareCommands.class),
             ;
 
             private static int INDEX = 0;
-            private static final Map<Byte, Map<Integer, PacketTypeCommon>> PACKET_TYPE_ID_MAP = new HashMap<>();
+            private static final IdTable<PacketTypeCommon> PACKET_TYPE_ID_TABLE =
+                    new IdTable<>(CLIENTBOUND_CONFIG_VERSION_MAPPER.size());
             private final int[] ids;
             private final Class<? extends PacketWrapper<?>> wrapper;
 
@@ -975,24 +1025,29 @@ public final class PacketType {
 
             public static void load() {
                 INDEX = 0;
+                PACKET_TYPE_ID_TABLE.mutable();
                 loadPacketIds(ClientboundConfigPacketType_1_20_2.values());
                 loadPacketIds(ClientboundConfigPacketType_1_20_3.values());
                 loadPacketIds(ClientboundConfigPacketType_1_20_5.values());
                 loadPacketIds(ClientboundConfigPacketType_1_21.values());
                 loadPacketIds(ClientboundConfigPacketType_1_21_6.values());
                 loadPacketIds(ClientboundConfigPacketType_1_21_9.values());
+                loadPacketIds(ClientboundConfigPacketType_26_3.values());
+                loadPacketIds(ClientboundConfigPacketType_26_4.values());
                 // TODO UPDATE Update packet type mappings (config clientbound pt. 2)
+                PACKET_TYPE_ID_TABLE.immutable();
             }
 
             private static void loadPacketIds(Enum<?>[] enumConstants) {
                 int index = INDEX;
+                PacketTypeCommon[] packetIdTable = new PacketTypeCommon[enumConstants.length];
                 for (Enum<?> constant : enumConstants) {
                     int id = constant.ordinal();
                     Configuration.Server value = Configuration.Server.valueOf(constant.name());
                     value.ids[index] = id;
-                    Map<Integer, PacketTypeCommon> packetIdMap = PACKET_TYPE_ID_MAP.computeIfAbsent((byte) index, k -> new HashMap<>());
-                    packetIdMap.put(id, value);
+                    packetIdTable[id] = value;
                 }
+                PACKET_TYPE_ID_TABLE.put(index, packetIdTable);
                 INDEX++;
             }
 
@@ -1004,8 +1059,7 @@ public final class PacketType {
                 PacketType.prepare();
 
                 int index = CLIENTBOUND_CONFIG_VERSION_MAPPER.getIndex(version);
-                Map<Integer, PacketTypeCommon> map = PACKET_TYPE_ID_MAP.get((byte) index);
-                return map.get(packetId);
+                return PACKET_TYPE_ID_TABLE.lookup(index, packetId);
             }
 
             @Deprecated
@@ -1060,7 +1114,7 @@ public final class PacketType {
             VEHICLE_MOVE(WrapperPlayClientVehicleMove.class),
             STEER_BOAT(WrapperPlayClientSteerBoat.class),
             /**
-             * Removed with 1.21.4
+             * @versions -1.21.3
              */
             @ApiStatus.Obsolete
             PICK_ITEM(WrapperPlayClientPickItem.class),
@@ -1069,7 +1123,7 @@ public final class PacketType {
             PLAYER_DIGGING(WrapperPlayClientPlayerDigging.class),
             ENTITY_ACTION(WrapperPlayClientEntityAction.class),
             /**
-             * Removed with 1.21.2
+             * @versions -1.21.1
              */
             @ApiStatus.Obsolete
             STEER_VEHICLE(WrapperPlayClientSteerVehicle.class),
@@ -1089,6 +1143,10 @@ public final class PacketType {
             UPDATE_JIGSAW_BLOCK(WrapperPlayClientUpdateJigsawBlock.class),
             UPDATE_STRUCTURE_BLOCK(WrapperPlayClientSetStructureBlock.class),
             UPDATE_SIGN(WrapperPlayClientUpdateSign.class),
+            /**
+             * @versions -26.2
+             */
+            @ApiStatus.Obsolete
             ANIMATION(WrapperPlayClientAnimation.class),
             SPECTATE(WrapperPlayClientSpectate.class),
             PLAYER_BLOCK_PLACEMENT(WrapperPlayClientPlayerBlockPlacement.class),
@@ -1202,10 +1260,16 @@ public final class PacketType {
              * @versions 26.1+
              */
             SPECTATE_ENTITY(WrapperPlayClientSpectateEntity.class),
+
+            /**
+             * @versions 26.3+
+             */
+            PUNCH(WrapperPlayClientPunch.class),
             ;
 
             private static int INDEX = 0;
-            private static final Map<Byte, Map<Integer, PacketTypeCommon>> PACKET_TYPE_ID_MAP = new HashMap<>();
+            private final static IdTable<PacketTypeCommon> PACKET_TYPE_ID_TABLE =
+                    new IdTable<>(SERVERBOUND_PLAY_VERSION_MAPPER.size());
             private final int[] ids;
             private final Class<? extends PacketWrapper<?>> wrapper;
 
@@ -1220,30 +1284,9 @@ public final class PacketType {
                 return wrapper;
             }
 
-            @Nullable
-            public static PacketTypeCommon getById(ClientVersion version, int packetId) {
-                PacketType.prepare();
-
-                int index = SERVERBOUND_PLAY_VERSION_MAPPER.getIndex(version);
-                Map<Integer, PacketTypeCommon> packetIdMap = PACKET_TYPE_ID_MAP.computeIfAbsent((byte) index, k -> new HashMap<>());
-                return packetIdMap.get(packetId);
-            }
-
-            private static void loadPacketIds(Enum<?>[] enumConstants) {
-                int index = INDEX;
-                for (Enum<?> constant : enumConstants) {
-                    int id = constant.ordinal();
-                    Client value = Client.valueOf(constant.name());
-                    value.ids[index] = id;
-                    Map<Integer, PacketTypeCommon> packetIdMap = PACKET_TYPE_ID_MAP.computeIfAbsent((byte) index,
-                            k -> new HashMap<>());
-                    packetIdMap.put(id, value);
-                }
-                INDEX++;
-            }
-
             public static void load() {
                 INDEX = 0;
+                PACKET_TYPE_ID_TABLE.mutable();
                 loadPacketIds(ServerboundPacketType_1_7_10.values());
                 loadPacketIds(ServerboundPacketType_1_8.values());
                 loadPacketIds(ServerboundPacketType_1_9.values());
@@ -1268,7 +1311,30 @@ public final class PacketType {
                 loadPacketIds(ServerboundPacketType_1_21_6.values());
                 loadPacketIds(ServerboundPacketType_1_21_9.values());
                 loadPacketIds(ServerboundPacketType_26_1.values());
+                loadPacketIds(ServerboundPacketType_26_3.values());
                 //TODO UPDATE Update packet type mappings (serverbound pt. 2)
+                PACKET_TYPE_ID_TABLE.immutable();
+            }
+
+            private static void loadPacketIds(Enum<?>[] enumConstants) {
+                int index = INDEX;
+                PacketTypeCommon[] packetIdTable = new PacketTypeCommon[enumConstants.length];
+                for (Enum<?> constant : enumConstants) {
+                    int id = constant.ordinal();
+                    Client value = Client.valueOf(constant.name());
+                    value.ids[index] = id;
+                    packetIdTable[id] = value;
+                }
+                PACKET_TYPE_ID_TABLE.put(index, packetIdTable);
+                INDEX++;
+            }
+
+            @Nullable
+            public static PacketTypeCommon getById(ClientVersion version, int packetId) {
+                PacketType.prepare();
+
+                int index = SERVERBOUND_PLAY_VERSION_MAPPER.getIndex(version);
+                return PACKET_TYPE_ID_TABLE.lookup(index, packetId);
             }
 
             public int getId(ClientVersion version) {
@@ -1366,7 +1432,7 @@ public final class PacketType {
             FACE_PLAYER(WrapperPlayServerFacePlayer.class),
             PLAYER_POSITION_AND_LOOK(WrapperPlayServerPlayerPositionAndLook.class),
             /**
-             * Removed with 1.21.2
+             * @versions -1.21.1
              */
             @ApiStatus.Obsolete
             UNLOCK_RECIPES(null),
@@ -1613,10 +1679,29 @@ public final class PacketType {
              * @versions 26.1+
              */
             LOW_DISK_SPACE_WARNING(WrapperPlayServerLowDiskSpaceWarning.class),
+
+            /**
+             * @versions 26.3+
+             */
+            POST_EFFECTS(WrapperPlayServerPostEffects.class),
+            /**
+             * @versions 26.3+
+             */
+            ADD_TRANSIENT_BLOCK(WrapperPlayServerAddTransientBlock.class),
+            /**
+             * @versions 26.3+
+             */
+            SWING_ANIMATION(WrapperPlayServerSwingAnimation.class),
+
+            /**
+             * @versions 26.4+
+             */
+            ADD_ENTITY_MOTION(WrapperPlayServerAddEntityMotion.class),
             ;
 
             private static int INDEX = 0;
-            private static final Map<Byte, Map<Integer, PacketTypeCommon>> PACKET_TYPE_ID_MAP = new HashMap<>();
+            private static final IdTable<PacketTypeCommon> PACKET_TYPE_ID_TABLE =
+                    new IdTable<>(CLIENTBOUND_PLAY_VERSION_MAPPER.size());
             private final int[] ids;
             private final Class<? extends PacketWrapper<?>> wrapper;
 
@@ -1631,41 +1716,9 @@ public final class PacketType {
                 return wrapper;
             }
 
-            public int getId(ClientVersion version) {
-                PacketType.prepare();
-
-                int index = CLIENTBOUND_PLAY_VERSION_MAPPER.getIndex(version);
-                return ids[index];
-            }
-
-            @Nullable
-            public static PacketTypeCommon getById(ClientVersion version, int packetId) {
-                PacketType.prepare();
-
-                int index = CLIENTBOUND_PLAY_VERSION_MAPPER.getIndex(version);
-                Map<Integer, PacketTypeCommon> map = PACKET_TYPE_ID_MAP.get((byte) index);
-                return map.get(packetId);
-            }
-
-            @Override
-            public PacketSide getSide() {
-                return PacketSide.SERVER;
-            }
-
-            private static void loadPacketIds(Enum<?>[] enumConstants) {
-                int index = INDEX;
-                for (Enum<?> constant : enumConstants) {
-                    int id = constant.ordinal();
-                    Server value = Server.valueOf(constant.name());
-                    value.ids[index] = id;
-                    Map<Integer, PacketTypeCommon> packetIdMap = PACKET_TYPE_ID_MAP.computeIfAbsent((byte) index, k -> new HashMap<>());
-                    packetIdMap.put(id, value);
-                }
-                INDEX++;
-            }
-
             public static void load() {
                 INDEX = 0;
+                PACKET_TYPE_ID_TABLE.mutable();
                 loadPacketIds(ClientboundPacketType_1_7_10.values());
                 loadPacketIds(ClientboundPacketType_1_8.values());
                 loadPacketIds(ClientboundPacketType_1_9.values());
@@ -1694,7 +1747,43 @@ public final class PacketType {
                 loadPacketIds(ClientboundPacketType_1_21_6.values());
                 loadPacketIds(ClientboundPacketType_1_21_9.values());
                 loadPacketIds(ClientboundPacketType_26_1.values());
+                loadPacketIds(ClientboundPacketType_26_3.values());
+                loadPacketIds(ClientboundPacketType_26_4.values());
                 //TODO UPDATE Update packet type mappings (clientbound pt. 2)
+                PACKET_TYPE_ID_TABLE.immutable();
+            }
+
+            private static void loadPacketIds(Enum<?>[] enumConstants) {
+                int index = INDEX;
+                PacketTypeCommon[] packetIdTable = new PacketTypeCommon[enumConstants.length];
+                for (Enum<?> constant : enumConstants) {
+                    int id = constant.ordinal();
+                    Server value = Server.valueOf(constant.name());
+                    value.ids[index] = id;
+                    packetIdTable[id] = value;
+                }
+                PACKET_TYPE_ID_TABLE.put(index, packetIdTable);
+                INDEX++;
+            }
+
+            public int getId(ClientVersion version) {
+                PacketType.prepare();
+
+                int index = CLIENTBOUND_PLAY_VERSION_MAPPER.getIndex(version);
+                return ids[index];
+            }
+
+            @Nullable
+            public static PacketTypeCommon getById(ClientVersion version, int packetId) {
+                PacketType.prepare();
+
+                int index = CLIENTBOUND_PLAY_VERSION_MAPPER.getIndex(version);
+                return PACKET_TYPE_ID_TABLE.lookup(index, packetId);
+            }
+
+            @Override
+            public PacketSide getSide() {
+                return PacketSide.SERVER;
             }
         }
     }

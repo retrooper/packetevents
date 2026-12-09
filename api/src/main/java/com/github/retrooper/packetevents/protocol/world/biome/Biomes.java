@@ -240,6 +240,14 @@ public final class Biomes {
      * @versions 26.2+
      */
     public static final Biome SULFUR_CAVES = define("sulfur_caves");
+    /**
+     * @versions 26.3+
+     */
+    public static final Biome DAPPLED_FOREST = define("dappled_forest");
+    /**
+     * @versions 26.4+
+     */
+    public static final Biome ICE_CAVES = define("ice_caves");
 
     static {
         BIOME_DATA.clear();

@@ -1,0 +1,962 @@
+{
+  "minecraft:amethyst_block": {
+    "place_sound": "minecraft:block.amethyst_block.place",
+    "hit_sound": "minecraft:block.amethyst_block.hit",
+    "step_sound": "minecraft:block.amethyst_block.step",
+    "break_sound": "minecraft:block.amethyst_block.break",
+    "fall_sound": "minecraft:block.amethyst_block.fall"
+  },
+  "minecraft:amethyst_cluster": {
+    "place_sound": "minecraft:block.amethyst_cluster.place",
+    "hit_sound": "minecraft:block.amethyst_cluster.hit",
+    "step_sound": "minecraft:block.amethyst_cluster.step",
+    "break_sound": "minecraft:block.amethyst_cluster.break",
+    "fall_sound": "minecraft:block.amethyst_cluster.fall"
+  },
+  "minecraft:ancient_debris": {
+    "place_sound": "minecraft:block.ancient_debris.place",
+    "hit_sound": "minecraft:block.ancient_debris.hit",
+    "step_sound": "minecraft:block.ancient_debris.step",
+    "break_sound": "minecraft:block.ancient_debris.break",
+    "fall_sound": "minecraft:block.ancient_debris.fall"
+  },
+  "minecraft:anvil": {
+    "volume": 0.3,
+    "place_sound": "minecraft:block.anvil.place",
+    "hit_sound": "minecraft:block.anvil.hit",
+    "step_sound": "minecraft:block.anvil.step",
+    "break_sound": "minecraft:block.anvil.break",
+    "fall_sound": "minecraft:block.anvil.fall"
+  },
+  "minecraft:azalea": {
+    "place_sound": "minecraft:block.azalea.place",
+    "hit_sound": "minecraft:block.azalea.hit",
+    "step_sound": "minecraft:block.azalea.step",
+    "break_sound": "minecraft:block.azalea.break",
+    "fall_sound": "minecraft:block.azalea.fall"
+  },
+  "minecraft:azalea_leaves": {
+    "place_sound": "minecraft:block.azalea_leaves.place",
+    "hit_sound": "minecraft:block.azalea_leaves.hit",
+    "step_sound": "minecraft:block.azalea_leaves.step",
+    "break_sound": "minecraft:block.azalea_leaves.break",
+    "fall_sound": "minecraft:block.azalea_leaves.fall"
+  },
+  "minecraft:bamboo": {
+    "place_sound": "minecraft:block.bamboo.place",
+    "hit_sound": "minecraft:block.bamboo.hit",
+    "step_sound": "minecraft:block.bamboo.step",
+    "break_sound": "minecraft:block.bamboo.break",
+    "fall_sound": "minecraft:block.bamboo.fall"
+  },
+  "minecraft:bamboo_sapling": {
+    "place_sound": "minecraft:block.bamboo_sapling.place",
+    "hit_sound": "minecraft:block.bamboo_sapling.hit",
+    "step_sound": "minecraft:block.bamboo.step",
+    "break_sound": "minecraft:block.bamboo_sapling.break",
+    "fall_sound": "minecraft:block.bamboo.fall"
+  },
+  "minecraft:bamboo_wood": {
+    "place_sound": "minecraft:block.bamboo_wood.place",
+    "hit_sound": "minecraft:block.bamboo_wood.hit",
+    "step_sound": "minecraft:block.bamboo_wood.step",
+    "break_sound": "minecraft:block.bamboo_wood.break",
+    "fall_sound": "minecraft:block.bamboo_wood.fall"
+  },
+  "minecraft:bamboo_wood_hanging_sign": {
+    "place_sound": "minecraft:block.bamboo_wood_hanging_sign.place",
+    "hit_sound": "minecraft:block.bamboo_wood_hanging_sign.hit",
+    "step_sound": "minecraft:block.bamboo_wood_hanging_sign.step",
+    "break_sound": "minecraft:block.bamboo_wood_hanging_sign.break",
+    "fall_sound": "minecraft:block.bamboo_wood_hanging_sign.fall"
+  },
+  "minecraft:basalt": {
+    "place_sound": "minecraft:block.basalt.place",
+    "hit_sound": "minecraft:block.basalt.hit",
+    "step_sound": "minecraft:block.basalt.step",
+    "break_sound": "minecraft:block.basalt.break",
+    "fall_sound": "minecraft:block.basalt.fall"
+  },
+  "minecraft:big_dripleaf": {
+    "place_sound": "minecraft:block.big_dripleaf.place",
+    "hit_sound": "minecraft:block.big_dripleaf.hit",
+    "step_sound": "minecraft:block.big_dripleaf.step",
+    "break_sound": "minecraft:block.big_dripleaf.break",
+    "fall_sound": "minecraft:block.big_dripleaf.fall"
+  },
+  "minecraft:blue_ice": {
+    "place_sound": "minecraft:block.blue_ice.place",
+    "hit_sound": "minecraft:block.blue_ice.hit",
+    "step_sound": "minecraft:block.blue_ice.step",
+    "break_sound": "minecraft:block.blue_ice.break",
+    "fall_sound": "minecraft:block.blue_ice.fall"
+  },
+  "minecraft:bone_block": {
+    "place_sound": "minecraft:block.bone_block.place",
+    "hit_sound": "minecraft:block.bone_block.hit",
+    "step_sound": "minecraft:block.bone_block.step",
+    "break_sound": "minecraft:block.bone_block.break",
+    "fall_sound": "minecraft:block.bone_block.fall"
+  },
+  "minecraft:brittle_ice": {
+    "place_sound": "minecraft:block.brittle_ice.place",
+    "hit_sound": "minecraft:block.brittle_ice.hit",
+    "step_sound": "minecraft:block.brittle_ice.step",
+    "break_sound": "minecraft:block.brittle_ice.break",
+    "fall_sound": "minecraft:block.brittle_ice.fall"
+  },
+  "minecraft:cactus_flower": {
+    "place_sound": "minecraft:block.cactus_flower.place",
+    "break_sound": "minecraft:block.cactus_flower.break"
+  },
+  "minecraft:calcite": {
+    "place_sound": "minecraft:block.calcite.place",
+    "hit_sound": "minecraft:block.calcite.hit",
+    "step_sound": "minecraft:block.calcite.step",
+    "break_sound": "minecraft:block.calcite.break",
+    "fall_sound": "minecraft:block.calcite.fall"
+  },
+  "minecraft:candle": {
+    "place_sound": "minecraft:block.candle.place",
+    "hit_sound": "minecraft:block.candle.hit",
+    "step_sound": "minecraft:block.candle.step",
+    "break_sound": "minecraft:block.candle.break",
+    "fall_sound": "minecraft:block.candle.fall"
+  },
+  "minecraft:cave_vines": {
+    "place_sound": "minecraft:block.cave_vines.place",
+    "hit_sound": "minecraft:block.cave_vines.hit",
+    "step_sound": "minecraft:block.cave_vines.step",
+    "break_sound": "minecraft:block.cave_vines.break",
+    "fall_sound": "minecraft:block.cave_vines.fall"
+  },
+  "minecraft:chain": {
+    "place_sound": "minecraft:block.chain.place",
+    "hit_sound": "minecraft:block.chain.hit",
+    "step_sound": "minecraft:block.chain.step",
+    "break_sound": "minecraft:block.chain.break",
+    "fall_sound": "minecraft:block.chain.fall"
+  },
+  "minecraft:cherry_leaves": {
+    "place_sound": "minecraft:block.cherry_leaves.place",
+    "hit_sound": "minecraft:block.cherry_leaves.hit",
+    "step_sound": "minecraft:block.cherry_leaves.step",
+    "break_sound": "minecraft:block.cherry_leaves.break",
+    "fall_sound": "minecraft:block.cherry_leaves.fall"
+  },
+  "minecraft:cherry_sapling": {
+    "place_sound": "minecraft:block.cherry_sapling.place",
+    "hit_sound": "minecraft:block.cherry_sapling.hit",
+    "step_sound": "minecraft:block.cherry_sapling.step",
+    "break_sound": "minecraft:block.cherry_sapling.break",
+    "fall_sound": "minecraft:block.cherry_sapling.fall"
+  },
+  "minecraft:cherry_wood": {
+    "place_sound": "minecraft:block.cherry_wood.place",
+    "hit_sound": "minecraft:block.cherry_wood.hit",
+    "step_sound": "minecraft:block.cherry_wood.step",
+    "break_sound": "minecraft:block.cherry_wood.break",
+    "fall_sound": "minecraft:block.cherry_wood.fall"
+  },
+  "minecraft:cherry_wood_hanging_sign": {
+    "place_sound": "minecraft:block.cherry_wood_hanging_sign.place",
+    "hit_sound": "minecraft:block.cherry_wood_hanging_sign.hit",
+    "step_sound": "minecraft:block.cherry_wood_hanging_sign.step",
+    "break_sound": "minecraft:block.cherry_wood_hanging_sign.break",
+    "fall_sound": "minecraft:block.cherry_wood_hanging_sign.fall"
+  },
+  "minecraft:chiseled_bookshelf": {
+    "place_sound": "minecraft:block.chiseled_bookshelf.place",
+    "hit_sound": "minecraft:block.chiseled_bookshelf.hit",
+    "step_sound": "minecraft:block.chiseled_bookshelf.step",
+    "break_sound": "minecraft:block.chiseled_bookshelf.break",
+    "fall_sound": "minecraft:block.chiseled_bookshelf.fall"
+  },
+  "minecraft:chiseled_soulshale": {
+    "place_sound": "minecraft:block.chiseled_soulshale.place",
+    "hit_sound": "minecraft:block.chiseled_soulshale.hit",
+    "step_sound": "minecraft:block.chiseled_soulshale.step",
+    "break_sound": "minecraft:block.chiseled_soulshale.break",
+    "fall_sound": "minecraft:block.chiseled_soulshale.fall"
+  },
+  "minecraft:cinnabar": {
+    "place_sound": "minecraft:block.cinnabar.place",
+    "hit_sound": "minecraft:block.cinnabar.hit",
+    "step_sound": "minecraft:block.cinnabar.step",
+    "break_sound": "minecraft:block.cinnabar.break",
+    "fall_sound": "minecraft:block.cinnabar.fall"
+  },
+  "minecraft:cobweb": {
+    "place_sound": "minecraft:block.cobweb.place",
+    "hit_sound": "minecraft:block.cobweb.hit",
+    "step_sound": "minecraft:block.cobweb.step",
+    "break_sound": "minecraft:block.cobweb.break",
+    "fall_sound": "minecraft:block.cobweb.fall"
+  },
+  "minecraft:copper": {
+    "place_sound": "minecraft:block.copper.place",
+    "hit_sound": "minecraft:block.copper.hit",
+    "step_sound": "minecraft:block.copper.step",
+    "break_sound": "minecraft:block.copper.break",
+    "fall_sound": "minecraft:block.copper.fall"
+  },
+  "minecraft:copper_bulb": {
+    "place_sound": "minecraft:block.copper_bulb.place",
+    "hit_sound": "minecraft:block.copper_bulb.hit",
+    "step_sound": "minecraft:block.copper_bulb.step",
+    "break_sound": "minecraft:block.copper_bulb.break",
+    "fall_sound": "minecraft:block.copper_bulb.fall"
+  },
+  "minecraft:copper_golem_statue": {
+    "place_sound": "minecraft:block.copper_golem_statue.place",
+    "hit_sound": "minecraft:block.copper_golem_statue.hit",
+    "step_sound": "minecraft:block.copper_golem_statue.step",
+    "break_sound": "minecraft:block.copper_golem_statue.break",
+    "fall_sound": "minecraft:block.copper_golem_statue.fall"
+  },
+  "minecraft:copper_grate": {
+    "place_sound": "minecraft:block.copper_grate.place",
+    "hit_sound": "minecraft:block.copper_grate.hit",
+    "step_sound": "minecraft:block.copper_grate.step",
+    "break_sound": "minecraft:block.copper_grate.break",
+    "fall_sound": "minecraft:block.copper_grate.fall"
+  },
+  "minecraft:coral_block": {
+    "place_sound": "minecraft:block.coral_block.place",
+    "hit_sound": "minecraft:block.coral_block.hit",
+    "step_sound": "minecraft:block.coral_block.step",
+    "break_sound": "minecraft:block.coral_block.break",
+    "fall_sound": "minecraft:block.coral_block.fall"
+  },
+  "minecraft:creaking_heart": {
+    "place_sound": "minecraft:block.creaking_heart.place",
+    "hit_sound": "minecraft:block.creaking_heart.hit",
+    "step_sound": "minecraft:block.creaking_heart.step",
+    "break_sound": "minecraft:block.creaking_heart.break",
+    "fall_sound": "minecraft:block.creaking_heart.fall"
+  },
+  "minecraft:crop": {
+    "place_sound": "minecraft:item.crop.plant",
+    "hit_sound": "minecraft:block.grass.hit",
+    "step_sound": "minecraft:block.grass.step",
+    "break_sound": "minecraft:block.crop.break",
+    "fall_sound": "minecraft:block.grass.fall"
+  },
+  "minecraft:decorated_pot": {
+    "place_sound": "minecraft:block.decorated_pot.place",
+    "hit_sound": "minecraft:block.decorated_pot.hit",
+    "step_sound": "minecraft:block.decorated_pot.step",
+    "break_sound": "minecraft:block.decorated_pot.break",
+    "fall_sound": "minecraft:block.decorated_pot.fall"
+  },
+  "minecraft:decorated_pot_cracked": {
+    "place_sound": "minecraft:block.decorated_pot.place",
+    "hit_sound": "minecraft:block.decorated_pot.hit",
+    "step_sound": "minecraft:block.decorated_pot.step",
+    "break_sound": "minecraft:block.decorated_pot.shatter",
+    "fall_sound": "minecraft:block.decorated_pot.fall"
+  },
+  "minecraft:deepslate": {
+    "place_sound": "minecraft:block.deepslate.place",
+    "hit_sound": "minecraft:block.deepslate.hit",
+    "step_sound": "minecraft:block.deepslate.step",
+    "break_sound": "minecraft:block.deepslate.break",
+    "fall_sound": "minecraft:block.deepslate.fall"
+  },
+  "minecraft:deepslate_bricks": {
+    "place_sound": "minecraft:block.deepslate_bricks.place",
+    "hit_sound": "minecraft:block.deepslate_bricks.hit",
+    "step_sound": "minecraft:block.deepslate_bricks.step",
+    "break_sound": "minecraft:block.deepslate_bricks.break",
+    "fall_sound": "minecraft:block.deepslate_bricks.fall"
+  },
+  "minecraft:deepslate_tiles": {
+    "place_sound": "minecraft:block.deepslate_tiles.place",
+    "hit_sound": "minecraft:block.deepslate_tiles.hit",
+    "step_sound": "minecraft:block.deepslate_tiles.step",
+    "break_sound": "minecraft:block.deepslate_tiles.break",
+    "fall_sound": "minecraft:block.deepslate_tiles.fall"
+  },
+  "minecraft:dried_ghast": {
+    "step_sound": "minecraft:block.dried_ghast.step",
+    "break_sound": "minecraft:block.dried_ghast.break",
+    "fall_sound": "minecraft:block.dried_ghast.fall"
+  },
+  "minecraft:dripstone_block": {
+    "place_sound": "minecraft:block.dripstone_block.place",
+    "hit_sound": "minecraft:block.dripstone_block.hit",
+    "step_sound": "minecraft:block.dripstone_block.step",
+    "break_sound": "minecraft:block.dripstone_block.break",
+    "fall_sound": "minecraft:block.dripstone_block.fall"
+  },
+  "minecraft:fire": {
+    "place_sound": "minecraft:block.wool.place",
+    "hit_sound": "minecraft:block.wool.hit",
+    "step_sound": "minecraft:block.wool.step",
+    "break_sound": {
+      "sound_id": "minecraft:block.fire.extinguish"
+    },
+    "fall_sound": "minecraft:block.wool.fall"
+  },
+  "minecraft:flowering_azalea": {
+    "place_sound": "minecraft:block.flowering_azalea.place",
+    "hit_sound": "minecraft:block.flowering_azalea.hit",
+    "step_sound": "minecraft:block.flowering_azalea.step",
+    "break_sound": "minecraft:block.flowering_azalea.break",
+    "fall_sound": "minecraft:block.flowering_azalea.fall"
+  },
+  "minecraft:froglight": {
+    "place_sound": "minecraft:block.froglight.place",
+    "hit_sound": "minecraft:block.froglight.hit",
+    "step_sound": "minecraft:block.froglight.step",
+    "break_sound": "minecraft:block.froglight.break",
+    "fall_sound": "minecraft:block.froglight.fall"
+  },
+  "minecraft:frogspawn": {
+    "place_sound": "minecraft:block.frogspawn.place",
+    "hit_sound": "minecraft:block.frogspawn.hit",
+    "step_sound": "minecraft:block.frogspawn.step",
+    "break_sound": "minecraft:block.frogspawn.break",
+    "fall_sound": "minecraft:block.frogspawn.fall"
+  },
+  "minecraft:frosted_ice": {
+    "place_sound": "minecraft:block.frosted_ice.place",
+    "hit_sound": "minecraft:block.frosted_ice.hit",
+    "step_sound": "minecraft:block.frosted_ice.step",
+    "break_sound": "minecraft:block.frosted_ice.break",
+    "fall_sound": "minecraft:block.frosted_ice.fall"
+  },
+  "minecraft:fungus": {
+    "place_sound": "minecraft:block.fungus.place",
+    "hit_sound": "minecraft:block.fungus.hit",
+    "step_sound": "minecraft:block.fungus.step",
+    "break_sound": "minecraft:block.fungus.break",
+    "fall_sound": "minecraft:block.fungus.fall"
+  },
+  "minecraft:gilded_blackstone": {
+    "place_sound": "minecraft:block.gilded_blackstone.place",
+    "hit_sound": "minecraft:block.gilded_blackstone.hit",
+    "step_sound": "minecraft:block.gilded_blackstone.step",
+    "break_sound": "minecraft:block.gilded_blackstone.break",
+    "fall_sound": "minecraft:block.gilded_blackstone.fall"
+  },
+  "minecraft:glass": {
+    "place_sound": "minecraft:block.glass.place",
+    "hit_sound": "minecraft:block.glass.hit",
+    "step_sound": "minecraft:block.glass.step",
+    "break_sound": "minecraft:block.glass.break",
+    "fall_sound": "minecraft:block.glass.fall"
+  },
+  "minecraft:glow_lichen": {
+    "place_sound": "minecraft:block.grass.place",
+    "hit_sound": "minecraft:block.grass.hit",
+    "step_sound": "minecraft:block.vine.step",
+    "break_sound": "minecraft:block.grass.break",
+    "fall_sound": "minecraft:block.grass.fall"
+  },
+  "minecraft:grass": {
+    "place_sound": "minecraft:block.grass.place",
+    "hit_sound": "minecraft:block.grass.hit",
+    "step_sound": "minecraft:block.grass.step",
+    "break_sound": "minecraft:block.grass.break",
+    "fall_sound": "minecraft:block.grass.fall"
+  },
+  "minecraft:gravel": {
+    "place_sound": "minecraft:block.gravel.place",
+    "hit_sound": "minecraft:block.gravel.hit",
+    "step_sound": "minecraft:block.gravel.step",
+    "break_sound": "minecraft:block.gravel.break",
+    "fall_sound": "minecraft:block.gravel.fall"
+  },
+  "minecraft:hanging_roots": {
+    "place_sound": "minecraft:block.hanging_roots.place",
+    "hit_sound": "minecraft:block.hanging_roots.hit",
+    "step_sound": "minecraft:block.hanging_roots.step",
+    "break_sound": "minecraft:block.hanging_roots.break",
+    "fall_sound": "minecraft:block.hanging_roots.fall"
+  },
+  "minecraft:hanging_sign": {
+    "place_sound": "minecraft:block.hanging_sign.place",
+    "hit_sound": "minecraft:block.hanging_sign.hit",
+    "step_sound": "minecraft:block.hanging_sign.step",
+    "break_sound": "minecraft:block.hanging_sign.break",
+    "fall_sound": "minecraft:block.hanging_sign.fall"
+  },
+  "minecraft:hard_crop": {
+    "place_sound": "minecraft:item.crop.plant",
+    "hit_sound": "minecraft:block.wood.hit",
+    "step_sound": "minecraft:block.wood.step",
+    "break_sound": "minecraft:block.wood.break",
+    "fall_sound": "minecraft:block.wood.fall"
+  },
+  "minecraft:heavy_core": {
+    "place_sound": "minecraft:block.heavy_core.place",
+    "hit_sound": "minecraft:block.heavy_core.hit",
+    "step_sound": "minecraft:block.heavy_core.step",
+    "break_sound": "minecraft:block.heavy_core.break",
+    "fall_sound": "minecraft:block.heavy_core.fall"
+  },
+  "minecraft:honey_block": {
+    "place_sound": "minecraft:block.honey_block.place",
+    "hit_sound": "minecraft:block.honey_block.hit",
+    "step_sound": "minecraft:block.honey_block.step",
+    "break_sound": "minecraft:block.honey_block.break",
+    "fall_sound": "minecraft:block.honey_block.fall"
+  },
+  "minecraft:ice": {
+    "place_sound": "minecraft:block.ice.place",
+    "hit_sound": "minecraft:block.ice.hit",
+    "step_sound": "minecraft:block.ice.step",
+    "break_sound": "minecraft:block.ice.break",
+    "fall_sound": "minecraft:block.ice.fall"
+  },
+  "minecraft:ice_crystal": {
+    "place_sound": "minecraft:block.ice_crystal.place",
+    "hit_sound": "minecraft:block.ice_crystal.hit",
+    "step_sound": "minecraft:block.ice_crystal.step",
+    "break_sound": "minecraft:block.ice_crystal.break",
+    "fall_sound": "minecraft:block.ice_crystal.fall"
+  },
+  "minecraft:icicle": {
+    "place_sound": "minecraft:block.icicle.place",
+    "hit_sound": "minecraft:block.icicle.hit",
+    "step_sound": "minecraft:block.icicle.step",
+    "break_sound": "minecraft:block.icicle.break",
+    "fall_sound": "minecraft:block.icicle.fall"
+  },
+  "minecraft:iron": {
+    "place_sound": "minecraft:block.iron.place",
+    "hit_sound": "minecraft:block.iron.hit",
+    "step_sound": "minecraft:block.iron.step",
+    "break_sound": "minecraft:block.iron.break",
+    "fall_sound": "minecraft:block.iron.fall"
+  },
+  "minecraft:ladder": {
+    "place_sound": "minecraft:block.ladder.place",
+    "hit_sound": "minecraft:block.ladder.hit",
+    "step_sound": "minecraft:block.ladder.step",
+    "break_sound": "minecraft:block.ladder.break",
+    "fall_sound": "minecraft:block.ladder.fall"
+  },
+  "minecraft:lantern": {
+    "place_sound": "minecraft:block.lantern.place",
+    "hit_sound": "minecraft:block.lantern.hit",
+    "step_sound": "minecraft:block.lantern.step",
+    "break_sound": "minecraft:block.lantern.break",
+    "fall_sound": "minecraft:block.lantern.fall"
+  },
+  "minecraft:large_amethyst_bud": {
+    "place_sound": "minecraft:block.large_amethyst_bud.place",
+    "hit_sound": "minecraft:block.amethyst_cluster.hit",
+    "step_sound": "minecraft:block.amethyst_cluster.step",
+    "break_sound": "minecraft:block.large_amethyst_bud.break",
+    "fall_sound": "minecraft:block.amethyst_cluster.fall"
+  },
+  "minecraft:leaf_litter": {
+    "place_sound": "minecraft:block.leaf_litter.place",
+    "hit_sound": "minecraft:block.leaf_litter.hit",
+    "step_sound": "minecraft:block.leaf_litter.step",
+    "break_sound": "minecraft:block.leaf_litter.break",
+    "fall_sound": "minecraft:block.leaf_litter.fall"
+  },
+  "minecraft:lily_pad": {
+    "place_sound": "minecraft:block.lily_pad.place",
+    "hit_sound": "minecraft:block.big_dripleaf.hit",
+    "step_sound": "minecraft:block.big_dripleaf.step",
+    "break_sound": "minecraft:block.big_dripleaf.break",
+    "fall_sound": "minecraft:block.big_dripleaf.fall"
+  },
+  "minecraft:lodestone": {
+    "place_sound": "minecraft:block.lodestone.place",
+    "hit_sound": "minecraft:block.lodestone.hit",
+    "step_sound": "minecraft:block.lodestone.step",
+    "break_sound": "minecraft:block.lodestone.break",
+    "fall_sound": "minecraft:block.lodestone.fall"
+  },
+  "minecraft:mangrove_roots": {
+    "place_sound": "minecraft:block.mangrove_roots.place",
+    "hit_sound": "minecraft:block.mangrove_roots.hit",
+    "step_sound": "minecraft:block.mangrove_roots.step",
+    "break_sound": "minecraft:block.mangrove_roots.break",
+    "fall_sound": "minecraft:block.mangrove_roots.fall"
+  },
+  "minecraft:medium_amethyst_bud": {
+    "place_sound": "minecraft:block.medium_amethyst_bud.place",
+    "hit_sound": "minecraft:block.amethyst_cluster.hit",
+    "step_sound": "minecraft:block.amethyst_cluster.step",
+    "break_sound": "minecraft:block.medium_amethyst_bud.break",
+    "fall_sound": "minecraft:block.amethyst_cluster.fall"
+  },
+  "minecraft:metal": {
+    "place_sound": "minecraft:block.metal.place",
+    "hit_sound": "minecraft:block.metal.hit",
+    "step_sound": "minecraft:block.metal.step",
+    "pitch": 1.5,
+    "break_sound": "minecraft:block.metal.break",
+    "fall_sound": "minecraft:block.metal.fall"
+  },
+  "minecraft:moss": {
+    "place_sound": "minecraft:block.moss.place",
+    "hit_sound": "minecraft:block.moss.hit",
+    "step_sound": "minecraft:block.moss.step",
+    "break_sound": "minecraft:block.moss.break",
+    "fall_sound": "minecraft:block.moss.fall"
+  },
+  "minecraft:moss_carpet": {
+    "place_sound": "minecraft:block.moss_carpet.place",
+    "hit_sound": "minecraft:block.moss_carpet.hit",
+    "step_sound": "minecraft:block.moss_carpet.step",
+    "break_sound": "minecraft:block.moss_carpet.break",
+    "fall_sound": "minecraft:block.moss_carpet.fall"
+  },
+  "minecraft:mud": {
+    "place_sound": "minecraft:block.mud.place",
+    "hit_sound": "minecraft:block.mud.hit",
+    "step_sound": "minecraft:block.mud.step",
+    "break_sound": "minecraft:block.mud.break",
+    "fall_sound": "minecraft:block.mud.fall"
+  },
+  "minecraft:mud_bricks": {
+    "place_sound": "minecraft:block.mud_bricks.place",
+    "hit_sound": "minecraft:block.mud_bricks.hit",
+    "step_sound": "minecraft:block.mud_bricks.step",
+    "break_sound": "minecraft:block.mud_bricks.break",
+    "fall_sound": "minecraft:block.mud_bricks.fall"
+  },
+  "minecraft:muddy_mangrove_roots": {
+    "place_sound": "minecraft:block.muddy_mangrove_roots.place",
+    "hit_sound": "minecraft:block.muddy_mangrove_roots.hit",
+    "step_sound": "minecraft:block.muddy_mangrove_roots.step",
+    "break_sound": "minecraft:block.muddy_mangrove_roots.break",
+    "fall_sound": "minecraft:block.muddy_mangrove_roots.fall"
+  },
+  "minecraft:nether_bricks": {
+    "place_sound": "minecraft:block.nether_bricks.place",
+    "hit_sound": "minecraft:block.nether_bricks.hit",
+    "step_sound": "minecraft:block.nether_bricks.step",
+    "break_sound": "minecraft:block.nether_bricks.break",
+    "fall_sound": "minecraft:block.nether_bricks.fall"
+  },
+  "minecraft:nether_gold_ore": {
+    "place_sound": "minecraft:block.nether_gold_ore.place",
+    "hit_sound": "minecraft:block.nether_gold_ore.hit",
+    "step_sound": "minecraft:block.nether_gold_ore.step",
+    "break_sound": "minecraft:block.nether_gold_ore.break",
+    "fall_sound": "minecraft:block.nether_gold_ore.fall"
+  },
+  "minecraft:nether_ore": {
+    "place_sound": "minecraft:block.nether_ore.place",
+    "hit_sound": "minecraft:block.nether_ore.hit",
+    "step_sound": "minecraft:block.nether_ore.step",
+    "break_sound": "minecraft:block.nether_ore.break",
+    "fall_sound": "minecraft:block.nether_ore.fall"
+  },
+  "minecraft:nether_sprouts": {
+    "place_sound": "minecraft:block.nether_sprouts.place",
+    "hit_sound": "minecraft:block.nether_sprouts.hit",
+    "step_sound": "minecraft:block.nether_sprouts.step",
+    "break_sound": "minecraft:block.nether_sprouts.break",
+    "fall_sound": "minecraft:block.nether_sprouts.fall"
+  },
+  "minecraft:nether_wart": {
+    "place_sound": "minecraft:item.nether_wart.plant",
+    "hit_sound": "minecraft:block.stone.hit",
+    "step_sound": "minecraft:block.stone.step",
+    "break_sound": "minecraft:block.nether_wart.break",
+    "fall_sound": "minecraft:block.stone.fall"
+  },
+  "minecraft:nether_wood": {
+    "place_sound": "minecraft:block.nether_wood.place",
+    "hit_sound": "minecraft:block.nether_wood.hit",
+    "step_sound": "minecraft:block.nether_wood.step",
+    "break_sound": "minecraft:block.nether_wood.break",
+    "fall_sound": "minecraft:block.nether_wood.fall"
+  },
+  "minecraft:nether_wood_hanging_sign": {
+    "place_sound": "minecraft:block.nether_wood_hanging_sign.place",
+    "hit_sound": "minecraft:block.nether_wood_hanging_sign.hit",
+    "step_sound": "minecraft:block.nether_wood_hanging_sign.step",
+    "break_sound": "minecraft:block.nether_wood_hanging_sign.break",
+    "fall_sound": "minecraft:block.nether_wood_hanging_sign.fall"
+  },
+  "minecraft:netherite_block": {
+    "place_sound": "minecraft:block.netherite_block.place",
+    "hit_sound": "minecraft:block.netherite_block.hit",
+    "step_sound": "minecraft:block.netherite_block.step",
+    "break_sound": "minecraft:block.netherite_block.break",
+    "fall_sound": "minecraft:block.netherite_block.fall"
+  },
+  "minecraft:netherrack": {
+    "place_sound": "minecraft:block.netherrack.place",
+    "hit_sound": "minecraft:block.netherrack.hit",
+    "step_sound": "minecraft:block.netherrack.step",
+    "break_sound": "minecraft:block.netherrack.break",
+    "fall_sound": "minecraft:block.netherrack.fall"
+  },
+  "minecraft:nylium": {
+    "place_sound": "minecraft:block.nylium.place",
+    "hit_sound": "minecraft:block.nylium.hit",
+    "step_sound": "minecraft:block.nylium.step",
+    "break_sound": "minecraft:block.nylium.break",
+    "fall_sound": "minecraft:block.nylium.fall"
+  },
+  "minecraft:packed_ice": {
+    "place_sound": "minecraft:block.packed_ice.place",
+    "hit_sound": "minecraft:block.packed_ice.hit",
+    "step_sound": "minecraft:block.packed_ice.step",
+    "break_sound": "minecraft:block.packed_ice.break",
+    "fall_sound": "minecraft:block.packed_ice.fall"
+  },
+  "minecraft:packed_mud": {
+    "place_sound": "minecraft:block.packed_mud.place",
+    "hit_sound": "minecraft:block.packed_mud.hit",
+    "step_sound": "minecraft:block.packed_mud.step",
+    "break_sound": "minecraft:block.packed_mud.break",
+    "fall_sound": "minecraft:block.packed_mud.fall"
+  },
+  "minecraft:pink_petals": {
+    "place_sound": "minecraft:block.pink_petals.place",
+    "hit_sound": "minecraft:block.pink_petals.hit",
+    "step_sound": "minecraft:block.pink_petals.step",
+    "break_sound": "minecraft:block.pink_petals.break",
+    "fall_sound": "minecraft:block.pink_petals.fall"
+  },
+  "minecraft:pointed_dripstone": {
+    "place_sound": "minecraft:block.pointed_dripstone.place",
+    "hit_sound": "minecraft:block.pointed_dripstone.hit",
+    "step_sound": "minecraft:block.pointed_dripstone.step",
+    "break_sound": "minecraft:block.pointed_dripstone.break",
+    "fall_sound": "minecraft:block.pointed_dripstone.fall"
+  },
+  "minecraft:polished_deepslate": {
+    "place_sound": "minecraft:block.polished_deepslate.place",
+    "hit_sound": "minecraft:block.polished_deepslate.hit",
+    "step_sound": "minecraft:block.polished_deepslate.step",
+    "break_sound": "minecraft:block.polished_deepslate.break",
+    "fall_sound": "minecraft:block.polished_deepslate.fall"
+  },
+  "minecraft:polished_tuff": {
+    "place_sound": "minecraft:block.polished_tuff.place",
+    "hit_sound": "minecraft:block.polished_tuff.hit",
+    "step_sound": "minecraft:block.polished_tuff.step",
+    "break_sound": "minecraft:block.polished_tuff.break",
+    "fall_sound": "minecraft:block.polished_tuff.fall"
+  },
+  "minecraft:poplar_leaves": {
+    "place_sound": "minecraft:block.poplar_leaves.place",
+    "hit_sound": "minecraft:block.poplar_leaves.hit",
+    "step_sound": "minecraft:block.poplar_leaves.step",
+    "break_sound": "minecraft:block.poplar_leaves.break",
+    "fall_sound": "minecraft:block.poplar_leaves.fall"
+  },
+  "minecraft:potent_sulfur": {
+    "place_sound": "minecraft:block.potent_sulfur.place",
+    "hit_sound": "minecraft:block.potent_sulfur.hit",
+    "step_sound": "minecraft:block.potent_sulfur.step",
+    "break_sound": "minecraft:block.potent_sulfur.break",
+    "fall_sound": "minecraft:block.potent_sulfur.fall"
+  },
+  "minecraft:powder_snow": {
+    "place_sound": "minecraft:block.powder_snow.place",
+    "hit_sound": "minecraft:block.powder_snow.hit",
+    "step_sound": "minecraft:block.powder_snow.step",
+    "break_sound": "minecraft:block.powder_snow.break",
+    "fall_sound": "minecraft:block.powder_snow.fall"
+  },
+  "minecraft:red_shrub": {
+    "place_sound": "minecraft:block.red_shrub.place",
+    "break_sound": "minecraft:block.red_shrub.break"
+  },
+  "minecraft:resin": {
+    "place_sound": "minecraft:block.resin.place",
+    "step_sound": "minecraft:block.resin.step",
+    "break_sound": "minecraft:block.resin.break",
+    "fall_sound": "minecraft:block.resin.fall"
+  },
+  "minecraft:resin_bricks": {
+    "place_sound": "minecraft:block.resin_bricks.place",
+    "hit_sound": "minecraft:block.resin_bricks.hit",
+    "step_sound": "minecraft:block.resin_bricks.step",
+    "break_sound": "minecraft:block.resin_bricks.break",
+    "fall_sound": "minecraft:block.resin_bricks.fall"
+  },
+  "minecraft:rooted_dirt": {
+    "place_sound": "minecraft:block.rooted_dirt.place",
+    "hit_sound": "minecraft:block.rooted_dirt.hit",
+    "step_sound": "minecraft:block.rooted_dirt.step",
+    "break_sound": "minecraft:block.rooted_dirt.break",
+    "fall_sound": "minecraft:block.rooted_dirt.fall"
+  },
+  "minecraft:roots": {
+    "place_sound": "minecraft:block.roots.place",
+    "hit_sound": "minecraft:block.roots.hit",
+    "step_sound": "minecraft:block.roots.step",
+    "break_sound": "minecraft:block.roots.break",
+    "fall_sound": "minecraft:block.roots.fall"
+  },
+  "minecraft:sand": {
+    "place_sound": "minecraft:block.sand.place",
+    "hit_sound": "minecraft:block.sand.hit",
+    "step_sound": "minecraft:block.sand.step",
+    "break_sound": "minecraft:block.sand.break",
+    "fall_sound": "minecraft:block.sand.fall"
+  },
+  "minecraft:scaffolding": {
+    "place_sound": "minecraft:block.scaffolding.place",
+    "hit_sound": "minecraft:block.scaffolding.hit",
+    "step_sound": "minecraft:block.scaffolding.step",
+    "break_sound": "minecraft:block.scaffolding.break",
+    "fall_sound": "minecraft:block.scaffolding.fall"
+  },
+  "minecraft:sculk": {
+    "place_sound": "minecraft:block.sculk.place",
+    "hit_sound": "minecraft:block.sculk.hit",
+    "step_sound": "minecraft:block.sculk.step",
+    "break_sound": "minecraft:block.sculk.break",
+    "fall_sound": "minecraft:block.sculk.fall"
+  },
+  "minecraft:sculk_catalyst": {
+    "place_sound": "minecraft:block.sculk_catalyst.place",
+    "hit_sound": "minecraft:block.sculk_catalyst.hit",
+    "step_sound": "minecraft:block.sculk_catalyst.step",
+    "break_sound": "minecraft:block.sculk_catalyst.break",
+    "fall_sound": "minecraft:block.sculk_catalyst.fall"
+  },
+  "minecraft:sculk_sensor": {
+    "place_sound": "minecraft:block.sculk_sensor.place",
+    "hit_sound": "minecraft:block.sculk_sensor.hit",
+    "step_sound": "minecraft:block.sculk_sensor.step",
+    "break_sound": "minecraft:block.sculk_sensor.break",
+    "fall_sound": "minecraft:block.sculk_sensor.fall"
+  },
+  "minecraft:sculk_shrieker": {
+    "place_sound": "minecraft:block.sculk_shrieker.place",
+    "hit_sound": "minecraft:block.sculk_shrieker.hit",
+    "step_sound": "minecraft:block.sculk_shrieker.step",
+    "break_sound": "minecraft:block.sculk_shrieker.break",
+    "fall_sound": "minecraft:block.sculk_shrieker.fall"
+  },
+  "minecraft:sculk_vein": {
+    "place_sound": "minecraft:block.sculk_vein.place",
+    "hit_sound": "minecraft:block.sculk_vein.hit",
+    "step_sound": "minecraft:block.sculk_vein.step",
+    "break_sound": "minecraft:block.sculk_vein.break",
+    "fall_sound": "minecraft:block.sculk_vein.fall"
+  },
+  "minecraft:shelf": {
+    "place_sound": "minecraft:block.shelf.place",
+    "hit_sound": "minecraft:block.shelf.hit",
+    "step_sound": "minecraft:block.shelf.step",
+    "break_sound": "minecraft:block.shelf.break",
+    "fall_sound": "minecraft:block.shelf.fall"
+  },
+  "minecraft:shelf_mushroom": {
+    "place_sound": "minecraft:block.shelf_mushroom.place",
+    "step_sound": "minecraft:block.shelf_mushroom.step",
+    "break_sound": "minecraft:block.shelf_mushroom.break",
+    "fall_sound": "minecraft:block.shelf_mushroom.fall"
+  },
+  "minecraft:shroomlight": {
+    "place_sound": "minecraft:block.shroomlight.place",
+    "hit_sound": "minecraft:block.shroomlight.hit",
+    "step_sound": "minecraft:block.shroomlight.step",
+    "break_sound": "minecraft:block.shroomlight.break",
+    "fall_sound": "minecraft:block.shroomlight.fall"
+  },
+  "minecraft:slime_block": {
+    "place_sound": "minecraft:block.slime_block.place",
+    "hit_sound": "minecraft:block.slime_block.hit",
+    "step_sound": "minecraft:block.slime_block.step",
+    "break_sound": "minecraft:block.slime_block.break",
+    "fall_sound": "minecraft:block.slime_block.fall"
+  },
+  "minecraft:small_amethyst_bud": {
+    "place_sound": "minecraft:block.small_amethyst_bud.place",
+    "hit_sound": "minecraft:block.amethyst_cluster.hit",
+    "step_sound": "minecraft:block.amethyst_cluster.step",
+    "break_sound": "minecraft:block.small_amethyst_bud.break",
+    "fall_sound": "minecraft:block.amethyst_cluster.fall"
+  },
+  "minecraft:small_dripleaf": {
+    "place_sound": "minecraft:block.small_dripleaf.place",
+    "hit_sound": "minecraft:block.small_dripleaf.hit",
+    "step_sound": "minecraft:block.small_dripleaf.step",
+    "break_sound": "minecraft:block.small_dripleaf.break",
+    "fall_sound": "minecraft:block.small_dripleaf.fall"
+  },
+  "minecraft:snow": {
+    "place_sound": "minecraft:block.snow.place",
+    "hit_sound": "minecraft:block.snow.hit",
+    "step_sound": "minecraft:block.snow.step",
+    "break_sound": "minecraft:block.snow.break",
+    "fall_sound": "minecraft:block.snow.fall"
+  },
+  "minecraft:soul_sand": {
+    "place_sound": "minecraft:block.soul_sand.place",
+    "hit_sound": "minecraft:block.soul_sand.hit",
+    "step_sound": "minecraft:block.soul_sand.step",
+    "break_sound": "minecraft:block.soul_sand.break",
+    "fall_sound": "minecraft:block.soul_sand.fall"
+  },
+  "minecraft:soul_soil": {
+    "place_sound": "minecraft:block.soul_soil.place",
+    "hit_sound": "minecraft:block.soul_soil.hit",
+    "step_sound": "minecraft:block.soul_soil.step",
+    "break_sound": "minecraft:block.soul_soil.break",
+    "fall_sound": "minecraft:block.soul_soil.fall"
+  },
+  "minecraft:spawner": {
+    "place_sound": "minecraft:block.spawner.place",
+    "hit_sound": "minecraft:block.spawner.hit",
+    "step_sound": "minecraft:block.spawner.step",
+    "break_sound": "minecraft:block.spawner.break",
+    "fall_sound": "minecraft:block.spawner.fall"
+  },
+  "minecraft:sponge": {
+    "place_sound": "minecraft:block.sponge.place",
+    "hit_sound": "minecraft:block.sponge.hit",
+    "step_sound": "minecraft:block.sponge.step",
+    "break_sound": "minecraft:block.sponge.break",
+    "fall_sound": "minecraft:block.sponge.fall"
+  },
+  "minecraft:spore_blossom": {
+    "place_sound": "minecraft:block.spore_blossom.place",
+    "hit_sound": "minecraft:block.spore_blossom.hit",
+    "step_sound": "minecraft:block.spore_blossom.step",
+    "break_sound": "minecraft:block.spore_blossom.break",
+    "fall_sound": "minecraft:block.spore_blossom.fall"
+  },
+  "minecraft:stem": {
+    "place_sound": "minecraft:block.stem.place",
+    "hit_sound": "minecraft:block.stem.hit",
+    "step_sound": "minecraft:block.stem.step",
+    "break_sound": "minecraft:block.stem.break",
+    "fall_sound": "minecraft:block.stem.fall"
+  },
+  "minecraft:stone": {
+    "place_sound": "minecraft:block.stone.place",
+    "hit_sound": "minecraft:block.stone.hit",
+    "step_sound": "minecraft:block.stone.step",
+    "break_sound": "minecraft:block.stone.break",
+    "fall_sound": "minecraft:block.stone.fall"
+  },
+  "minecraft:straw_bed": {
+    "place_sound": "minecraft:block.straw_bed.place",
+    "hit_sound": "minecraft:block.straw_bed.hit",
+    "step_sound": "minecraft:block.straw_bed.step",
+    "break_sound": "minecraft:block.straw_bed.break",
+    "fall_sound": "minecraft:block.straw_bed.fall"
+  },
+  "minecraft:sulfur": {
+    "place_sound": "minecraft:block.sulfur.place",
+    "hit_sound": "minecraft:block.sulfur.hit",
+    "step_sound": "minecraft:block.sulfur.step",
+    "break_sound": "minecraft:block.sulfur.break",
+    "fall_sound": "minecraft:block.sulfur.fall"
+  },
+  "minecraft:sulfur_spike": {
+    "place_sound": "minecraft:block.sulfur_spike.place",
+    "hit_sound": "minecraft:block.sulfur_spike.hit",
+    "step_sound": "minecraft:block.sulfur_spike.step",
+    "break_sound": "minecraft:block.sulfur_spike.break",
+    "fall_sound": "minecraft:block.sulfur_spike.fall"
+  },
+  "minecraft:suspicious_gravel": {
+    "place_sound": "minecraft:block.suspicious_gravel.place",
+    "hit_sound": "minecraft:block.suspicious_gravel.hit",
+    "step_sound": "minecraft:block.suspicious_gravel.step",
+    "break_sound": "minecraft:block.suspicious_gravel.break",
+    "fall_sound": "minecraft:block.suspicious_gravel.fall"
+  },
+  "minecraft:suspicious_sand": {
+    "place_sound": "minecraft:block.suspicious_sand.place",
+    "hit_sound": "minecraft:block.suspicious_sand.hit",
+    "step_sound": "minecraft:block.suspicious_sand.step",
+    "break_sound": "minecraft:block.suspicious_sand.break",
+    "fall_sound": "minecraft:block.suspicious_sand.fall"
+  },
+  "minecraft:sweet_berry_bush": {
+    "place_sound": "minecraft:block.sweet_berry_bush.place",
+    "hit_sound": "minecraft:block.grass.hit",
+    "step_sound": "minecraft:block.grass.step",
+    "break_sound": "minecraft:block.sweet_berry_bush.break",
+    "fall_sound": "minecraft:block.grass.fall"
+  },
+  "minecraft:trial_spawner": {
+    "place_sound": "minecraft:block.trial_spawner.place",
+    "hit_sound": "minecraft:block.trial_spawner.hit",
+    "step_sound": "minecraft:block.trial_spawner.step",
+    "break_sound": "minecraft:block.trial_spawner.break",
+    "fall_sound": "minecraft:block.trial_spawner.fall"
+  },
+  "minecraft:tuff": {
+    "place_sound": "minecraft:block.tuff.place",
+    "hit_sound": "minecraft:block.tuff.hit",
+    "step_sound": "minecraft:block.tuff.step",
+    "break_sound": "minecraft:block.tuff.break",
+    "fall_sound": "minecraft:block.tuff.fall"
+  },
+  "minecraft:tuff_bricks": {
+    "place_sound": "minecraft:block.tuff_bricks.place",
+    "hit_sound": "minecraft:block.tuff_bricks.hit",
+    "step_sound": "minecraft:block.tuff_bricks.step",
+    "break_sound": "minecraft:block.tuff_bricks.break",
+    "fall_sound": "minecraft:block.tuff_bricks.fall"
+  },
+  "minecraft:vault": {
+    "place_sound": "minecraft:block.vault.place",
+    "hit_sound": "minecraft:block.vault.hit",
+    "step_sound": "minecraft:block.vault.step",
+    "break_sound": "minecraft:block.vault.break",
+    "fall_sound": "minecraft:block.vault.fall"
+  },
+  "minecraft:vine": {
+    "place_sound": "minecraft:block.vine.place",
+    "hit_sound": "minecraft:block.vine.hit",
+    "step_sound": "minecraft:block.vine.step",
+    "break_sound": "minecraft:block.vine.break",
+    "fall_sound": "minecraft:block.vine.fall"
+  },
+  "minecraft:wart_block": {
+    "place_sound": "minecraft:block.wart_block.place",
+    "hit_sound": "minecraft:block.wart_block.hit",
+    "step_sound": "minecraft:block.wart_block.step",
+    "break_sound": "minecraft:block.wart_block.break",
+    "fall_sound": "minecraft:block.wart_block.fall"
+  },
+  "minecraft:weeping_vines": {
+    "place_sound": "minecraft:block.weeping_vines.place",
+    "hit_sound": "minecraft:block.weeping_vines.hit",
+    "step_sound": "minecraft:block.weeping_vines.step",
+    "break_sound": "minecraft:block.weeping_vines.break",
+    "fall_sound": "minecraft:block.weeping_vines.fall"
+  },
+  "minecraft:wet_grass": {
+    "place_sound": "minecraft:block.wet_grass.place",
+    "hit_sound": "minecraft:block.wet_grass.hit",
+    "step_sound": "minecraft:block.wet_grass.step",
+    "break_sound": "minecraft:block.wet_grass.break",
+    "fall_sound": "minecraft:block.wet_grass.fall"
+  },
+  "minecraft:wet_sponge": {
+    "place_sound": "minecraft:block.wet_sponge.place",
+    "hit_sound": "minecraft:block.wet_sponge.hit",
+    "step_sound": "minecraft:block.wet_sponge.step",
+    "break_sound": "minecraft:block.wet_sponge.break",
+    "fall_sound": "minecraft:block.wet_sponge.fall"
+  },
+  "minecraft:wood": {
+    "place_sound": "minecraft:block.wood.place",
+    "hit_sound": "minecraft:block.wood.hit",
+    "step_sound": "minecraft:block.wood.step",
+    "break_sound": "minecraft:block.wood.break",
+    "fall_sound": "minecraft:block.wood.fall"
+  },
+  "minecraft:wool": {
+    "place_sound": "minecraft:block.wool.place",
+    "hit_sound": "minecraft:block.wool.hit",
+    "step_sound": "minecraft:block.wool.step",
+    "break_sound": "minecraft:block.wool.break",
+    "fall_sound": "minecraft:block.wool.fall"
+  }
+}

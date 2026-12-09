@@ -51,6 +51,10 @@ import com.github.retrooper.packetevents.protocol.entity.wolfvariant.WolfVariant
 import com.github.retrooper.packetevents.protocol.entity.wolfvariant.WolfVariants;
 import com.github.retrooper.packetevents.protocol.item.banner.BannerPattern;
 import com.github.retrooper.packetevents.protocol.item.banner.BannerPatterns;
+import com.github.retrooper.packetevents.protocol.item.dispense.DispenseBehaviorEntry;
+import com.github.retrooper.packetevents.protocol.item.dispense.DispenseBehaviors;
+import com.github.retrooper.packetevents.protocol.item.blocktransformer.BlockTransformer;
+import com.github.retrooper.packetevents.protocol.item.blocktransformer.BlockTransformers;
 import com.github.retrooper.packetevents.protocol.item.enchantment.type.EnchantmentType;
 import com.github.retrooper.packetevents.protocol.item.enchantment.type.EnchantmentTypes;
 import com.github.retrooper.packetevents.protocol.item.instrument.Instrument;
@@ -74,14 +78,20 @@ import com.github.retrooper.packetevents.protocol.world.attributes.timelines.Tim
 import com.github.retrooper.packetevents.protocol.world.attributes.timelines.Timelines;
 import com.github.retrooper.packetevents.protocol.world.biome.Biome;
 import com.github.retrooper.packetevents.protocol.world.biome.Biomes;
+import com.github.retrooper.packetevents.protocol.world.blockentity.decopot.DecoratedPotPattern;
+import com.github.retrooper.packetevents.protocol.world.blockentity.decopot.DecoratedPotPatterns;
 import com.github.retrooper.packetevents.protocol.world.clock.WorldClock;
 import com.github.retrooper.packetevents.protocol.world.clock.WorldClocks;
 import com.github.retrooper.packetevents.protocol.world.damagetype.DamageType;
 import com.github.retrooper.packetevents.protocol.world.damagetype.DamageTypes;
+import com.github.retrooper.packetevents.protocol.world.generation.BlockStateProvider;
+import com.github.retrooper.packetevents.protocol.world.generation.BlockStateProviders;
 import com.github.retrooper.packetevents.protocol.world.dimension.DimensionType;
 import com.github.retrooper.packetevents.protocol.world.dimension.DimensionTypes;
 import com.github.retrooper.packetevents.protocol.world.painting.PaintingVariant;
 import com.github.retrooper.packetevents.protocol.world.painting.PaintingVariants;
+import com.github.retrooper.packetevents.protocol.world.states.type.BlockSoundSet;
+import com.github.retrooper.packetevents.protocol.world.states.type.BlockSoundSets;
 import com.github.retrooper.packetevents.resources.ResourceLocation;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import com.github.retrooper.packetevents.wrapper.configuration.server.WrapperConfigServerRegistryData.RegistryElement;
@@ -89,7 +99,7 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NullMarked;
 
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -101,16 +111,18 @@ import java.util.stream.Stream;
 public final class SynchronizedRegistriesHandler {
 
     private static final boolean FORCE_PER_USER_REGISTRIES = Boolean.getBoolean("packetevents.force-per-user-registries");
-    private static final Map<ResourceLocation, RegistryEntry<?>> REGISTRY_KEYS = new HashMap<>();
+    private static final Map<ResourceLocation, RegistryEntry<?>> REGISTRY_KEYS = new LinkedHashMap<>();
 
     static {
         // packetevents ignores a few unimportant registries which aren't used anywhere else in the protocol:
         // test_environment, test_instance
+        //
+        // registries are decoded in this order, so they have to come after the ones they reference
         Stream.of(
                 new RegistryEntry<>(Biomes.getRegistry(), Biome.CODEC),
                 new RegistryEntry<>(ChatTypes.getRegistry(), ChatType::decode),
                 new RegistryEntry<>(TrimPatterns.getRegistry(), (NbtEntryDecoder<TrimPattern>) TrimPattern::decode),
-                new RegistryEntry<>(TrimMaterials.getRegistry(), (NbtEntryDecoder<TrimMaterial>) TrimMaterial::decode),
+                new RegistryEntry<>(TrimMaterials.getRegistry(), TrimMaterial.DIRECT_CODEC),
                 new RegistryEntry<>(WolfVariants.getRegistry(), WolfVariant.CODEC),
                 new RegistryEntry<>(WolfSoundVariants.getRegistry(), WolfSoundVariant.CODEC),
                 new RegistryEntry<>(PigVariants.getRegistry(), PigVariant::decode),
@@ -120,6 +132,8 @@ public final class SynchronizedRegistriesHandler {
                 new RegistryEntry<>(ChickenVariants.getRegistry(), ChickenVariant.CODEC),
                 new RegistryEntry<>(ZombieNautilusVariants.getRegistry(), ZombieNautilusVariant::decode),
                 new RegistryEntry<>(PaintingVariants.getRegistry(), PaintingVariant.CODEC),
+                new RegistryEntry<>(WorldClocks.getRegistry(), WorldClock.DIRECT_CODEC),
+                new RegistryEntry<>(Timelines.getRegistry(), Timeline.CODEC),
                 new RegistryEntry<>(DimensionTypes.getRegistry(), DimensionType.CODEC),
                 new RegistryEntry<>(DamageTypes.getRegistry(), DamageType.DIRECT_CODEC),
                 new RegistryEntry<>(BannerPatterns.getRegistry(), BannerPattern::decode),
@@ -127,13 +141,16 @@ public final class SynchronizedRegistriesHandler {
                 new RegistryEntry<>(JukeboxSongs.getRegistry(), (NbtEntryDecoder<IJukeboxSong>) IJukeboxSong::decode),
                 new RegistryEntry<>(Instruments.getRegistry(), (NbtEntryDecoder<Instrument>) Instrument::decode),
                 new RegistryEntry<>(Dialogs.getRegistry(), Dialog::decodeDirect),
-                new RegistryEntry<>(Timelines.getRegistry(), Timeline.CODEC),
                 new RegistryEntry<>(PigSoundVariants.getRegistry(), PigSoundVariant.CODEC),
                 new RegistryEntry<>(CatSoundVariants.getRegistry(), CatSoundVariant.CODEC),
                 new RegistryEntry<>(CowSoundVariants.getRegistry(), CowSoundVariant.CODEC),
                 new RegistryEntry<>(ChickenSoundVariants.getRegistry(), ChickenSoundVariant.CODEC),
-                new RegistryEntry<>(WorldClocks.getRegistry(), WorldClock.DIRECT_CODEC),
-                new RegistryEntry<>(SulfurCubeArchtypes.getRegistry(), SulfurCubeArchtype.DIRECT_CODEC)
+                new RegistryEntry<>(SulfurCubeArchtypes.getRegistry(), SulfurCubeArchtype.DIRECT_CODEC),
+                new RegistryEntry<>(DecoratedPotPatterns.getRegistry(), DecoratedPotPattern.CODEC),
+                new RegistryEntry<>(BlockStateProviders.getRegistry(), BlockStateProvider.DIRECT_CODEC),
+                new RegistryEntry<>(BlockTransformers.getRegistry(), BlockTransformer.DIRECT_CODEC),
+                new RegistryEntry<>(BlockSoundSets.getRegistry(), BlockSoundSet.DIRECT_CODEC),
+                new RegistryEntry<>(DispenseBehaviors.getRegistry(), DispenseBehaviorEntry.DIRECT_CODEC)
         ).forEach(entry -> REGISTRY_KEYS.put(entry.getRegistryKey(), entry));
     }
 
@@ -151,14 +168,24 @@ public final class SynchronizedRegistriesHandler {
         return REGISTRY_KEYS.get(registryKey);
     }
 
-    public static void handleRegistry(
+    public static void handleRegistries(
             User user, PacketWrapper<?> wrapper,
-            ResourceLocation registryName,
-            List<RegistryElement> elements
+            Map<ResourceLocation, List<RegistryElement>> registries
     ) {
         Object cacheKey = PacketEvents.getAPI().getServerManager().getRegistryCacheKey(
                 user, wrapper.getServerVersion().toClientVersion());
-        handleRegistry(user, wrapper, registryName, elements, cacheKey);
+        for (ResourceLocation registryName : REGISTRY_KEYS.keySet()) {
+            List<RegistryElement> elements = registries.get(registryName);
+            if (elements == null) {
+                continue;
+            }
+            try {
+                handleRegistry(user, wrapper, registryName, elements, cacheKey);
+            } catch (Exception exception) {
+                // one invalid registry shouldn't prevent the player from entering the play phase
+                PacketEvents.getAPI().getLogManager().warn(exception.getMessage(), exception);
+            }
+        }
     }
 
     public static void handleRegistry(

@@ -25,6 +25,7 @@ import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 
 // From MCProtocolLib
 public class WrapperPlayClientUpdateCommandBlock extends PacketWrapper<WrapperPlayClientUpdateCommandBlock> {
+
     private static final int FLAG_TRACK_OUTPUT = 0x01;
     private static final int FLAG_CONDITIONAL = 0x02;
     private static final int FLAG_AUTOMATIC = 0x04;
@@ -32,10 +33,6 @@ public class WrapperPlayClientUpdateCommandBlock extends PacketWrapper<WrapperPl
     private Vector3i position;
     private String command;
     private CommandBlockMode mode;
-    private boolean doesTrackOutput;
-    private boolean conditional;
-    private boolean automatic;
-    // PacketEvents
     private short flags;
 
     public WrapperPlayClientUpdateCommandBlock(PacketReceiveEvent event) {
@@ -47,9 +44,9 @@ public class WrapperPlayClientUpdateCommandBlock extends PacketWrapper<WrapperPl
         this.position = position;
         this.command = command;
         this.mode = mode;
-        this.doesTrackOutput = doesTrackOutput;
-        this.conditional = conditional;
-        this.automatic = automatic;
+        this.setDoesTrackOutput(doesTrackOutput);
+        this.setConditional(conditional);
+        this.setAutomatic(automatic);
     }
 
     @Override
@@ -58,9 +55,6 @@ public class WrapperPlayClientUpdateCommandBlock extends PacketWrapper<WrapperPl
         this.command = readString();
         this.mode = CommandBlockMode.getById(readVarInt());
         this.flags = readUnsignedByte();
-        this.doesTrackOutput = (flags & FLAG_TRACK_OUTPUT) != 0;
-        this.conditional = (flags & FLAG_CONDITIONAL) != 0;
-        this.automatic = (flags & FLAG_AUTOMATIC) != 0;
     }
 
     @Override
@@ -68,16 +62,7 @@ public class WrapperPlayClientUpdateCommandBlock extends PacketWrapper<WrapperPl
         writeLong(position.getSerializedPosition(this.serverVersion));
         writeString(command);
         writeVarInt(mode.ordinal());
-        if (this.doesTrackOutput) {
-            flags |= FLAG_TRACK_OUTPUT;
-        }
-        if (this.conditional) {
-            flags |= FLAG_CONDITIONAL;
-        }
-        if (this.automatic) {
-            flags |= FLAG_AUTOMATIC;
-        }
-        writeByte(flags);
+        writeByte(this.flags);
     }
 
     @Override
@@ -85,9 +70,6 @@ public class WrapperPlayClientUpdateCommandBlock extends PacketWrapper<WrapperPl
         this.position = wrapper.position;
         this.command = wrapper.command;
         this.mode = wrapper.mode;
-        this.doesTrackOutput = wrapper.doesTrackOutput;
-        this.conditional = wrapper.conditional;
-        this.automatic = wrapper.automatic;
         this.flags = wrapper.flags;
     }
 
@@ -116,27 +98,36 @@ public class WrapperPlayClientUpdateCommandBlock extends PacketWrapper<WrapperPl
     }
 
     public boolean isDoesTrackOutput() {
-        return doesTrackOutput;
+        return (this.flags & FLAG_TRACK_OUTPUT) != 0;
     }
 
     public void setDoesTrackOutput(boolean doesTrackOutput) {
-        this.doesTrackOutput = doesTrackOutput;
+        this.flags &= ~FLAG_TRACK_OUTPUT;
+        if (doesTrackOutput) {
+            this.flags |= FLAG_TRACK_OUTPUT;
+        }
     }
 
     public boolean isConditional() {
-        return conditional;
+        return (this.flags & FLAG_CONDITIONAL) != 0;
     }
 
     public void setConditional(boolean conditional) {
-        this.conditional = conditional;
+        this.flags &= ~FLAG_CONDITIONAL;
+        if (conditional) {
+            this.flags |= FLAG_CONDITIONAL;
+        }
     }
 
     public boolean isAutomatic() {
-        return automatic;
+        return (this.flags & FLAG_AUTOMATIC) != 0;
     }
 
     public void setAutomatic(boolean automatic) {
-        this.automatic = automatic;
+        this.flags &= ~FLAG_AUTOMATIC;
+        if (automatic) {
+            this.flags |= FLAG_AUTOMATIC;
+        }
     }
 
     public short getFlags() {
