@@ -149,11 +149,12 @@ public final class PacketHandlerRelocation {
     }
 
     public static void handleCompressionEnabledEvent(Channel channel, User user, Slot slot) {
-        inject(channel, user, slot);
-        if (slot == Slot.NORMAL && isPreViaActivated()) {
-            // ViaVersion repositions its own handlers while this event is being dispatched.
-            // Move our client-versioned handlers afterward, once Via's handlers are final.
-            scheduleInjection(channel, user, Slot.PRE_VIA);
+        if (slot != Slot.NORMAL) {
+            return;
+        }
+        inject(channel, user, Slot.NORMAL);
+        if (isPreViaActivated()) {
+            inject(channel, user, Slot.PRE_VIA);
         }
     }
 
@@ -266,21 +267,6 @@ public final class PacketHandlerRelocation {
             }
         }
         return found;
-    }
-
-    private static void scheduleInjection(Channel channel, User user, Slot slot) {
-        channel.eventLoop().execute(() -> {
-            if (!channel.isActive()) {
-                return;
-            }
-            try {
-                inject(channel, user, slot);
-            } catch (Exception exception) {
-                PacketEvents.getAPI().getLogManager().severe(
-                        "PacketEvents failed to relocate the " + slot + " handlers after compression was enabled.",
-                        exception);
-            }
-        });
     }
 
     private static boolean isPreViaActivated() {
