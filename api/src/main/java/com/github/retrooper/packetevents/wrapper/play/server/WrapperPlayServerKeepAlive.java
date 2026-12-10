@@ -53,7 +53,7 @@ public class WrapperPlayServerKeepAlive extends PacketWrapper<WrapperPlayServerK
 
     @Override
     public void write() {
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_12)) {
+        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_12_2)) {
             writeLong(id);
         } else if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_8)) {
             writeVarInt((int) id);

@@ -22,6 +22,7 @@ import com.github.retrooper.packetevents.netty.channel.ChannelHelper;
 import com.github.retrooper.packetevents.protocol.ProtocolVersion;
 import io.github.retrooper.packetevents.impl.netty.manager.protocol.ProtocolManagerAbstract;
 import io.netty.buffer.ByteBuf;
+import io.netty.channel.Channel;
 import net.fabricmc.api.EnvType;
 import org.jspecify.annotations.NullMarked;
 
@@ -35,6 +36,15 @@ public class FabricProtocolManager extends ProtocolManagerAbstract {
     }
 
     private void receivePacket0(Object channel, Object byteBuf) {
+        if (!((Channel) channel).eventLoop().inEventLoop()) {
+            try {
+                ((Channel) channel).eventLoop().execute(() -> this.receivePacket0(channel, byteBuf));
+            } catch (Throwable t) {
+                ((ByteBuf) byteBuf).release();
+                throw t;
+            }
+            return;
+        }
         if (ChannelHelper.isOpen(channel)) {
             if (ChannelHelper.pipelineHandlerNames(channel).contains("decompress")) {
                 ChannelHelper.fireChannelReadInContext(channel, "decompress", byteBuf);

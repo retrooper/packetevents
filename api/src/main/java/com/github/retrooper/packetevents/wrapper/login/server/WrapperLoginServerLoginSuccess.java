@@ -48,6 +48,12 @@ public class WrapperLoginServerLoginSuccess extends PacketWrapper<WrapperLoginSe
      */
     @ApiStatus.Obsolete
     private boolean strictErrorHandling;
+    /**
+     * Bit flags for connection options.
+     *
+     * @versions 26.4+
+     */
+    private byte options;
 
     public WrapperLoginServerLoginSuccess(PacketSendEvent event) {
         super(event);
@@ -102,6 +108,10 @@ public class WrapperLoginServerLoginSuccess extends PacketWrapper<WrapperLoginSe
             this.sessionId = this.readUUID();
         }
 
+        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_26_4)) {
+            this.options = this.readByte();
+        }
+
         if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_20_5)
                 && this.serverVersion.isOlderThan(ServerVersion.V_1_21_2)) {
             this.strictErrorHandling = this.readBoolean();
@@ -130,6 +140,10 @@ public class WrapperLoginServerLoginSuccess extends PacketWrapper<WrapperLoginSe
             this.writeUUID(this.sessionId);
         }
 
+        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_26_4)) {
+            this.writeByte(this.options);
+        }
+
         if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_20_5)
                 && this.serverVersion.isOlderThan(ServerVersion.V_1_21_2)) {
             this.writeBoolean(this.strictErrorHandling);
@@ -141,6 +155,7 @@ public class WrapperLoginServerLoginSuccess extends PacketWrapper<WrapperLoginSe
         this.userProfile = wrapper.userProfile;
         this.sessionId = wrapper.sessionId;
         this.strictErrorHandling = wrapper.strictErrorHandling;
+        this.options = wrapper.options;
     }
 
     public UserProfile getUserProfile() {
@@ -183,5 +198,33 @@ public class WrapperLoginServerLoginSuccess extends PacketWrapper<WrapperLoginSe
     @ApiStatus.Obsolete
     public void setStrictErrorHandling(boolean strictErrorHandling) {
         this.strictErrorHandling = strictErrorHandling;
+    }
+
+    /**
+     * @versions 26.4+
+     */
+    public byte getOptions() {
+        return this.options;
+    }
+
+    /**
+     * @versions 26.4+
+     */
+    public void setOptions(byte options) {
+        this.options = options;
+    }
+
+    /**
+     * @versions 26.4+
+     */
+    public boolean isEncryptionEnabled() {
+        return (this.options & WrapperLoginServerApplyOptions.FLAG_ENCRYPTION) != 0;
+    }
+
+    /**
+     * @versions 26.4+
+     */
+    public boolean isCompressionEnabled() {
+        return (this.options & WrapperLoginServerApplyOptions.FLAG_COMPRESSION) != 0;
     }
 }

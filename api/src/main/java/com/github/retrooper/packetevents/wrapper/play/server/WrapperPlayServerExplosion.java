@@ -33,8 +33,8 @@ import com.github.retrooper.packetevents.util.Vector3f;
 import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jetbrains.annotations.ApiStatus;
-import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -59,7 +59,9 @@ public class WrapperPlayServerExplosion extends PacketWrapper<WrapperPlayServerE
      */
     private List<Vector3i> records;
     /**
-     * Only nullable for 1.21.2+
+     * Only nullable for 1.21.2+, always null for 26.4+
+     *
+     * @versions -26.3
      */
     private @Nullable Vector3d knockback;
 
@@ -69,18 +71,22 @@ public class WrapperPlayServerExplosion extends PacketWrapper<WrapperPlayServerE
     @ApiStatus.Obsolete
     private Particle<?> smallParticle;
     /**
+     * Nullable with 26.4+
+     *
      * @versions 1.20.3+
      */
-    private Particle<?> particle;
+    private @Nullable Particle<?> particle;
     /**
      * @versions 1.20.3-1.21.2
      */
     @ApiStatus.Obsolete
     private BlockInteraction blockInteraction;
     /**
+     * Nullable with 26.4+
+     *
      * @versions 1.20.3+
      */
-    private Sound explosionSound;
+    private @Nullable Sound explosionSound;
     /**
      * @versions 1.21.9+
      */
@@ -101,7 +107,7 @@ public class WrapperPlayServerExplosion extends PacketWrapper<WrapperPlayServerE
     }
 
     public WrapperPlayServerExplosion(Vector3d position, float strength, List<Vector3i> records, Vector3f playerMotion,
-                                      Particle<?> smallExplosionParticles, Particle<?> largeExplosionParticles,
+                                      @Nullable Particle<?> smallExplosionParticles, @Nullable Particle<?> largeExplosionParticles,
                                       BlockInteraction blockInteraction, ResourceLocation explosionSoundKey,
                                       @Nullable Float explosionSoundRange) {
         this(position, strength, records, playerMotion, smallExplosionParticles, largeExplosionParticles,
@@ -110,16 +116,16 @@ public class WrapperPlayServerExplosion extends PacketWrapper<WrapperPlayServerE
 
     @Deprecated
     public WrapperPlayServerExplosion(Vector3d position, float strength, List<Vector3i> records, Vector3f playerMotion,
-                                      Particle<?> smallParticle, Particle<?> particle,
-                                      BlockInteraction blockInteraction, Sound explosionSound) {
+                                      @Nullable Particle<?> smallParticle, @Nullable Particle<?> particle,
+                                      BlockInteraction blockInteraction, @Nullable Sound explosionSound) {
         this(position, strength, records, new Vector3d(playerMotion.x, playerMotion.y, playerMotion.z),
                 smallParticle, particle, blockInteraction, explosionSound);
     }
 
     public WrapperPlayServerExplosion(
             Vector3d position, float strength, List<Vector3i> records, Vector3d playerMotion,
-            Particle<?> smallParticle, Particle<?> particle,
-            BlockInteraction blockInteraction, Sound explosionSound
+            @Nullable Particle<?> smallParticle, @Nullable Particle<?> particle,
+            BlockInteraction blockInteraction, @Nullable Sound explosionSound
     ) {
         this(position, strength, records, playerMotion, smallParticle, particle,
                 blockInteraction, explosionSound, new WeightedList<>());
@@ -127,8 +133,8 @@ public class WrapperPlayServerExplosion extends PacketWrapper<WrapperPlayServerE
 
     public WrapperPlayServerExplosion(
             Vector3d position, float strength, List<Vector3i> records, Vector3d playerMotion,
-            Particle<?> smallParticle, Particle<?> particle,
-            BlockInteraction blockInteraction, Sound explosionSound, WeightedList<ParticleInfo> blockParticles
+            @Nullable Particle<?> smallParticle, @Nullable Particle<?> particle,
+            BlockInteraction blockInteraction, @Nullable Sound explosionSound, WeightedList<ParticleInfo> blockParticles
     ) {
         super(PacketType.Play.Server.EXPLOSION);
         this.position = position;
@@ -188,13 +194,19 @@ public class WrapperPlayServerExplosion extends PacketWrapper<WrapperPlayServerE
                 this.strength = this.readFloat();
                 this.blockCount = this.readInt();
             }
-            this.knockback = this.readOptional(Vector3d::read);
-            this.particle = Particle.read(this);
-            this.explosionSound = Sound.read(this);
-            if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_9)) {
+            if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_26_4)) {
+                this.particle = this.readOptional(Particle::read);
+                this.explosionSound = this.readOptional(Sound::read);
                 this.blockParticles = WeightedList.read(this, ParticleInfo::read);
-                if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_26_3)) {
-                    this.playSound = this.readBoolean();
+            } else {
+                this.knockback = this.readOptional(Vector3d::read);
+                this.particle = Particle.read(this);
+                this.explosionSound = Sound.read(this);
+                if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_9)) {
+                    this.blockParticles = WeightedList.read(this, ParticleInfo::read);
+                    if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_26_3)) {
+                        this.playSound = this.readBoolean();
+                    }
                 }
             }
             // legacy fields
@@ -253,13 +265,19 @@ public class WrapperPlayServerExplosion extends PacketWrapper<WrapperPlayServerE
                 this.writeFloat(this.strength);
                 this.writeInt(this.blockCount);
             }
-            this.writeOptional(this.knockback, Vector3d::write);
-            Particle.write(this, this.particle);
-            Sound.write(this, this.explosionSound);
-            if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_9)) {
+            if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_26_4)) {
+                this.writeOptional(this.particle, Particle::write);
+                this.writeOptional(this.explosionSound, Sound::write);
                 WeightedList.write(this, this.blockParticles, ParticleInfo::write);
-                if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_26_3)) {
-                    this.writeBoolean(this.playSound);
+            } else {
+                this.writeOptional(this.knockback, Vector3d::write);
+                Particle.write(this, this.particle);
+                Sound.write(this, this.explosionSound);
+                if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_9)) {
+                    WeightedList.write(this, this.blockParticles, ParticleInfo::write);
+                    if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_26_3)) {
+                        this.writeBoolean(this.playSound);
+                    }
                 }
             }
         } else {
@@ -355,7 +373,7 @@ public class WrapperPlayServerExplosion extends PacketWrapper<WrapperPlayServerE
      * @versions 1.21.9+
      */
     public int getBlockCount() {
-        if (this.serverVersion.isOlderThan(ServerVersion.V_1_21_9) && this.blockCount == 0) {
+        if (this.serverVersion.isOlderThan(ServerVersion.V_1_21_9) && this.blockCount == 0 && this.records != null) {
             return this.records.size();
         }
         return this.blockCount;
@@ -385,14 +403,25 @@ public class WrapperPlayServerExplosion extends PacketWrapper<WrapperPlayServerE
         this.records = records;
     }
 
+    /**
+     * @versions -26.3
+     */
+    @ApiStatus.Obsolete
     public @Nullable Vector3d getKnockback() {
         return this.knockback;
     }
 
+    /**
+     * @versions -26.3
+     */
+    @ApiStatus.Obsolete
     public void setKnockback(@Nullable Vector3d knockback) {
         this.knockback = knockback;
     }
 
+    /**
+     * @versions -26.3
+     */
     @Deprecated
     public @Nullable Vector3f getPlayerMotion() {
         return this.knockback == null ? null : new Vector3f(
@@ -402,13 +431,19 @@ public class WrapperPlayServerExplosion extends PacketWrapper<WrapperPlayServerE
         );
     }
 
+    /**
+     * @versions -26.3
+     */
     @Deprecated
     public void setPlayerMotion(@Nullable Vector3f playerMotion) {
         this.knockback = playerMotion == null ? null : new Vector3d(
                 playerMotion.x, playerMotion.y, playerMotion.z);
     }
 
-    @ApiStatus.Obsolete // removed in 1.21.2
+    /**
+     * @versions -1.21.2
+     */
+    @ApiStatus.Obsolete
     public Particle<?> getSmallExplosionParticles() {
         if (this.smallParticle == null) {
             return new Particle<>(ParticleTypes.EXPLOSION);
@@ -416,11 +451,18 @@ public class WrapperPlayServerExplosion extends PacketWrapper<WrapperPlayServerE
         return this.smallParticle;
     }
 
-    @ApiStatus.Obsolete // removed in 1.21.2
+    /**
+     * @versions -1.21.2
+     */
+    @ApiStatus.Obsolete
     public void setSmallExplosionParticles(Particle<?> smallExplosionParticles) {
         this.smallParticle = smallExplosionParticles;
     }
 
+    /**
+     * May be null since 26.4, please use {@link #getParticleOrNull()} to check.
+     * This will always return a non-null value to prevent NPEs.
+     */
     public Particle<?> getParticle() {
         if (this.particle == null) {
             return new Particle<>(ParticleTypes.EXPLOSION_EMITTER);
@@ -428,7 +470,14 @@ public class WrapperPlayServerExplosion extends PacketWrapper<WrapperPlayServerE
         return this.particle;
     }
 
-    public void setParticle(Particle<?> particle) {
+    /**
+     * @versions 26.4+
+     */
+    public @Nullable Particle<?> getParticleOrNull() {
+        return this.particle;
+    }
+
+    public void setParticle(@Nullable Particle<?> particle) {
         this.particle = particle;
     }
 
@@ -453,26 +502,37 @@ public class WrapperPlayServerExplosion extends PacketWrapper<WrapperPlayServerE
     }
 
     public ResourceLocation getExplosionSoundKey() {
-        return this.explosionSound.getSoundId();
+        return this.getExplosionSound().getSoundId();
     }
 
     public void setExplosionSoundKey(ResourceLocation explosionSoundKey) {
-        this.explosionSound = new StaticSound(explosionSoundKey, this.explosionSound.getRange());
+        this.explosionSound = new StaticSound(explosionSoundKey, this.getExplosionSound().getRange());
     }
 
     public @Nullable Float getExplosionSoundRange() {
-        return this.explosionSound.getRange();
+        return this.getExplosionSound().getRange();
     }
 
     public void setExplosionSoundRange(@Nullable Float explosionSoundRange) {
-        this.explosionSound = new StaticSound(this.explosionSound.getSoundId(), explosionSoundRange);
+        this.explosionSound = new StaticSound(this.getExplosionSound().getSoundId(), explosionSoundRange);
     }
 
+    /**
+     * May be null since 26.4, please use {@link #getExplosionSoundOrNull()} to check.
+     * This will always return a non-null value to prevent NPEs.
+     */
     public Sound getExplosionSound() {
+        return this.explosionSound == null ? Sounds.INTENTIONALLY_EMPTY : this.explosionSound;
+    }
+
+    /**
+     * @versions 26.4+
+     */
+    public @Nullable Sound getExplosionSoundOrNull() {
         return this.explosionSound;
     }
 
-    public void setExplosionSound(Sound explosionSound) {
+    public void setExplosionSound(@Nullable Sound explosionSound) {
         this.explosionSound = explosionSound;
     }
 
@@ -491,14 +551,18 @@ public class WrapperPlayServerExplosion extends PacketWrapper<WrapperPlayServerE
     }
 
     /**
-     * @versions 26.3+
+     * Only exists in 26.3, this was immediately removed again in 26.4.
+     *
+     * @versions 26.3
      */
     public boolean isPlaySound() {
         return this.playSound;
     }
 
     /**
-     * @versions 26.3+
+     * Only exists in 26.3, this was immediately removed again in 26.4.
+     *
+     * @versions 26.3
      */
     public void setPlaySound(boolean playSound) {
         this.playSound = playSound;

@@ -45,7 +45,7 @@ tasks {
         title = "packetevents-${project.name} v${rootProject.version}"
         options.encoding = Charsets.UTF_8.name()
         options.overview = rootProject.file("buildSrc/src/main/resources/javadoc-overview.html").toString()
-        setDestinationDir(file("${project.layout.buildDirectory.asFile.get()}/docs/javadoc"))
+        destinationDir = file("${project.layout.buildDirectory.asFile.get()}/docs/javadoc")
         options {
             (this as CoreJavadocOptions).addBooleanOption("Xdoclint:none", true)
         }
@@ -72,7 +72,8 @@ tasks {
         }
     }
 
-    val writeVersionFile by tasks.registering {
+    val writeVersionFile = register("writeVersionFile") {
+        description = "Creates the PE version file"
         val outFile = layout.buildDirectory.file("generated/${rootProject.name}_${project.name}_version.txt")
         outputs.file(outFile)
 

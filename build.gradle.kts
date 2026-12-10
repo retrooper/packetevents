@@ -18,11 +18,16 @@ version = "${ext["fullVersion"]}${ext[if (ext["snapshot"] == true) "versionMetaW
 
 tasks {
     register<Delete>("clean") {
+        description = "Clean the build history"
         delete(rootProject.layout.buildDirectory)
     }
 
     register("printVersion") {
-        println(project.version)
+        description = "Echo project version"
+        val ver = project.version
+        doLast {
+            println(ver)
+        }
     }
 
     defaultTasks("build")

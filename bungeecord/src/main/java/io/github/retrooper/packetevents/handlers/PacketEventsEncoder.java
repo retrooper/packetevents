@@ -49,38 +49,53 @@ public class PacketEventsEncoder extends ChannelOutboundHandlerAdapter {
         this.user = user;
     }
 
-    public void read(ChannelHandlerContext originalCtx, ByteBuf buffer, ChannelPromise promise) {
-        ChannelHandlerContext ctx = this.tryFixCompressorOrder(originalCtx, buffer);
-        int firstReaderIndex = buffer.readerIndex();
-        PacketSendEvent packetSendEvent = EventCreationUtil.createSendEvent(ctx.channel(), user, player,
-                buffer, false);
-        int readerIndex = buffer.readerIndex();
-        PacketEvents.getAPI().getEventManager().callEvent(packetSendEvent, () -> buffer.readerIndex(readerIndex));
-        if (!packetSendEvent.isCancelled()) {
-            if (packetSendEvent.getLastUsedWrapper() != null) {
-                ByteBuf newBuffer;
-                if (buffer.maxCapacity() != Integer.MAX_VALUE) {
-                    // we are working with a limited buffer, allocate a completely new buffer to be safe
-                    newBuffer = buffer.alloc().buffer(buffer.capacity());
-                    packetSendEvent.setByteBuf(newBuffer);
-                    packetSendEvent.getLastUsedWrapper().buffer = newBuffer;
-                    buffer.release();
+    public void read(ChannelHandlerContext originalCtx, ByteBuf buffer, ChannelPromise promise) throws Exception {
+        ByteBuf owned = buffer;
+        boolean handled = false;
+        try {
+            ChannelHandlerContext ctx = this.tryFixCompressorOrder(originalCtx, buffer);
+            int firstReaderIndex = buffer.readerIndex();
+            PacketSendEvent packetSendEvent = EventCreationUtil.createSendEvent(ctx.channel(), user, player,
+                    buffer, false);
+            int readerIndex = buffer.readerIndex();
+            PacketEvents.getAPI().getEventManager().callEvent(packetSendEvent, () -> buffer.readerIndex(readerIndex));
+            if (!packetSendEvent.isCancelled()) {
+                if (packetSendEvent.getLastUsedWrapper() != null) {
+                    if (buffer.maxCapacity() != Integer.MAX_VALUE) {
+                        // we are working with a limited buffer, allocate a completely new buffer to be safe
+                        ByteBuf newBuffer = buffer.alloc().buffer(buffer.capacity());
+                        packetSendEvent.setByteBuf(newBuffer);
+                        packetSendEvent.getLastUsedWrapper().buffer = newBuffer;
+                        buffer.release();
+                        owned = newBuffer;
+                    } else {
+                        owned = buffer.clear();
+                    }
+                    packetSendEvent.getLastUsedWrapper().writeVarInt(packetSendEvent.getPacketId());
+                    packetSendEvent.getLastUsedWrapper().write();
+                    ctx.write(owned, promise);
                 } else {
-                    newBuffer = buffer.clear();
+                    buffer.readerIndex(firstReaderIndex);
+                    ctx.write(owned, promise);
                 }
-                packetSendEvent.getLastUsedWrapper().writeVarInt(packetSendEvent.getPacketId());
-                packetSendEvent.getLastUsedWrapper().write();
-                ctx.write(newBuffer, promise);
+                handled = true;
             } else {
-                buffer.readerIndex(firstReaderIndex);
-                ctx.write(buffer, promise);
+                Object eventBuffer = packetSendEvent.getByteBuf();
+                ReferenceCountUtil.release(eventBuffer);
+                if (eventBuffer != buffer) {
+                    ReferenceCountUtil.release(buffer);
+                }
+                promise.trySuccess();
+                handled = true;
             }
-        } else {
-            ReferenceCountUtil.release(packetSendEvent.getByteBuf());
-        }
-        if (packetSendEvent.hasPostTasks()) {
-            for (Runnable task : packetSendEvent.getPostTasks()) {
-                task.run();
+            if (packetSendEvent.hasPostTasks()) {
+                for (Runnable task : packetSendEvent.getPostTasks()) {
+                    task.run();
+                }
+            }
+        } finally {
+            if (!handled) {
+                ReferenceCountUtil.release(owned);
             }
         }
     }
@@ -94,6 +109,7 @@ public class PacketEventsEncoder extends ChannelOutboundHandlerAdapter {
         ByteBuf buf = (ByteBuf) msg;
         if (!buf.isReadable()) {
             buf.release();
+            promise.trySuccess();
         } else {
             this.read(ctx, buf, promise);
         }

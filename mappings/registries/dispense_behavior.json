@@ -1,0 +1,31 @@
+{
+  "V_26_4": [
+    "armor_stand",
+    "boat",
+    "bone_meal",
+    "brush",
+    "carved_pumpkin",
+    "chest",
+    "default",
+    "default_projectile",
+    "dropper",
+    "empty_bucket",
+    "equipment",
+    "filled_bucket",
+    "fire_charge",
+    "firework_rocket",
+    "flint_and_steel",
+    "glass_bottle",
+    "glowstone",
+    "honeycomb",
+    "minecart",
+    "potion",
+    "shears",
+    "shulker_box",
+    "spawn_egg",
+    "thrown_potion",
+    "tnt",
+    "wind_charge",
+    "wither_skeleton_skull"
+  ]
+}

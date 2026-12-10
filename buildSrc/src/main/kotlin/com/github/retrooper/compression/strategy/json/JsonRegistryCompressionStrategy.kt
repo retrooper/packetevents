@@ -23,7 +23,6 @@ import com.google.gson.stream.JsonReader
 import com.google.gson.stream.JsonToken
 import java.nio.file.Path
 import kotlin.io.path.bufferedReader
-import kotlin.io.path.reader
 
 object JsonRegistryCompressionStrategy : CompressionStrategy {
 

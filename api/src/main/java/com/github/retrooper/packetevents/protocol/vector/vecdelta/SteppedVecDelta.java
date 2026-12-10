@@ -18,6 +18,7 @@
 
 package com.github.retrooper.packetevents.protocol.vector.vecdelta;
 
+import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.netty.buffer.ByteBufHelper;
 import com.github.retrooper.packetevents.protocol.vector.positionpath.LinearPositionPath;
 import com.github.retrooper.packetevents.protocol.vector.positionpath.PositionPath;
@@ -38,12 +39,26 @@ public final class SteppedVecDelta implements VecDelta {
     private static final int MIN_BYTES_PER_STEP = 7;
 
     private final List<DeltaStep> steps;
+    /**
+     * @versions 26.4+
+     */
+    private final boolean startImmediately;
 
     public SteppedVecDelta(List<DeltaStep> steps) {
+        this(steps, false);
+    }
+
+    /**
+     * @versions 26.4+
+     */
+    public SteppedVecDelta(List<DeltaStep> steps, boolean startImmediately) {
         this.steps = steps;
+        this.startImmediately = startImmediately;
     }
 
     public static SteppedVecDelta read(PacketWrapper<?> wrapper, int stepCount) {
+        boolean startImmediately = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_4)
+                && wrapper.readBoolean();
         int maxSteps = ByteBufHelper.readableBytes(wrapper.buffer) / MIN_BYTES_PER_STEP;
         if (stepCount > maxSteps) {
             throw new IllegalStateException("VecDelta with size " + stepCount + " is bigger than allowed " + maxSteps);
@@ -52,10 +67,13 @@ public final class SteppedVecDelta implements VecDelta {
         for (int i = 0; i < stepCount; i++) {
             steps.add(DeltaStep.read(wrapper));
         }
-        return new SteppedVecDelta(steps);
+        return new SteppedVecDelta(steps, startImmediately);
     }
 
     public static void write(PacketWrapper<?> wrapper, SteppedVecDelta delta) {
+        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_4)) {
+            wrapper.writeBoolean(delta.startImmediately);
+        }
         for (DeltaStep step : delta.steps) {
             DeltaStep.write(wrapper, step);
         }
@@ -72,7 +90,7 @@ public final class SteppedVecDelta implements VecDelta {
             steps.add(new SteppedPositionPath.Step(pos, step.ticks));
             base = pos;
         }
-        return new SteppedPositionPath(steps);
+        return new SteppedPositionPath(steps, this.startImmediately);
     }
 
     @Override
@@ -123,8 +141,23 @@ public final class SteppedVecDelta implements VecDelta {
         return false;
     }
 
+    /**
+     * @deprecated please use {@link #getSteps()}
+     */
+    @Deprecated
     public List<DeltaStep> steps() {
         return this.steps;
+    }
+
+    public List<DeltaStep> getSteps() {
+        return this.steps;
+    }
+
+    /**
+     * @versions 26.4+
+     */
+    public boolean isStartImmediately() {
+        return this.startImmediately;
     }
 
     public static final class DeltaStep {

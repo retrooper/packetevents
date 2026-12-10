@@ -50,12 +50,12 @@ object JsonToNbtStrategy : JsonCompressionStrategy() {
 
 
     private val Number.asNbtTag: Tag get() = when (this) {
-        is Double -> DoubleTag(toDouble())
-        is Float -> FloatTag(toFloat())
-        is Long -> LongTag(toLong())
-        is Int -> IntTag(toInt())
-        is Short -> ShortTag(toShort())
-        is Byte -> ByteTag(toByte())
+        is Double -> DoubleTag(this)
+        is Float -> FloatTag(this)
+        is Long -> LongTag(this)
+        is Int -> IntTag(this)
+        is Short -> ShortTag(this)
+        is Byte -> ByteTag(this)
         is LazilyParsedNumber -> {
             val str = this.toString()
             if (str.contains('.')) {

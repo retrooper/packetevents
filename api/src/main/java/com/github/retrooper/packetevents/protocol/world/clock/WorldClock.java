@@ -32,7 +32,7 @@ import org.jspecify.annotations.NullMarked;
 @NullMarked
 public interface WorldClock extends MappedEntity, CopyableEntity<WorldClock>, DeepComparableEntity {
 
-    NbtCodec<WorldClock> CODEC = NbtCodecs.forRegistry(WorldClocks.getRegistry());
+    NbtCodec<WorldClock> CODEC = NbtCodecs.forRegistry(WorldClocks::getRegistry);
     NbtCodec<WorldClock> DIRECT_CODEC = NbtCodecs.<WorldClock>forUnit(StaticWorldClock::new).codec();
 
     static WorldClock read(PacketWrapper<?> wrapper) {

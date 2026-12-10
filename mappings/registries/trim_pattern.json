@@ -1,8 +1,10 @@
 {
-  "V_1_20_5": [
+  "V_1_21": [
+    "bolt",
     "coast",
     "dune",
     "eye",
+    "flow",
     "host",
     "raiser",
     "rib",
@@ -15,9 +17,7 @@
     "vex",
     "ward",
     "wayfinder",
-    "wild",
-    "bolt",
-    "flow"
+    "wild"
   ],
   "V_1_20": [
     "coast",

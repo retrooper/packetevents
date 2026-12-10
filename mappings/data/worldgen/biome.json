@@ -552,6 +552,26 @@
       "minecraft:visual/sky_color": "#81a0ff"
     }
   },
+  "minecraft:ice_caves": {
+    "effects": {
+      "water_color": "#14559b"
+    },
+    "has_precipitation": 1,
+    "temperature": 0,
+    "downfall": 0,
+    "attributes": {
+      "minecraft:audio/background_music": {
+        "default": {
+          "max_delay": 24000,
+          "sound": "minecraft:music.overworld.sulfur_caves",
+          "min_delay": 12000
+        }
+      },
+      "minecraft:visual/fog_color": "#14559b",
+      "minecraft:visual/sky_color": "#7fa1ff",
+      "minecraft:visual/water_fog_color": "#14559b"
+    }
+  },
   "minecraft:ice_spikes": {
     "effects": {
       "water_color": "#3f76e4"

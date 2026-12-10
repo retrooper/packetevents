@@ -101,12 +101,19 @@ public class PatchableComponentMap implements IComponentMap {
         // read component patch counts
         int presentCount = wrapper.readVarInt();
         int absentCount = wrapper.readVarInt();
+        int totalCount = presentCount + absentCount;
         if (presentCount == 0 && absentCount == 0) {
-            return new PatchableComponentMap(base);
+            return new PatchableComponentMap(base, wrapper.getRegistryHolder());
+        }
+
+        if (presentCount < 0 || absentCount < 0) {
+            throw new RuntimeException("Component patch is negative: " + presentCount + ", " + absentCount);
+        } else if (totalCount < 0 || totalCount > ByteBufHelper.readableBytes(wrapper.buffer)) {
+            throw new RuntimeException("Component patch out of bounds: " + totalCount);
         }
 
         PatchableComponentMap components = new PatchableComponentMap(base,
-                new HashMap<>(presentCount + absentCount),
+                new HashMap<>(Math.min(totalCount, 65536)),
                 wrapper.getRegistryHolder());
         for (int i = 0; i < presentCount; i++) {
             ComponentType<?> type = wrapper.readMappedEntity(ComponentTypes.getRegistry());
@@ -233,7 +240,7 @@ public class PatchableComponentMap implements IComponentMap {
     @Override
     public PatchableComponentMap withRegistries(IRegistryHolder registries) {
         if (this.registries != registries) {
-            return new PatchableComponentMap(this.base, this.patches, this.registries);
+            return new PatchableComponentMap(this.base, this.patches, registries);
         }
         return this;
     }
