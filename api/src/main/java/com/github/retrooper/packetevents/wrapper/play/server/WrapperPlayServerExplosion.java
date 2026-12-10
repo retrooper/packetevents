@@ -335,7 +335,7 @@ public class WrapperPlayServerExplosion extends PacketWrapper<WrapperPlayServerE
         int floorX;
         int floorY;
         int floorZ;
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_14)) {
+        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_14_1)) {
             floorX = (int) Math.floor(position.x);
             floorY = (int) Math.floor(position.y);
             floorZ = (int) Math.floor(position.z);
