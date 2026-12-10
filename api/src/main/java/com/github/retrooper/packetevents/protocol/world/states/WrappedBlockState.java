@@ -366,12 +366,7 @@ public class WrappedBlockState {
         }
 
         public void register() {
-            // reduce length if we created a too large array
-            if (this.maximumId + 1 != this.stateById.length) {
-                this.stateById = Arrays.copyOf(this.stateById, this.maximumId + 1);
-            }
-
-            BY_ID.put(this.mappingsIndex, this.stateById);
+            BY_ID.put(this.mappingsIndex, this.stateById, this.maximumId + 1);
             INTO_ID[this.mappingsIndex] = this.stateToId;
             BY_STRING[this.mappingsIndex] = this.stateByString;
             INTO_STRING[this.mappingsIndex] = this.stateToString;
