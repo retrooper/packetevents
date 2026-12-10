@@ -25,7 +25,7 @@ import org.jetbrains.annotations.ApiStatus;
 
 import java.io.IOException;
 import java.text.MessageFormat;
-import java.util.HashMap;
+import java.util.Arrays;
 import java.util.IdentityHashMap;
 import java.util.Map;
 
@@ -36,12 +36,20 @@ public class NBTSerializer<IN, OUT> implements NBTReader<NBT, IN>, NBTWriter<NBT
     protected final IdWriter<OUT> idWriter;
     protected final NameReader<IN> nameReader;
     protected final NameWriter<OUT> nameWriter;
-    protected final Map<Integer, NBTType<? extends NBT>> idToType = new HashMap<>();
-    protected final Map<NBTType<? extends NBT>, Integer> typeToId = new IdentityHashMap<>();
-    protected final Map<NBTType<? extends NBT>, TagReader<IN, ? extends NBT>> typeReaders = new IdentityHashMap<>();
-    protected final Map<NBTType<? extends NBT>, TagWriter<OUT, ? extends NBT>> typeWriters = new IdentityHashMap<>();
+    protected NBTType<? extends NBT>[] idToType;
+    protected final Map<NBTType<? extends NBT>, Integer> typeToId;
+    protected final Map<NBTType<? extends NBT>, TagReader<IN, ? extends NBT>> typeReaders;
+    protected final Map<NBTType<? extends NBT>, TagWriter<OUT, ? extends NBT>> typeWriters;
 
     public NBTSerializer(
+            IdReader<IN> idReader, IdWriter<OUT> idWriter,
+            NameReader<IN> nameReader, NameWriter<OUT> nameWriter
+    ) {
+        this(13, idReader, idWriter, nameReader, nameWriter);
+    }
+
+    public NBTSerializer(
+            int capacity,
             IdReader<IN> idReader, IdWriter<OUT> idWriter,
             NameReader<IN> nameReader, NameWriter<OUT> nameWriter
     ) {
@@ -49,6 +57,10 @@ public class NBTSerializer<IN, OUT> implements NBTReader<NBT, IN>, NBTWriter<NBT
         this.idWriter = idWriter;
         this.nameReader = nameReader;
         this.nameWriter = nameWriter;
+        this.idToType = new NBTType<?>[capacity];
+        this.typeToId = new IdentityHashMap<>(capacity);
+        this.typeReaders = new IdentityHashMap<>(capacity);
+        this.typeWriters = new IdentityHashMap<>(capacity);
     }
 
     @Override
@@ -81,21 +93,31 @@ public class NBTSerializer<IN, OUT> implements NBTReader<NBT, IN>, NBTWriter<NBT
             TagReader<IN, T> typeReader,
             TagWriter<OUT, T> typeWriter
     ) {
+        if (id < 0) {
+            throw new IllegalArgumentException(MessageFormat.format("Nbt type id {0} must be non-negative", id));
+        }
         if (typeToId.containsKey(type)) {
             throw new IllegalArgumentException(MessageFormat.format("Nbt type {0} is already registered", type));
         }
-        if (idToType.containsKey(id)) {
+        if (id < idToType.length && idToType[id] != null) {
             throw new IllegalArgumentException(MessageFormat.format("Nbt type id {0} is already registered", id));
         }
-        idToType.put(id, type);
+        if (id >= idToType.length) {
+            idToType = Arrays.copyOf(idToType, id + 1);
+        }
+        idToType[id] = type;
         typeToId.put(type, id);
         typeReaders.put(type, typeReader);
         typeWriters.put(type, typeWriter);
     }
 
+    NBTType<? extends NBT> getTagType(int id) {
+        return id >= 0 && id < idToType.length ? idToType[id] : null;
+    }
+
     NBTType<?> readTagType(NBTLimiter limiter, IN from) throws IOException {
         int id = idReader.readId(limiter, from);
-        NBTType<?> type = idToType.get(id);
+        NBTType<?> type = getTagType(id);
         if (type == null) {
             throw new IOException(MessageFormat.format("Unknown nbt type id {0}", id));
         }
