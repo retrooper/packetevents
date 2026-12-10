@@ -64,11 +64,15 @@ public class SpigotChannelInjector implements ChannelInjector {
     @Override
     public boolean isPlayerSet(Object channel) {
         if (channel == null) return false;
-        PacketEventsEncoder encoder = getEncoder((Channel) channel);
-        if (encoder != null && encoder.player != null) return true;
+        Channel ch = (Channel) channel;
+        for (Slot slot : Slot.values()) {
+            PacketEventsEncoder encoder = this.getEncoder(ch, slot);
+            if (encoder != null && encoder.player != null) return true;
 
-        PacketEventsDecoder decoder = getDecoder((Channel) channel);
-        return decoder != null && decoder.player != null;
+            PacketEventsDecoder decoder = this.getDecoder(ch, slot);
+            if (decoder != null && decoder.player != null) return true;
+        }
+        return false;
     }
 
     @Override
@@ -226,29 +230,40 @@ public class SpigotChannelInjector implements ChannelInjector {
 
     @Override
     public void updateUser(Object channel, User user) {
-        PacketEventsEncoder encoder = getEncoder((Channel) channel);
-        if (encoder != null) {
-            encoder.user = user;
-        }
+        Channel ch = (Channel) channel;
+        for (Slot slot : Slot.values()) {
+            PacketEventsEncoder encoder = this.getEncoder(ch, slot);
+            if (encoder != null) {
+                encoder.user = user;
+            }
 
-        PacketEventsDecoder decoder = getDecoder((Channel) channel);
-        if (decoder != null) {
-            decoder.user = user;
+            PacketEventsDecoder decoder = this.getDecoder(ch, slot);
+            if (decoder != null) {
+                decoder.user = user;
+            }
         }
     }
 
     @Override
     public void setPlayer(Object channel, Object player) {
-        PacketEventsEncoder encoder = getEncoder((Channel) channel);
-        if (encoder != null) {
-            encoder.player = (Player) player;
-        }
+        Channel ch = (Channel) channel;
+        Player bukkitPlayer = (Player) player;
+        boolean updatedProfile = false;
+        for (Slot slot : Slot.values()) {
+            PacketEventsEncoder encoder = this.getEncoder(ch, slot);
+            if (encoder != null) {
+                encoder.player = bukkitPlayer;
+            }
 
-        PacketEventsDecoder decoder = getDecoder((Channel) channel);
-        if (decoder != null) {
-            decoder.player = (Player) player;
-            decoder.user.getProfile().setName(((Player) player).getName());
-            decoder.user.getProfile().setUUID(((Player) player).getUniqueId());
+            PacketEventsDecoder decoder = this.getDecoder(ch, slot);
+            if (decoder != null) {
+                decoder.player = bukkitPlayer;
+                if (!updatedProfile) {
+                    decoder.user.getProfile().setName(bukkitPlayer.getName());
+                    decoder.user.getProfile().setUUID(bukkitPlayer.getUniqueId());
+                    updatedProfile = true;
+                }
+            }
         }
     }
 
@@ -256,17 +271,22 @@ public class SpigotChannelInjector implements ChannelInjector {
      * @return may return null if the channel is closed already or not initialized yet
      */
     public @Nullable PacketEventsEncoder getEncoder(Channel channel) {
-        return (PacketEventsEncoder) channel.pipeline().get(Slot.NORMAL.encoderName());
+        return this.getEncoder(channel, Slot.NORMAL);
+    }
+
+    /**
+     * @return may return null if the channel is closed already or not initialized yet
+     */
+    public @Nullable PacketEventsEncoder getEncoder(Channel channel, Slot slot) {
+        return (PacketEventsEncoder) channel.pipeline().get(slot.encoderName());
     }
 
     public void setCompressionEnabled(Channel channel) {
-        PacketEventsEncoder encoder = this.getEncoder(channel);
-        if (encoder != null) {
-            encoder.relocateOnCompression = true;
-        }
-        PacketEventsEncoder preViaEncoder = (PacketEventsEncoder) channel.pipeline().get(Slot.PRE_VIA.encoderName());
-        if (preViaEncoder != null) {
-            preViaEncoder.relocateOnCompression = true;
+        for (Slot slot : Slot.values()) {
+            PacketEventsEncoder encoder = this.getEncoder(channel, slot);
+            if (encoder != null) {
+                encoder.relocateOnCompression = true;
+            }
         }
     }
 
@@ -274,7 +294,14 @@ public class SpigotChannelInjector implements ChannelInjector {
      * @return may return null if the channel is closed already or not initialized yet
      */
     public @Nullable PacketEventsDecoder getDecoder(Channel channel) {
-        return (PacketEventsDecoder) channel.pipeline().get(Slot.NORMAL.decoderName());
+        return this.getDecoder(channel, Slot.NORMAL);
+    }
+
+    /**
+     * @return may return null if the channel is closed already or not initialized yet
+     */
+    public @Nullable PacketEventsDecoder getDecoder(Channel channel, Slot slot) {
+        return (PacketEventsDecoder) channel.pipeline().get(slot.decoderName());
     }
 
     @Override
