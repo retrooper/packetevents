@@ -93,7 +93,7 @@ public final class PacketHandlerRelocation {
         }
 
         if (decoder != null && encoder != null) {
-            // Drain queued messages before removal so handlerRemoved doesn't release/fail transferred packets
+            // properly transfer queued messages over to new encoder, instead of releasing
             PacketEventsEncoder newEncoder = new PacketEventsEncoder(encoder);
             pipeline.remove(encoderName);
             encoder = newEncoder;
@@ -108,6 +108,8 @@ public final class PacketHandlerRelocation {
             }
             decoder = new PacketEventsDecoder(user, state);
             if (slot == Slot.PRE_VIA) {
+                // get initial encoder state from NORMAL encoder (if it already exists); may
+                // occur in edge-cases where pre-via listeners get injected after server startup
                 PacketEventsEncoder normalEncoder = (PacketEventsEncoder) pipeline.get(Slot.NORMAL.encoderName());
                 encoder = PacketEventsEncoder.forPreVia(user, normalEncoder);
                 PacketEventsDecoder normalDecoder = (PacketEventsDecoder) pipeline.get(Slot.NORMAL.decoderName());
@@ -134,7 +136,7 @@ public final class PacketHandlerRelocation {
             encoder.releaseQueuedMessages(channel);
             throw new IllegalStateException("PacketEvents failed to add the " + slot
                     + " handlers to the netty pipeline. Pipeline handlers: "
-                    + ChannelHelper.pipelineHandlerNamesAsString(channel), exception);
+                    + ChannelHelper.pipelineHandlerNames(channel), exception);
         }
         if (PacketEvents.getAPI().getSettings().isDebugEnabled()) {
             PacketEvents.getAPI().getLogManager().debug(
