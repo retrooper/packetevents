@@ -178,7 +178,7 @@ public class PacketEventsEncoder extends ChannelOutboundHandlerAdapter {
                 // no viaversion present, still call fallback handlers
                 if (this.preVia == PreViaState.FALLBACK) {
                     this.handleClientBoundPacket(ctx.channel(), this.user, this.player, (ByteBuf) msg,
-                            false, this.user.getClientEncoderState(), true, this.promise);
+                            true, this.user.getClientEncoderState(), true, this.promise);
 
                     // check if the packet got canceled by a client-versioned listener
                     if (!((ByteBuf) msg).isReadable()) {
