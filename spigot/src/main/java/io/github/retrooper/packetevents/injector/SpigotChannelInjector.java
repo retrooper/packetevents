@@ -281,6 +281,24 @@ public class SpigotChannelInjector implements ChannelInjector {
         return (PacketEventsEncoder) channel.pipeline().get(slot.encoderName());
     }
 
+    public void setChannelFreeze(Channel channel, boolean freeze) throws Exception {
+        // Netty routes outbound writes from NORMAL through PRE_VIA, so resume PRE_VIA first.
+        if (freeze) {
+            this.setHold(channel, Slot.NORMAL, true);
+            this.setHold(channel, Slot.PRE_VIA, true);
+        } else {
+            this.setHold(channel, Slot.PRE_VIA, false);
+            this.setHold(channel, Slot.NORMAL, false);
+        }
+    }
+
+    private void setHold(Channel channel, Slot slot, boolean hold) throws Exception {
+        PacketEventsEncoder encoder = this.getEncoder(channel, slot);
+        if (encoder != null) {
+            encoder.setHold(channel, hold);
+        }
+    }
+
     public void setCompressionEnabled(Channel channel) {
         for (Slot slot : Slot.values()) {
             PacketEventsEncoder encoder = this.getEncoder(channel, slot);

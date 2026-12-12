@@ -80,26 +80,27 @@ public class PacketEventsEncoder extends ChannelOutboundHandlerAdapter {
         this.preVia = preVia;
     }
 
+    private PacketEventsEncoder(User user, PreViaState preVia, PacketEventsEncoder source) {
+        this(user, preVia);
+        this.player = source.player;
+        this.relocateOnCompression = source.relocateOnCompression;
+        this.compressionHandled = source.compressionHandled;
+        this.hold = source.hold;
+    }
+
     public PacketEventsEncoder(PacketEventsEncoder encoder) {
-        this.user = encoder.user;
-        this.player = encoder.player;
-        this.relocateOnCompression = encoder.relocateOnCompression;
-        this.compressionHandled = encoder.compressionHandled;
+        this(encoder.user, encoder.preVia, encoder);
         this.promise = encoder.promise;
-        this.hold = encoder.hold;
-        this.preVia = encoder.preVia;
         QueuedMessage entry;
         while ((entry = encoder.queuedMessages.poll()) != null) {
             this.queuedMessages.add(entry);
         }
     }
 
-    public boolean isHolding() {
-        return this.hold;
-    }
-
-    public void setHoldState(boolean hold) {
-        this.hold = hold;
+    public static PacketEventsEncoder forPreVia(User user, @Nullable PacketEventsEncoder normal) {
+        return normal == null
+                ? new PacketEventsEncoder(user, PreViaState.PRE_VIA)
+                : new PacketEventsEncoder(user, PreViaState.PRE_VIA, normal);
     }
 
     public void setHold(Channel ch, boolean hold) throws Exception {

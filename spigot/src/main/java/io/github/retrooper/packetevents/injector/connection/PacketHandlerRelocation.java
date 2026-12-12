@@ -106,20 +106,16 @@ public final class PacketHandlerRelocation {
             if (decoder != null) {
                 pipeline.remove(decoderName);
             }
-            encoder = new PacketEventsEncoder(user, state);
             decoder = new PacketEventsDecoder(user, state);
             if (slot == Slot.PRE_VIA) {
                 PacketEventsEncoder normalEncoder = (PacketEventsEncoder) pipeline.get(Slot.NORMAL.encoderName());
-                if (normalEncoder != null) {
-                    encoder.player = normalEncoder.player;
-                    encoder.relocateOnCompression = normalEncoder.relocateOnCompression;
-                    encoder.compressionHandled = normalEncoder.compressionHandled;
-                    encoder.setHoldState(normalEncoder.isHolding());
-                }
+                encoder = PacketEventsEncoder.forPreVia(user, normalEncoder);
                 PacketEventsDecoder normalDecoder = (PacketEventsDecoder) pipeline.get(Slot.NORMAL.decoderName());
                 if (normalDecoder != null) {
                     decoder.player = normalDecoder.player;
                 }
+            } else {
+                encoder = new PacketEventsEncoder(user, state);
             }
         }
 
