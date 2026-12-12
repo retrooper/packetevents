@@ -58,6 +58,7 @@ public class DefaultNBTSerializer extends NBTSerializer<DataInput, DataOutput> {
     @SuppressWarnings("unchecked")
     public DefaultNBTSerializer() {
         super(
+                13,
                 (limiter, dataInput) -> dataInput.readByte(),
                 DataOutput::writeByte,
                 (limiter, dataInput) -> {
