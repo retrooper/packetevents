@@ -154,7 +154,7 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
     private static final int MODERN_MESSAGE_LENGTH = 262144;
     private static final int LEGACY_MESSAGE_LENGTH = 32767;
     private static final int MAX_INITIAL_COLLECTION_CAPACITY = 1024;
-    private static final byte MAX_COMPONENT_DEPTH = 16;
+    private static final byte MAX_COMPONENT_DEPTH = Integer.getInteger("packetevents.max-component-depth", 16).byteValue();
 
     public PacketWrapper(ClientVersion clientVersion, ServerVersion serverVersion, int packetID) {
         if (packetID == -1) {
