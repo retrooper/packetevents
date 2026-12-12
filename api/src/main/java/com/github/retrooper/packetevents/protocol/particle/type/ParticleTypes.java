@@ -108,6 +108,15 @@ public final class ParticleTypes {
             ParticleBlockStateData::read, ParticleBlockStateData::write,
             ParticleBlockStateData::decode, ParticleBlockStateData::encode);
     /**
+     * Removed with 1.13
+     *
+     * @versions -1.12.2
+     */
+    @ApiStatus.Obsolete
+    public static final ParticleType<ParticleBlockStateData> BLOCK_DUST = define("block_dust",
+            ParticleBlockStateData::read, ParticleBlockStateData::write,
+            ParticleBlockStateData::decode, ParticleBlockStateData::encode);
+    /**
      * Removed with 1.18
      */
     @ApiStatus.Obsolete
@@ -160,6 +169,13 @@ public final class ParticleTypes {
     public static final ParticleType<ParticleData> FIREWORK = define("firework");
     public static final ParticleType<ParticleData> FISHING = define("fishing");
     public static final ParticleType<ParticleData> FLAME = define("flame");
+    /**
+     * Removed with 1.13
+     *
+     * @versions -1.12.2
+     */
+    @ApiStatus.Obsolete
+    public static final ParticleType<ParticleData> FOOTSTEP = define("footstep");
     public static final ParticleType<ParticleData> SCULK_SOUL = define("sculk_soul");
     public static final ParticleType<ParticleSculkChargeData> SCULK_CHARGE = define("sculk_charge",
             ParticleSculkChargeData::read, ParticleSculkChargeData::write,
@@ -201,6 +217,20 @@ public final class ParticleTypes {
             ParticleVibrationData::decode, ParticleVibrationData::encode);
     public static final ParticleType<ParticleData> ITEM_SLIME = define("item_slime");
     public static final ParticleType<ParticleData> ITEM_SNOWBALL = define("item_snowball");
+    /**
+     * Removed with 1.13
+     *
+     * @versions -1.12.2
+     */
+    @ApiStatus.Obsolete
+    public static final ParticleType<ParticleData> ITEM_TAKE = define("item_take");
+    /**
+     * Removed with 1.13
+     *
+     * @versions -1.12.2
+     */
+    @ApiStatus.Obsolete
+    public static final ParticleType<ParticleData> SNOW_SHOVEL = define("snow_shovel");
     public static final ParticleType<ParticleData> LARGE_SMOKE = define("large_smoke");
     public static final ParticleType<ParticleData> LAVA = define("lava");
     public static final ParticleType<ParticleData> MYCELIUM = define("mycelium");
@@ -215,6 +245,13 @@ public final class ParticleTypes {
     public static final ParticleType<ParticleData> SWEEP_ATTACK = define("sweep_attack");
     public static final ParticleType<ParticleData> TOTEM_OF_UNDYING = define("totem_of_undying");
     public static final ParticleType<ParticleData> UNDERWATER = define("underwater");
+    /**
+     * Removed with 1.13
+     *
+     * @versions -1.12.2
+     */
+    @ApiStatus.Obsolete
+    public static final ParticleType<ParticleData> SUSPENDED_DEPTH = define("suspended_depth");
     public static final ParticleType<ParticleData> SPLASH = define("splash");
     public static final ParticleType<ParticleData> WITCH = define("witch");
     public static final ParticleType<ParticleData> BUBBLE_POP = define("bubble_pop");
