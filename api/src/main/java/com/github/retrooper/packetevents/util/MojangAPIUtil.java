@@ -33,7 +33,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-public class MojangAPIUtil {
+/**
+ * @deprecated no longer in scope of packetevents and not well maintained over the years
+ */
+@Deprecated
+public final class MojangAPIUtil {
+
+    private MojangAPIUtil() {
+    }
+
     public static List<TextureProperty> requestPlayerTextureProperties(UUID uuid) {
         //Remove the "-" from the UUID
         String uuidStr = UUIDUtil.toStringWithoutDashes(uuid);
