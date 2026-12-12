@@ -20,7 +20,6 @@ package io.github.retrooper.packetevents.bukkit;
 
 import com.github.retrooper.packetevents.PacketEvents;
 import io.github.retrooper.packetevents.injector.SpigotChannelInjector;
-import io.github.retrooper.packetevents.injector.handlers.PacketEventsEncoder;
 import io.github.retrooper.packetevents.util.SpigotReflectionUtil;
 import io.netty.channel.Channel;
 import io.papermc.paper.connection.PlayerConfigurationConnection;
@@ -56,10 +55,7 @@ public class InternalPaperJoinListener implements Listener {
         channel.eventLoop().execute(() -> {
             try {
                 SpigotChannelInjector injector = (SpigotChannelInjector) PacketEvents.getAPI().getInjector();
-                PacketEventsEncoder encoder = injector.getEncoder(channel);
-                if (encoder != null) {
-                    encoder.setHold(channel, freeze);
-                }
+                injector.setChannelFreeze(channel, freeze);
             } catch (Exception exception) {
                 throw new RuntimeException(exception);
             }

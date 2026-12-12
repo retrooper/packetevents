@@ -93,8 +93,10 @@ public final class PacketHandlerRelocation {
         }
 
         if (decoder != null && encoder != null) {
-            // recreate the handlers at the correct position, retaining their runtime state
-            encoder = new PacketEventsEncoder((PacketEventsEncoder) pipeline.remove(encoderName));
+            // Drain queued messages before removal so handlerRemoved doesn't release/fail transferred packets
+            PacketEventsEncoder newEncoder = new PacketEventsEncoder(encoder);
+            pipeline.remove(encoderName);
+            encoder = newEncoder;
             decoder = new PacketEventsDecoder((PacketEventsDecoder) pipeline.remove(decoderName));
         } else {
             // partially injected or not injected yet - start over with a clean pair
@@ -104,8 +106,17 @@ public final class PacketHandlerRelocation {
             if (decoder != null) {
                 pipeline.remove(decoderName);
             }
-            encoder = new PacketEventsEncoder(user, state);
             decoder = new PacketEventsDecoder(user, state);
+            if (slot == Slot.PRE_VIA) {
+                PacketEventsEncoder normalEncoder = (PacketEventsEncoder) pipeline.get(Slot.NORMAL.encoderName());
+                encoder = PacketEventsEncoder.forPreVia(user, normalEncoder);
+                PacketEventsDecoder normalDecoder = (PacketEventsDecoder) pipeline.get(Slot.NORMAL.decoderName());
+                if (normalDecoder != null) {
+                    decoder.player = normalDecoder.player;
+                }
+            } else {
+                encoder = new PacketEventsEncoder(user, state);
+            }
         }
 
         encoder.preVia = state;
@@ -120,6 +131,7 @@ public final class PacketHandlerRelocation {
                     .addBefore(decoderTarget, decoderName, decoder)
                     .addBefore(encoderTarget, encoderName, encoder);
         } catch (NoSuchElementException exception) {
+            encoder.releaseQueuedMessages(channel);
             throw new IllegalStateException("PacketEvents failed to add the " + slot
                     + " handlers to the netty pipeline. Pipeline handlers: "
                     + ChannelHelper.pipelineHandlerNamesAsString(channel), exception);
