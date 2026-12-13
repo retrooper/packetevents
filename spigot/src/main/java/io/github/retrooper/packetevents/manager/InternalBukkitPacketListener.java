@@ -41,8 +41,7 @@ public class InternalBukkitPacketListener extends com.github.retrooper.packeteve
         } else if (event.getPacketType() == PacketType.Login.Server.SET_COMPRESSION) {
             WrapperLoginServerSetCompression packet = new WrapperLoginServerSetCompression(event);
             if (packet.getThreshold() >= 0) {
-                // ViaVersion can delay a legacy server's compression setup until after PLAY begins.
-                // The encoder checks for the actual handler before completing relocation.
+                // start handling compression relocation (both normal and client-versioned handlers)
                 SpigotChannelInjector injector = (SpigotChannelInjector) PacketEvents.getAPI().getInjector();
                 injector.setCompressionEnabled((Channel) event.getUser().getChannel());
             }
