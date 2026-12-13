@@ -18,11 +18,16 @@
 
 package com.github.retrooper.packetevents.event;
 
-import com.github.retrooper.packetevents.event.simple.*;
-
-import java.lang.reflect.Method;
-import java.util.List;
-import java.util.Map;
+import com.github.retrooper.packetevents.event.simple.PacketConfigReceiveEvent;
+import com.github.retrooper.packetevents.event.simple.PacketConfigSendEvent;
+import com.github.retrooper.packetevents.event.simple.PacketHandshakeReceiveEvent;
+import com.github.retrooper.packetevents.event.simple.PacketHandshakeSendEvent;
+import com.github.retrooper.packetevents.event.simple.PacketLoginReceiveEvent;
+import com.github.retrooper.packetevents.event.simple.PacketLoginSendEvent;
+import com.github.retrooper.packetevents.event.simple.PacketPlayReceiveEvent;
+import com.github.retrooper.packetevents.event.simple.PacketPlaySendEvent;
+import com.github.retrooper.packetevents.event.simple.PacketStatusReceiveEvent;
+import com.github.retrooper.packetevents.event.simple.PacketStatusSendEvent;
 
 public abstract class SimplePacketListenerAbstract extends PacketListenerCommon {
     public SimplePacketListenerAbstract(PacketListenerPriority priority) {
@@ -41,31 +46,32 @@ public abstract class SimplePacketListenerAbstract extends PacketListenerCommon 
             onPacketStatusReceive((PacketStatusReceiveEvent) event);
         } else if (event instanceof PacketLoginReceiveEvent) {
             onPacketLoginReceive((PacketLoginReceiveEvent) event);
-        }
-        else if (event instanceof PacketConfigReceiveEvent) {
+        } else if (event instanceof PacketConfigReceiveEvent) {
             onPacketConfigReceive((PacketConfigReceiveEvent) event);
-        }
-        else if (event instanceof PacketPlayReceiveEvent) {
+        } else if (event instanceof PacketPlayReceiveEvent) {
             onPacketPlayReceive((PacketPlayReceiveEvent) event);
         }
     }
 
     @Override
     void onPacketSend(PacketSendEvent event) {
-        if (event instanceof PacketStatusSendEvent) {
+        if (event instanceof PacketHandshakeSendEvent) {
+            onPacketHandshakeSend((PacketHandshakeSendEvent) event);
+        } else if (event instanceof PacketStatusSendEvent) {
             onPacketStatusSend((PacketStatusSendEvent) event);
         } else if (event instanceof PacketLoginSendEvent) {
             onPacketLoginSend((PacketLoginSendEvent) event);
-        }
-        else if (event instanceof PacketConfigSendEvent) {
+        } else if (event instanceof PacketConfigSendEvent) {
             onPacketConfigSend((PacketConfigSendEvent) event);
-        }
-        else if (event instanceof PacketPlaySendEvent) {
+        } else if (event instanceof PacketPlaySendEvent) {
             onPacketPlaySend((PacketPlaySendEvent) event);
         }
     }
 
     public void onPacketHandshakeReceive(PacketHandshakeReceiveEvent event) {
+    }
+
+    public void onPacketHandshakeSend(PacketHandshakeSendEvent event) {
     }
 
     public void onPacketStatusReceive(PacketStatusReceiveEvent event) {
