@@ -22,6 +22,7 @@ import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.exception.PacketProcessException;
 import com.github.retrooper.packetevents.netty.buffer.ByteBufHelper;
 import com.github.retrooper.packetevents.protocol.ConnectionState;
+import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.player.User;
 import com.github.retrooper.packetevents.util.ExceptionUtil;
 import com.github.retrooper.packetevents.util.PacketEventsImplHelper;
@@ -103,14 +104,19 @@ public class PacketEventsDecoder extends MessageToMessageDecoder<ByteBuf> {
         }
 
         boolean debug = PacketEvents.getAPI().getSettings().isDebugEnabled() || SpigotReflectionUtil.isMinecraftServerInstanceDebugging();
+        String username = user != null ? user.getProfile().getName() : null;
+        if (username == null && player != null) {
+            username = player.getName();
+        }
+
         // We log exceptions only if the server is in debug mode or the player is fully connected to the server.
         if (debug || (user != null && user.getDecoderState() != ConnectionState.HANDSHAKING)) {
             if (PacketEvents.getAPI().getSettings().isFullStackTraceEnabled()) {
-                String state = user != null ? user.getDecoderState().name() : "null";
-                String clientVersion = user != null ? user.getClientVersion().getReleaseName() : "null";
-                String username = user != null && user.getProfile().getName() != null ? user.getProfile().getName() : player != null ? player.getName() : "null";
+                String state = user != null ? user.getDecoderState().name() : "unknown";
+                ClientVersion version = user != null ? user.getClientVersion() : null;
+                String clientVersion = version != null ? version.getReleaseName() : "unknown";
 
-                PacketEvents.getAPI().getLogManager().warn("An error occurred while processing a packet from " + username +
+                PacketEvents.getAPI().getLogManager().warn("An error occurred while processing a packet from " + (username != null ? username : "unknown") +
                         " (state: " + state +
                         ", clientVersion: " + clientVersion +
                         ", serverVersion: " + PacketEvents.getAPI().getServerManager().getVersion().getReleaseName() +
@@ -133,9 +139,9 @@ public class PacketEventsDecoder extends MessageToMessageDecoder<ByteBuf> {
                 FoliaScheduler.getEntityScheduler().runDelayed(player, (Plugin) PacketEvents.getAPI().getPlugin(), (o) -> player.kickPlayer("Invalid packet"), null, 1);
             }
 
-            String username = this.user != null && this.user.getProfile().getName() != null
-                    ? this.user.getProfile().getName() : (this.player != null ? this.player.getName() : "null");
-            PacketEvents.getAPI().getLogManager().warn("Disconnected " + username + " due to an invalid packet!");
+            if (username != null) {
+                PacketEvents.getAPI().getLogManager().warn("Disconnected " + username + " due to an invalid packet!");
+            }
         }
     }
 
