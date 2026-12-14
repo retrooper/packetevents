@@ -139,11 +139,19 @@ public class WrapperPlayClientPlayerFlying extends PacketWrapper<WrapperPlayClie
     }
 
     public boolean isOnGround() {
-        return getFlag(ON_GROUND_FLAG);
+        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
+            return getFlag(ON_GROUND_FLAG);
+        } else {
+            return flags != 0;
+        }
     }
 
     public void setOnGround(boolean onGround) {
-        setFlag(ON_GROUND_FLAG, onGround);
+        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
+            setFlag(ON_GROUND_FLAG, onGround);
+        } else {
+            flags = onGround ? 1 : 0;
+        }
     }
 
     public boolean isHorizontalCollision() {
