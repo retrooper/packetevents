@@ -150,7 +150,7 @@ public class WrapperPlayClientPlayerFlying extends PacketWrapper<WrapperPlayClie
         if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
             setFlag(ON_GROUND_FLAG, onGround);
         } else {
-            flags = onGround ? 1 : 0;
+            flags = (byte) (onGround ? 1 : 0);
         }
     }
 
