@@ -135,7 +135,10 @@ public class PacketEventsDecoder extends MessageToMessageDecoder<ByteBuf> {
 
             String username = this.user != null && this.user.getProfile().getName() != null
                     ? this.user.getProfile().getName() : (this.player != null ? this.player.getName() : "null");
-            PacketEvents.getAPI().getLogManager().warn("Disconnected " + username + " due to an invalid packet!");
+            // If bots are flooding the server, we should ignore any connection errors caused by the plugin.
+            // Otherwise, the console and log files will be flooded with error messages.
+            if (PacketEvents.getAPI().getSettings().isWarnOnPacketExceptionEnabled())
+                PacketEvents.getAPI().getLogManager().warn("Disconnected " + username + " due to an invalid packet!");
         }
     }
 
