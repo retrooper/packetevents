@@ -39,6 +39,7 @@ public class PacketEventsSettings {
     private boolean debugEnabled = false;
     private boolean fullStackTraceEnabled = false;
     private boolean kickOnPacketExceptionEnabled = true;
+    private boolean warnOnPacketExceptionEnabled = false;
     private boolean kickIfTerminated = true;
     private Function<String, InputStream> resourceProvider = path -> PacketEventsSettings.class
             .getClassLoader()
@@ -230,6 +231,15 @@ public class PacketEventsSettings {
      */
     public boolean isKickOnPacketExceptionEnabled() {
         return kickOnPacketExceptionEnabled;
+    }
+
+    /**
+     * Should packetevents warn on kick the player due to an packet exception?
+     *
+     * @return Getter for {@link #warnOnPacketException}
+     */
+    public boolean isWarnOnPacketExceptionEnabled() {
+        return warnOnPacketExceptionEnabled;
     }
 
     /**
