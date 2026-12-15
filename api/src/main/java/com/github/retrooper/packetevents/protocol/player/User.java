@@ -40,7 +40,9 @@ import com.github.retrooper.packetevents.resources.ResourceLocation;
 import com.github.retrooper.packetevents.util.adventure.AdventureSerializer;
 import com.github.retrooper.packetevents.util.mappings.IRegistry;
 import com.github.retrooper.packetevents.util.mappings.IRegistryHolder;
+import com.github.retrooper.packetevents.util.mappings.SynchronizedRegistriesHandler;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import com.github.retrooper.packetevents.wrapper.configuration.server.WrapperConfigServerRegistryData.RegistryElement;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerChatMessage;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerCloseWindow;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetTitleSubtitle;
@@ -54,28 +56,41 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 import java.net.InetSocketAddress;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class User implements IRegistryHolder {
 
+    private ConnectionState serverDecoderState;
+    private ConnectionState clientDecoderState;
+    private ConnectionState serverEncoderState;
+    private ConnectionState clientEncoderState;
+
     private final Object channel;
-    private ConnectionState decoderState;
-    private ConnectionState encoderState;
     private ClientVersion clientVersion;
     private final UserProfile profile;
     private int entityId = -1;
 
     private DimensionType dimensionType = DimensionTypes.OVERWORLD;
     private final Map<ResourceLocation, IRegistry<?>> registries = new ConcurrentHashMap<>();
+    private final Map<ResourceLocation, List<RegistryElement>> pendingRegistries = new HashMap<>();
 
-    public User(Object channel,
-                ConnectionState connectionState, ClientVersion clientVersion,
-                UserProfile profile) {
+    public User(
+            Object channel,
+            ConnectionState connectionState,
+            ClientVersion clientVersion,
+            UserProfile profile
+    ) {
+        this.serverDecoderState = connectionState;
+        this.clientDecoderState = connectionState;
+        this.serverEncoderState = connectionState;
+        this.clientEncoderState = connectionState;
+
         this.channel = channel;
-        this.decoderState = connectionState;
-        this.encoderState = connectionState;
         this.clientVersion = clientVersion;
         this.profile = profile;
     }
@@ -92,7 +107,19 @@ public class User implements IRegistryHolder {
     }
 
     @ApiStatus.Internal
+    public void addPendingRegistry(ResourceLocation registryKey, List<RegistryElement> elements) {
+        this.pendingRegistries.computeIfAbsent(registryKey, key -> new ArrayList<>()).addAll(elements);
+    }
+
+    @ApiStatus.Internal
     public void finalizeRegistries(PacketWrapper<?> wrapper) {
+        // the client keeps its registries if the server doesn't send new ones
+        if (!this.pendingRegistries.isEmpty()) {
+            this.registries.clear();
+            SynchronizedRegistriesHandler.handleRegistries(this, wrapper, this.pendingRegistries);
+            this.pendingRegistries.clear();
+        }
+
         // do some resolving stuff for registry entries which may
         // reference the same registry they are in
         for (IRegistry<?> registry : this.registries.values()) {
@@ -123,8 +150,8 @@ public class User implements IRegistryHolder {
      */
     @ApiStatus.Obsolete
     public ConnectionState getConnectionState() throws IllegalStateException {
-        ConnectionState decoderState = this.decoderState;
-        ConnectionState encoderState = this.encoderState;
+        ConnectionState decoderState = this.serverDecoderState;
+        ConnectionState encoderState = this.serverEncoderState;
         if (decoderState != encoderState) {
             throw new IllegalStateException("Can't get common connection state: " + decoderState + " != " + encoderState);
         }
@@ -135,26 +162,56 @@ public class User implements IRegistryHolder {
     public void setConnectionState(ConnectionState connectionState) {
         this.setDecoderState(connectionState);
         this.setEncoderState(connectionState);
+        this.setClientDecoderState(connectionState);
+        this.setClientEncoderState(connectionState);
     }
 
     public ConnectionState getDecoderState() {
-        return this.decoderState;
+        return this.serverDecoderState;
+    }
+
+    /**
+     * Gets the state the current client-versioned decoder handler is in (used for e.g. pre-ViaVersion injection).
+     */
+    public ConnectionState getClientDecoderState() {
+        return this.clientDecoderState;
+    }
+
+    @ApiStatus.Internal
+    public void setClientDecoderState(ConnectionState clientDecoderState) {
+        this.clientDecoderState = clientDecoderState;
+        PacketEvents.getAPI().getLogManager().debug(
+                "Transitioned " + this.getName() + "'s client decoder into " + clientDecoderState + " state!");
     }
 
     @ApiStatus.Internal
     public void setDecoderState(ConnectionState decoderState) {
-        this.decoderState = decoderState;
+        this.serverDecoderState = decoderState;
         PacketEvents.getAPI().getLogManager().debug(
                 "Transitioned " + this.getName() + "'s decoder into " + decoderState + " state!");
     }
 
     public ConnectionState getEncoderState() {
-        return this.encoderState;
+        return this.serverEncoderState;
+    }
+
+    /**
+     * Gets the state the current client-versioned encoder handler is in (used for e.g. pre-ViaVersion injection).
+     */
+    public ConnectionState getClientEncoderState() {
+        return this.clientEncoderState;
+    }
+
+    @ApiStatus.Internal
+    public void setClientEncoderState(ConnectionState clientEncoderState) {
+        this.clientEncoderState = clientEncoderState;
+        PacketEvents.getAPI().getLogManager().debug(
+                "Transitioned " + this.getName() + "'s client encoder into " + clientEncoderState + " state!");
     }
 
     @ApiStatus.Internal
     public void setEncoderState(ConnectionState encoderState) {
-        this.encoderState = encoderState;
+        this.serverEncoderState = encoderState;
         PacketEvents.getAPI().getLogManager().debug(
                 "Transitioned " + this.getName() + "'s encoder into " + encoderState + " state!");
     }

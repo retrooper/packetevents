@@ -73,12 +73,17 @@ public class WrapperPlayClientChatCommand extends PacketWrapper<WrapperPlayClien
         writeSignedCommandArguments(signedArguments);
 
         if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19_3)) {
-            if (lastSeenMessages != null)
-                writeLastSeenMessagesUpdate(lastSeenMessages);
+            if (lastSeenMessages == null) {
+                throw new IllegalStateException("Last seen messages field is not set, required for >=1.19.3");
+            }
+            writeLastSeenMessagesUpdate(lastSeenMessages);
         } else {
             writeBoolean(messageSignData.isSignedPreview());
 
-            if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19_1) && legacyLastSeenMessages != null) {
+            if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19_1)) {
+                if (legacyLastSeenMessages == null) {
+                    throw new IllegalStateException("Legacy last seen messages field is not set, required for 1.19.1-1.19.2");
+                }
                 writeLegacyLastSeenMessagesUpdate(legacyLastSeenMessages);
             }
         }

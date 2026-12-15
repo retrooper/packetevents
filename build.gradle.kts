@@ -22,12 +22,17 @@ tasks {
     }
 
     register<Delete>("clean") {
+        description = "Clean the build history"
         dependsOn(*taskSubModules("clean"))
         delete(rootProject.layout.buildDirectory)
     }
 
     register("printVersion") {
-        println(project.version)
+        description = "Echo project version"
+        val ver = project.version
+        doLast {
+            println(ver)
+        }
     }
 
     defaultTasks("build")

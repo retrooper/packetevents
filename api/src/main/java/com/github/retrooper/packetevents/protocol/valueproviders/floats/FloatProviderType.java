@@ -12,7 +12,7 @@ import org.jspecify.annotations.NullMarked;
 @NullMarked
 public interface FloatProviderType<T extends FloatProvider> extends MappedEntity {
 
-    NbtCodec<FloatProviderType<?>> CODEC = NbtCodecs.forRegistry(FloatProviderTypes.getRegistry());
+    NbtCodec<FloatProviderType<?>> CODEC = NbtCodecs.forRegistry(FloatProviderTypes::getRegistry);
 
     NbtMapCodec<T> getCodec();
 }

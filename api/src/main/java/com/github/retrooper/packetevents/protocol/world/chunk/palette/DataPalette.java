@@ -189,7 +189,9 @@ public class DataPalette {
     }
 
     public int getAndSet(int x, int y, int z, int state) {
-        return this.palette.idToState(this.set(x, y, z, state));
+        // access palette after potential resize
+        int curr = this.set(x, y, z, state);
+        return this.palette.idToState(curr);
     }
 
     /**

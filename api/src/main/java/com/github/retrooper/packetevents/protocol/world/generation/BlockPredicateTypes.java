@@ -20,6 +20,7 @@ package com.github.retrooper.packetevents.protocol.world.generation;
 
 import com.github.retrooper.packetevents.protocol.world.generation.predicate.AllOfPredicate;
 import com.github.retrooper.packetevents.protocol.world.generation.predicate.AnyOfPredicate;
+import com.github.retrooper.packetevents.protocol.world.generation.predicate.BelowHeightmapPredicate;
 import com.github.retrooper.packetevents.protocol.world.generation.predicate.HasSturdyFacePredicate;
 import com.github.retrooper.packetevents.protocol.world.generation.predicate.HeightRangePredicate;
 import com.github.retrooper.packetevents.protocol.world.generation.predicate.InsideWorldBoundsPredicate;
@@ -71,6 +72,10 @@ public final class BlockPredicateTypes {
     public static final BlockPredicateType<UnobstructedPredicate> UNOBSTRUCTED = define("unobstructed", UnobstructedPredicate.MAP_CODEC);
     public static final BlockPredicateType<HeightRangePredicate> HEIGHT_RANGE = define("height_range", HeightRangePredicate.MAP_CODEC);
     public static final BlockPredicateType<VolumeMatchPredicate> VOLUME_MATCH = define("volume_match", VolumeMatchPredicate.MAP_CODEC);
+    /**
+     * @versions 26.4+
+     */
+    public static final BlockPredicateType<BelowHeightmapPredicate> BELOW_HEIGHTMAP = define("below_heightmap", BelowHeightmapPredicate.MAP_CODEC);
 
     public static VersionedRegistry<BlockPredicateType<?>> getRegistry() {
         return REGISTRY;

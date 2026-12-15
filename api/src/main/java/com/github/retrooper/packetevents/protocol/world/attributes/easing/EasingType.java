@@ -31,7 +31,7 @@ import org.jspecify.annotations.NullMarked;
 public interface EasingType extends MappedEntity {
 
     NbtCodec<EasingType> CODEC = NbtCodecs.either(
-            NbtCodecs.forRegistry(EasingTypes.getRegistry()),
+            NbtCodecs.forRegistry(EasingTypes::getRegistry),
             CubicBezierEasingType.CODEC
     ).apply(Either::unwrap, type -> type instanceof CubicBezierEasingType
             ? Either.createRight((CubicBezierEasingType) type) : Either.createLeft(type));

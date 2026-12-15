@@ -29,13 +29,17 @@ import com.github.retrooper.packetevents.resources.ResourceLocation;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.UnknownNullability;
 
 import java.util.Objects;
 
 public class ItemEquippable {
 
     private EquipmentSlot slot;
-    private Sound equipSound;
+    /**
+     * Note: can't be null for versions before 26.4
+     */
+    private @UnknownNullability Sound equipSound;
     private @Nullable ResourceLocation assetId;
     private @Nullable ResourceLocation cameraOverlay;
     private @Nullable MappedEntitySet<EntityType> allowedEntities;
@@ -53,12 +57,18 @@ public class ItemEquippable {
     /**
      * Added with 1.21.6
      */
-    private Sound shearingSound;
+    /**
+     * Note: can't be null for versions before 26.4
+     */
+    private @UnknownNullability Sound shearingSound;
 
+    /**
+     * @param equipSound can't be null for versions before 26.4
+     */
     @ApiStatus.Obsolete
     public ItemEquippable(
             EquipmentSlot slot,
-            Sound equipSound,
+            @UnknownNullability Sound equipSound,
             @Nullable ResourceLocation assetId,
             @Nullable ResourceLocation cameraOverlay,
             @Nullable MappedEntitySet<EntityType> allowedEntities,
@@ -70,10 +80,13 @@ public class ItemEquippable {
                 dispensable, swappable, damageOnHurt, false);
     }
 
+    /**
+     * @param equipSound can't be null for versions before 26.4
+     */
     @ApiStatus.Obsolete
     public ItemEquippable(
             EquipmentSlot slot,
-            Sound equipSound,
+            @UnknownNullability Sound equipSound,
             @Nullable ResourceLocation assetId,
             @Nullable ResourceLocation cameraOverlay,
             @Nullable MappedEntitySet<EntityType> allowedEntities,
@@ -87,9 +100,13 @@ public class ItemEquippable {
                 false, Sounds.ITEM_SHEARS_SNIP);
     }
 
+    /**
+     * @param equipSound can't be null for versions before 26.4
+     * @param shearingSound can't be null for versions before 26.4
+     */
     public ItemEquippable(
             EquipmentSlot slot,
-            Sound equipSound,
+            @UnknownNullability Sound equipSound,
             @Nullable ResourceLocation assetId,
             @Nullable ResourceLocation cameraOverlay,
             @Nullable MappedEntitySet<EntityType> allowedEntities,
@@ -98,7 +115,7 @@ public class ItemEquippable {
             boolean damageOnHurt,
             boolean equipOnInteract,
             boolean canBeSheared,
-            Sound shearingSound
+            @UnknownNullability Sound shearingSound
     ) {
         this.slot = slot;
         this.equipSound = equipSound;
@@ -115,7 +132,8 @@ public class ItemEquippable {
 
     public static ItemEquippable read(PacketWrapper<?> wrapper) {
         EquipmentSlot slot = EquipmentSlot.getByComponentId(wrapper.getServerVersion(), wrapper.readVarInt());
-        Sound equipSound = Sound.read(wrapper);
+        Sound equipSound = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_4)
+                ? wrapper.readOptional(Sound::read) : Sound.read(wrapper);
         ResourceLocation assetId = wrapper.readOptional(PacketWrapper::readIdentifier);
         ResourceLocation cameraOverlay = wrapper.readOptional(PacketWrapper::readIdentifier);
         MappedEntitySet<EntityType> allowedEntities = wrapper.readOptional(
@@ -130,7 +148,8 @@ public class ItemEquippable {
             equipOnInteract = wrapper.readBoolean();
             if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_6)) {
                 canBeSheared = wrapper.readBoolean();
-                shearingSound = Sound.read(wrapper);
+                shearingSound = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_4)
+                        ? wrapper.readOptional(Sound::read) : Sound.read(wrapper);
             }
         }
         return new ItemEquippable(slot, equipSound, assetId,
@@ -140,7 +159,11 @@ public class ItemEquippable {
 
     public static void write(PacketWrapper<?> wrapper, ItemEquippable equippable) {
         wrapper.writeVarInt(equippable.slot.getComponentId(wrapper.getServerVersion()));
-        Sound.write(wrapper, equippable.equipSound);
+        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_4)) {
+            wrapper.writeOptional(equippable.equipSound, Sound::write);
+        } else {
+            Sound.write(wrapper, equippable.equipSound);
+        }
         wrapper.writeOptional(equippable.assetId, PacketWrapper::writeIdentifier);
         wrapper.writeOptional(equippable.cameraOverlay, PacketWrapper::writeIdentifier);
         wrapper.writeOptional(equippable.allowedEntities, MappedEntitySet::write);
@@ -151,7 +174,11 @@ public class ItemEquippable {
             wrapper.writeBoolean(equippable.equipOnInteract);
             if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_21_6)) {
                 wrapper.writeBoolean(equippable.canBeSheared);
-                Sound.write(wrapper, equippable.shearingSound);
+                if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_4)) {
+                    wrapper.writeOptional(equippable.shearingSound, Sound::write);
+                } else {
+                    Sound.write(wrapper, equippable.shearingSound);
+                }
             }
         }
     }
@@ -164,11 +191,17 @@ public class ItemEquippable {
         this.slot = slot;
     }
 
-    public Sound getEquipSound() {
+    /**
+     * Note: can't be null for versions before 26.4
+     */
+    public @UnknownNullability Sound getEquipSound() {
         return this.equipSound;
     }
 
-    public void setEquipSound(Sound equipSound) {
+    /**
+     * @param equipSound can't be null for versions before 26.4
+     */
+    public void setEquipSound(@UnknownNullability Sound equipSound) {
         this.equipSound = equipSound;
     }
 
@@ -221,44 +254,47 @@ public class ItemEquippable {
     }
 
     /**
-     * Added with 1.21.5
+     * @versions 1.21.5+
      */
     public boolean isEquipOnInteract() {
         return this.equipOnInteract;
     }
 
     /**
-     * Added with 1.21.5
+     * @versions 1.21.5+
      */
     public void setEquipOnInteract(boolean equipOnInteract) {
         this.equipOnInteract = equipOnInteract;
     }
 
     /**
-     * Added with 1.21.6
+     * @versions 1.21.6+
      */
     public boolean isCanBeSheared() {
         return this.canBeSheared;
     }
 
     /**
-     * Added with 1.21.6
+     * @versions 1.21.6+
      */
     public void setCanBeSheared(boolean canBeSheared) {
         this.canBeSheared = canBeSheared;
     }
 
     /**
-     * Added with 1.21.6
+     * Note: can't be null for versions before 26.4
+     *
+     * @versions 1.21.6+
      */
-    public Sound getShearingSound() {
+    public @UnknownNullability Sound getShearingSound() {
         return this.shearingSound;
     }
 
     /**
-     * Added with 1.21.6
+     * @param shearingSound can't be null for versions before 26.4
+     * @versions 1.21.6+
      */
-    public void setShearingSound(Sound shearingSound) {
+    public void setShearingSound(@UnknownNullability Sound shearingSound) {
         this.shearingSound = shearingSound;
     }
 
@@ -282,11 +318,11 @@ public class ItemEquippable {
         if (this.equipOnInteract != that.equipOnInteract) return false;
         if (this.canBeSheared != that.canBeSheared) return false;
         if (this.slot != that.slot) return false;
-        if (!this.equipSound.equals(that.equipSound)) return false;
+        if (!Objects.equals(this.equipSound, that.equipSound)) return false;
         if (!Objects.equals(this.assetId, that.assetId)) return false;
         if (!Objects.equals(this.cameraOverlay, that.cameraOverlay)) return false;
         if (!Objects.equals(this.allowedEntities, that.allowedEntities)) return false;
-        return this.shearingSound.equals(that.shearingSound);
+        return Objects.equals(this.shearingSound, that.shearingSound);
     }
 
     @Override

@@ -56,6 +56,9 @@ public class WrapperPlayClientChatAck extends PacketWrapper<WrapperPlayClientCha
         if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19_3)) {
             writeVarInt(offset);
         } else {
+            if (lastSeenMessages == null) {
+                throw new IllegalStateException("Last seen messages field is not set, required for <1.19.3");
+            }
             writeLegacyLastSeenMessagesUpdate(lastSeenMessages);
         }
     }
