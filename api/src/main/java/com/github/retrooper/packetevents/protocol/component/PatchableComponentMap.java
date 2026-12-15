@@ -19,10 +19,9 @@
 package com.github.retrooper.packetevents.protocol.component;
 
 import com.github.retrooper.packetevents.netty.buffer.ByteBufHelper;
-import com.github.retrooper.packetevents.netty.buffer.UnpooledByteBufAllocationHelper;
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.protocol.item.type.ItemType;
-import com.github.retrooper.packetevents.protocol.player.ClientVersion;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.util.mappings.GlobalRegistryHolder;
 import com.github.retrooper.packetevents.util.mappings.IRegistryHolder;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
@@ -31,12 +30,13 @@ import org.jspecify.annotations.NullMarked;
 
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
 @NullMarked
-public class PatchableComponentMap implements IComponentMap {
+public class PatchableComponentMap implements IComponentMap, Copyable<PatchableComponentMap> {
 
     public static final PatchableComponentMap EMPTY = new PatchableComponentMap(
             Collections.emptyMap(), Collections.emptyMap());
@@ -44,6 +44,7 @@ public class PatchableComponentMap implements IComponentMap {
     private final Map<ComponentType<?>, ?> base;
     private final Map<ComponentType<?>, Optional<?>> patches;
     private final IRegistryHolder registries;
+    private @Nullable Map<ComponentType<?>, Object> baseCopies;
 
     public PatchableComponentMap(StaticComponentMap base) {
         this(base.delegate, new HashMap<>(), base.registries, true);
@@ -224,21 +225,62 @@ public class PatchableComponentMap implements IComponentMap {
     @Override
     public <T> @Nullable T get(ComponentType<T> type) {
         Optional<?> patched = this.patches.get(type);
-        Object v = patched != null
-                ? (T) patched.orElse(null)
-                : (T) this.base.get(type);
-        if (v instanceof ComponentValueRef) {
-            v = ((ComponentValueRef<?>) v).resolve(this.registries);
+        if (patched != null) {
+            Object v = patched.orElse(null);
+            if (v instanceof ComponentValueRef) {
+                v = ((ComponentValueRef<?>) v).resolve(this.registries);
+            }
+            return (T) v;
         }
-        return (T) v;
+        if (this.baseCopies != null) {
+            Object copy = this.baseCopies.get(type);
+            if (copy != null) {
+                return (T) copy;
+            }
+        }
+        T baseVal = (T) this.getBase(type);
+        if (baseVal == null) {
+            return null;
+        }
+        // copy-on-access: the base map is shared between many item stacks
+        T copy = Copyable.deepCopyOf(baseVal);
+        if (copy != baseVal) {
+            if (this.baseCopies == null) {
+                this.baseCopies = new HashMap<>(4);
+            }
+            this.baseCopies.put(type, copy);
+        }
+        return copy;
     }
 
-    @Override
-    public <T> void set(ComponentType<T> type, Optional<T> value) {
+    private @Nullable Object getBase(ComponentType<?> type) {
         Object baseVal = this.base.get(type);
         if (baseVal instanceof ComponentValueRef) {
             baseVal = ((ComponentValueRef<?>) baseVal).resolve(this.registries);
         }
+        return baseVal;
+    }
+
+    private void syncBaseCopies() {
+        if (this.baseCopies == null || this.baseCopies.isEmpty()) {
+            return;
+        }
+        Iterator<Map.Entry<ComponentType<?>, Object>> it = this.baseCopies.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<ComponentType<?>, Object> entry = it.next();
+            if (!Objects.equals(this.getBase(entry.getKey()), entry.getValue())) {
+                this.patches.put(entry.getKey(), Optional.of(entry.getValue()));
+                it.remove();
+            }
+        }
+    }
+
+    @Override
+    public <T> void set(ComponentType<T> type, Optional<T> value) {
+        if (this.baseCopies != null) {
+            this.baseCopies.remove(type);
+        }
+        Object baseVal = this.getBase(type);
 
         T newVal = value.orElse(null);
         if (Objects.equals(baseVal, newVal)) {
@@ -257,44 +299,31 @@ public class PatchableComponentMap implements IComponentMap {
     @Override
     public PatchableComponentMap withRegistries(IRegistryHolder registries) {
         if (this.registries != registries) {
+            this.syncBaseCopies();
             return new PatchableComponentMap(this.base, new HashMap<>(this.patches), registries, true);
         }
         return this;
     }
 
+    @Override
     public PatchableComponentMap copy() {
+        this.syncBaseCopies();
         return new PatchableComponentMap(this.base, new HashMap<>(this.patches), this.registries, true);
     }
 
     @SuppressWarnings("unchecked")
-    public PatchableComponentMap deepCopy(ClientVersion version) {
-        if (this.patches.isEmpty()) {
-            return new PatchableComponentMap(this.base, new HashMap<>(), this.registries, true);
-        }
-
-        Map<ComponentType<?>, Optional<?>> copiedPatches = new HashMap<>(this.patches.size());
-        Object buffer = UnpooledByteBufAllocationHelper.buffer();
-        try {
-            PacketWrapper<?> wrapper = PacketWrapper.createDummyWrapper(version);
-            wrapper.buffer = buffer;
-            wrapper.setRegistryHolder(this.registries);
-
-            for (Map.Entry<ComponentType<?>, Optional<?>> patch : this.patches.entrySet()) {
-                Optional<?> value = patch.getValue();
-                if (!value.isPresent()) {
-                    copiedPatches.put(patch.getKey(), value); // empty optionals are immutable
-                    continue;
-                }
-
-                ComponentType<Object> type = (ComponentType<Object>) patch.getKey();
-                ByteBufHelper.clear(buffer);
-                type.write(wrapper, value.get());
-                Object copiedValue = type.read(wrapper);
-                // a null result means this type has no wire codec; keep sharing the value
-                copiedPatches.put(type, copiedValue != null ? Optional.of(copiedValue) : value);
+    @Override
+    public PatchableComponentMap deepCopy() {
+        this.syncBaseCopies();
+        Map<ComponentType<?>, Optional<?>> copiedPatches = new HashMap<>(Math.max(this.patches.size(), 1));
+        for (Map.Entry<ComponentType<?>, Optional<?>> patch : this.patches.entrySet()) {
+            Optional<?> value = patch.getValue();
+            if (!value.isPresent()) {
+                copiedPatches.put(patch.getKey(), value); // empty optionals are immutable
+                continue;
             }
-        } finally {
-            ByteBufHelper.release(buffer);
+            ComponentType<Object> type = (ComponentType<Object>) patch.getKey();
+            copiedPatches.put(type, Optional.of(Copyable.deepCopyOf(value.get())));
         }
         return new PatchableComponentMap(this.base, copiedPatches, this.registries, true);
     }
@@ -306,6 +335,7 @@ public class PatchableComponentMap implements IComponentMap {
 
     @Deprecated
     public Map<ComponentType<?>, Optional<?>> getPatches() {
+        this.syncBaseCopies();
         return this.patches;
     }
 
@@ -315,16 +345,16 @@ public class PatchableComponentMap implements IComponentMap {
         if (!(obj instanceof PatchableComponentMap)) return false;
         PatchableComponentMap that = (PatchableComponentMap) obj;
         if (!this.base.equals(that.base)) return false;
-        return this.patches.equals(that.patches);
+        return this.getPatches().equals(that.getPatches());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(this.base, this.patches);
+        return Objects.hash(this.base, this.getPatches());
     }
 
     @Override
     public String toString() {
-        return "PatchableComponentMap{base=" + this.base + ", patches=" + this.patches + '}';
+        return "PatchableComponentMap{base=" + this.base + ", patches=" + this.getPatches() + '}';
     }
 }

@@ -22,13 +22,16 @@ import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.mapper.MappedEntitySet;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class ItemTool {
+public class ItemTool implements Copyable<ItemTool> {
 
     private List<Rule> rules;
     private float defaultMiningSpeed;
@@ -109,6 +112,17 @@ public class ItemTool {
     }
 
     @Override
+    public @NotNull ItemTool copy() {
+        return new ItemTool(new ArrayList<>(this.rules), this.defaultMiningSpeed, this.damagePerBlock, this.canDestroyBlocksInCreative);
+    }
+
+    @Override
+    public @NotNull ItemTool deepCopy() {
+        final List<Rule> ruleCopy = Copyable.deepCopyAll(this.rules);
+        return new ItemTool(ruleCopy, this.defaultMiningSpeed, this.damagePerBlock, this.canDestroyBlocksInCreative);
+    }
+
+    @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
         if (!(obj instanceof ItemTool)) return false;
@@ -124,7 +138,7 @@ public class ItemTool {
         return Objects.hash(this.rules, this.defaultMiningSpeed, this.damagePerBlock, this.canDestroyBlocksInCreative);
     }
 
-    public static class Rule {
+    public static class Rule implements Copyable<Rule> {
 
         private MappedEntitySet<StateType.Mapped> blocks;
         private @Nullable Float speed;
@@ -175,6 +189,11 @@ public class ItemTool {
 
         public void setCorrectForDrops(@Nullable Boolean correctForDrops) {
             this.correctForDrops = correctForDrops;
+        }
+
+        @Override
+        public @NotNull Rule copy() {
+            return new Rule(this.blocks, this.speed, this.correctForDrops);
         }
 
         @Override

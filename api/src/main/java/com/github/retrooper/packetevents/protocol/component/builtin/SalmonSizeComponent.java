@@ -20,11 +20,13 @@ package com.github.retrooper.packetevents.protocol.component.builtin;
 
 import com.github.retrooper.packetevents.protocol.entity.salmon.SalmonVariant;
 import com.github.retrooper.packetevents.protocol.entity.salmon.SalmonVariants;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
-public class SalmonSizeComponent {
+public class SalmonSizeComponent implements Copyable<SalmonSizeComponent> {
 
     private SalmonVariant variant;
 
@@ -47,6 +49,11 @@ public class SalmonSizeComponent {
 
     public void setVariant(SalmonVariant variant) {
         this.variant = variant;
+    }
+
+    @Override
+    public @NotNull SalmonSizeComponent copy() {
+        return new SalmonSizeComponent(this.variant);
     }
 
     @Override

@@ -23,11 +23,13 @@ import com.github.retrooper.packetevents.protocol.nbt.NBTLong;
 import com.github.retrooper.packetevents.protocol.nbt.NBTNumber;
 import com.github.retrooper.packetevents.protocol.nbt.NBTString;
 import com.github.retrooper.packetevents.resources.ResourceLocation;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
-public class ItemContainerLoot {
+public class ItemContainerLoot implements Copyable<ItemContainerLoot> {
 
     private ResourceLocation lootTable;
     private long seed;
@@ -68,6 +70,11 @@ public class ItemContainerLoot {
 
     public void setSeed(long seed) {
         this.seed = seed;
+    }
+
+    @Override
+    public @NotNull ItemContainerLoot copy() {
+        return new ItemContainerLoot(this.lootTable, this.seed);
     }
 
     @Override

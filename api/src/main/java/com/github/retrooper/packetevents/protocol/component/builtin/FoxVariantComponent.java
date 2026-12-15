@@ -20,11 +20,13 @@ package com.github.retrooper.packetevents.protocol.component.builtin;
 
 import com.github.retrooper.packetevents.protocol.entity.fox.FoxVariant;
 import com.github.retrooper.packetevents.protocol.entity.fox.FoxVariants;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
-public class FoxVariantComponent {
+public class FoxVariantComponent implements Copyable<FoxVariantComponent> {
 
     private FoxVariant variant;
 
@@ -47,6 +49,11 @@ public class FoxVariantComponent {
 
     public void setVariant(FoxVariant variant) {
         this.variant = variant;
+    }
+
+    @Override
+    public @NotNull FoxVariantComponent copy() {
+        return new FoxVariantComponent(this.variant);
     }
 
     @Override

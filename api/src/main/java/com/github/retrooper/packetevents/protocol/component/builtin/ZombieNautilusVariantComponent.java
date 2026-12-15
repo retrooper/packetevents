@@ -22,14 +22,16 @@ import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.entity.nautilus.ZombieNautilusVariant;
 import com.github.retrooper.packetevents.protocol.entity.nautilus.ZombieNautilusVariants;
 import com.github.retrooper.packetevents.protocol.mapper.MaybeMappedEntity;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
 /**
  * @versions 1.21.11+
  */
-public class ZombieNautilusVariantComponent {
+public class ZombieNautilusVariantComponent implements Copyable<ZombieNautilusVariantComponent> {
 
     private MaybeMappedEntity<ZombieNautilusVariant> variant;
 
@@ -67,6 +69,11 @@ public class ZombieNautilusVariantComponent {
 
     public void setVariant(MaybeMappedEntity<ZombieNautilusVariant> variant) {
         this.variant = variant;
+    }
+
+    @Override
+    public @NotNull ZombieNautilusVariantComponent copy() {
+        return new ZombieNautilusVariantComponent(this.variant);
     }
 
     @Override

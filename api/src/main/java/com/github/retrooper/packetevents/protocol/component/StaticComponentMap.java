@@ -22,6 +22,7 @@ import com.github.retrooper.packetevents.protocol.component.builtin.item.ItemAtt
 import com.github.retrooper.packetevents.protocol.component.builtin.item.ItemEnchantments;
 import com.github.retrooper.packetevents.protocol.component.builtin.item.ItemLore;
 import com.github.retrooper.packetevents.protocol.component.builtin.item.ItemRarity;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.util.mappings.GlobalRegistryHolder;
 import com.github.retrooper.packetevents.util.mappings.IRegistryHolder;
 import org.jetbrains.annotations.ApiStatus;
@@ -85,9 +86,26 @@ public final class StaticComponentMap implements IComponentMap {
         return !this.empty && this.delegate.containsKey(type);
     }
 
-    @SuppressWarnings("unchecked")
+    /**
+     * Returns a copy of the value of the given component type, see {@link Copyable#deepCopyOf(Object)}.
+     * <p>
+     * Static component maps are shared, e.g. as the default components of an item type, so mutable
+     * values are copied to prevent modifying the shared value. Changes to the returned value
+     * are not reflected in this map.
+     */
     @Override
     public <T> @Nullable T get(ComponentType<T> type) {
+        T value = this.getShared(type);
+        return value != null ? Copyable.deepCopyOf(value) : null;
+    }
+
+    /**
+     * Returns the value of the given component type as stored in this map, without copying it.
+     * The returned value must not be modified.
+     */
+    @ApiStatus.Internal
+    @SuppressWarnings("unchecked")
+    public <T> @Nullable T getShared(ComponentType<T> type) {
         Object v = this.delegate.get(type);
         if (v instanceof ComponentValueRef) {
             v = ((ComponentValueRef<?>) v).resolve(this.registries);

@@ -20,12 +20,15 @@ package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
 import com.github.retrooper.packetevents.protocol.potion.PotionType;
 import com.github.retrooper.packetevents.protocol.potion.PotionTypes;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class SuspiciousStewEffects {
+public class SuspiciousStewEffects implements Copyable<SuspiciousStewEffects> {
 
     private List<EffectEntry> effects;
 
@@ -55,6 +58,17 @@ public class SuspiciousStewEffects {
     }
 
     @Override
+    public @NotNull SuspiciousStewEffects copy() {
+        return new SuspiciousStewEffects(new ArrayList<>(this.effects));
+    }
+
+    @Override
+    public @NotNull SuspiciousStewEffects deepCopy() {
+        final List<EffectEntry> copy = Copyable.deepCopyAll(this.effects);
+        return new SuspiciousStewEffects(copy);
+    }
+
+    @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
         if (!(obj instanceof SuspiciousStewEffects)) return false;
@@ -67,7 +81,7 @@ public class SuspiciousStewEffects {
         return Objects.hashCode(this.effects);
     }
 
-    public static class EffectEntry {
+    public static class EffectEntry implements Copyable<EffectEntry> {
 
         private PotionType type;
         private int duration;
@@ -102,6 +116,11 @@ public class SuspiciousStewEffects {
 
         public void setDuration(int duration) {
             this.duration = duration;
+        }
+
+        @Override
+        public @NotNull EffectEntry copy() {
+            return new EffectEntry(this.type, this.duration);
         }
 
         @Override

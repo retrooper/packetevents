@@ -21,6 +21,7 @@ package com.github.retrooper.packetevents.protocol.item;
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.protocol.component.ComponentType;
 import com.github.retrooper.packetevents.protocol.component.PatchableComponentMap;
+import com.github.retrooper.packetevents.protocol.component.StaticComponentMap;
 import com.github.retrooper.packetevents.protocol.component.builtin.item.ItemEnchantments;
 import com.github.retrooper.packetevents.protocol.item.enchantment.Enchantment;
 import com.github.retrooper.packetevents.protocol.item.enchantment.type.EnchantmentType;
@@ -38,6 +39,7 @@ import com.github.retrooper.packetevents.protocol.nbt.NBTType;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.player.User;
 import com.github.retrooper.packetevents.resources.ResourceLocation;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.util.MathUtil;
 import com.github.retrooper.packetevents.util.mappings.GlobalRegistryHolder;
 import com.github.retrooper.packetevents.util.mappings.IRegistryHolder;
@@ -62,7 +64,7 @@ import static com.github.retrooper.packetevents.protocol.component.ComponentType
 import static com.github.retrooper.packetevents.protocol.component.ComponentTypes.UNBREAKABLE_MODERN;
 
 @NullMarked
-public class ItemStack {
+public class ItemStack implements Copyable<ItemStack> {
 
     public static final ItemStack EMPTY = ItemStack.builder().nbt(new NBTCompound()).build();
 
@@ -265,6 +267,7 @@ public class ItemStack {
         return itemstack;
     }
 
+    @Override
     public ItemStack copy() {
         if (this.isEmpty()) {
             return EMPTY;
@@ -277,6 +280,7 @@ public class ItemStack {
         );
     }
 
+    @Override
     public ItemStack deepCopy() {
         if (this.isEmpty()) {
             return EMPTY;
@@ -284,7 +288,7 @@ public class ItemStack {
         return new ItemStack(
                 this.type, this.amount,
                 this.nbt == null ? null : this.nbt.copy(),
-                this.components == null ? null : this.components.deepCopy(this.version),
+                this.components == null ? null : this.components.deepCopy(),
                 this.legacyData, this.version, this.registryHolder
         );
     }
@@ -299,17 +303,26 @@ public class ItemStack {
     }
 
     public <T> T getComponentOr(ComponentType<T> type, T otherValue) {
-        if (this.hasComponentPatches()) {
-            return this.getComponents().getOr(type, otherValue);
-        }
-        return this.getType().getComponents(this.version).getOr(type, otherValue);
+        T value = this.getComponentValue(type);
+        return value != null ? value : otherValue;
     }
 
     public <T> Optional<T> getComponent(ComponentType<T> type) {
-        if (this.hasComponentPatches()) {
-            return this.getComponents().getOptional(type);
+        return Optional.ofNullable(this.getComponentValue(type));
+    }
+
+    private <T> @Nullable T getComponentValue(ComponentType<T> type) {
+        if (this.components != null) {
+            // the patchable map copies mutable default values on first access
+            return this.components.get(type);
         }
-        return this.getType().getComponents(this.version).getOptional(type);
+        StaticComponentMap defaults = this.getType().getComponents(this.version);
+        T value = defaults.getShared(type);
+        if (value instanceof Copyable) {
+            // hand out a copy owned by this stack, so mutating it doesn't change the item type's defaults
+            return this.getComponents().get(type);
+        }
+        return value;
     }
 
     public <T> void setComponent(ComponentType<T> type, T value) {

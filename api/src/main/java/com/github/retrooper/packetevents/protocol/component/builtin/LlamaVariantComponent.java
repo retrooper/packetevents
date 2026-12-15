@@ -20,11 +20,13 @@ package com.github.retrooper.packetevents.protocol.component.builtin;
 
 import com.github.retrooper.packetevents.protocol.entity.llama.LlamaVariant;
 import com.github.retrooper.packetevents.protocol.entity.llama.LlamaVariants;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
-public class LlamaVariantComponent {
+public class LlamaVariantComponent implements Copyable<LlamaVariantComponent> {
 
     private LlamaVariant variant;
 
@@ -47,6 +49,11 @@ public class LlamaVariantComponent {
 
     public void setVariant(LlamaVariant variant) {
         this.variant = variant;
+    }
+
+    @Override
+    public @NotNull LlamaVariantComponent copy() {
+        return new LlamaVariantComponent(this.variant);
     }
 
     @Override

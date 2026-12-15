@@ -21,12 +21,15 @@ package com.github.retrooper.packetevents.protocol.component.builtin.item;
 import com.github.retrooper.packetevents.protocol.color.DyeColor;
 import com.github.retrooper.packetevents.protocol.item.banner.BannerPattern;
 import com.github.retrooper.packetevents.protocol.item.banner.BannerPatterns;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class BannerLayers {
+public class BannerLayers implements Copyable<BannerLayers> {
 
     private List<Layer> layers;
 
@@ -56,6 +59,17 @@ public class BannerLayers {
     }
 
     @Override
+    public @NotNull BannerLayers copy() {
+        return new BannerLayers(new ArrayList<>(this.layers));
+    }
+
+    @Override
+    public @NotNull BannerLayers deepCopy() {
+        final List<Layer> layersCopy = Copyable.deepCopyAll(this.layers);
+        return new BannerLayers(layersCopy);
+    }
+
+    @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
         if (!(obj instanceof BannerLayers)) return false;
@@ -68,7 +82,7 @@ public class BannerLayers {
         return Objects.hashCode(this.layers);
     }
 
-    public static class Layer {
+    public static class Layer implements Copyable<Layer> {
 
         private BannerPattern pattern;
         private DyeColor color;
@@ -104,6 +118,11 @@ public class BannerLayers {
 
         public void setColor(DyeColor color) {
             this.color = color;
+        }
+
+        @Override
+        public @NotNull Layer copy() {
+            return new Layer(this.pattern, this.color);
         }
 
         @Override

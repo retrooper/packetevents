@@ -18,7 +18,9 @@
 
 package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.Objects;
@@ -27,7 +29,7 @@ import java.util.Objects;
  * @versions 1.21.11+
  */
 @NullMarked
-public class ItemAttackRange {
+public class ItemAttackRange implements Copyable<ItemAttackRange> {
 
     private float minRange;
     private float maxRange;
@@ -114,6 +116,11 @@ public class ItemAttackRange {
 
     public void setMobFactor(float mobFactor) {
         this.mobFactor = mobFactor;
+    }
+
+    @Override
+    public @NotNull ItemAttackRange copy() {
+        return new ItemAttackRange(this.minRange, this.maxRange, this.minCreativeRange, this.maxCreativeRange, this.hitboxMargin, this.mobFactor);
     }
 
     @Override

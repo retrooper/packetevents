@@ -19,6 +19,7 @@
 package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
 import com.github.retrooper.packetevents.protocol.sound.Sound;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
@@ -29,7 +30,7 @@ import java.util.Objects;
  * @versions 1.21.11+
  */
 @NullMarked
-public class ItemKineticWeapon {
+public class ItemKineticWeapon implements Copyable<ItemKineticWeapon> {
 
     private int contactCooldownTicks;
     private int delayTicks;
@@ -156,6 +157,22 @@ public class ItemKineticWeapon {
     }
 
     @Override
+    public ItemKineticWeapon copy() {
+        return new ItemKineticWeapon(this.contactCooldownTicks, this.delayTicks, this.dismountConditions,
+                this.knockbackConditions, this.damageConditions, this.forwardMovement,
+                this.damageMultiplier, this.sound, this.hitSound);
+    }
+
+    @Override
+    public ItemKineticWeapon deepCopy() {
+        return new ItemKineticWeapon(this.contactCooldownTicks, this.delayTicks,
+                this.dismountConditions != null ? this.dismountConditions.copy() : null,
+                this.knockbackConditions != null ? this.knockbackConditions.copy() : null,
+                this.damageConditions != null ? this.damageConditions.copy() : null,
+                this.forwardMovement, this.damageMultiplier, this.sound, this.hitSound);
+    }
+
+    @Override
     public boolean equals(Object obj) {
         if (obj == null || getClass() != obj.getClass()) return false;
         ItemKineticWeapon that = (ItemKineticWeapon) obj;
@@ -177,7 +194,7 @@ public class ItemKineticWeapon {
                 this.damageMultiplier, this.sound, this.hitSound);
     }
 
-    public static class Condition {
+    public static class Condition implements Copyable<Condition> {
 
         private int maxDurationTicks;
         private float minSpeed;
@@ -224,6 +241,11 @@ public class ItemKineticWeapon {
 
         public void setMinRelativeSpeed(float minRelativeSpeed) {
             this.minRelativeSpeed = minRelativeSpeed;
+        }
+
+        @Override
+        public Condition copy() {
+            return new Condition(this.maxDurationTicks, this.minSpeed, this.minRelativeSpeed);
         }
 
         @Override

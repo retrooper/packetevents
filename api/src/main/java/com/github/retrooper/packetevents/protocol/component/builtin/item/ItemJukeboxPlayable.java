@@ -24,13 +24,15 @@ import com.github.retrooper.packetevents.protocol.item.jukebox.JukeboxSong;
 import com.github.retrooper.packetevents.protocol.item.jukebox.JukeboxSongs;
 import com.github.retrooper.packetevents.protocol.mapper.MaybeMappedEntity;
 import com.github.retrooper.packetevents.resources.ResourceLocation;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
-public class ItemJukeboxPlayable {
+public class ItemJukeboxPlayable implements Copyable<ItemJukeboxPlayable> {
 
     private MaybeMappedEntity<IJukeboxSong> song;
     /**
@@ -169,6 +171,11 @@ public class ItemJukeboxPlayable {
     @ApiStatus.Obsolete
     public void setShowInTooltip(boolean showInTooltip) {
         this.showInTooltip = showInTooltip;
+    }
+
+    @Override
+    public @NotNull ItemJukeboxPlayable copy() {
+        return new ItemJukeboxPlayable(this.song, this.showInTooltip);
     }
 
     @Override
