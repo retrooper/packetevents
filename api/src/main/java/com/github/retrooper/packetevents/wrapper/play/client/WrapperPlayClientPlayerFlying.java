@@ -34,6 +34,7 @@ public class WrapperPlayClientPlayerFlying extends PacketWrapper<WrapperPlayClie
     private boolean rotationChanged;
     private Location location;
     private byte flags;
+    private boolean rawFlags;
 
     public WrapperPlayClientPlayerFlying(PacketReceiveEvent event) {
         super(event, false);
@@ -55,6 +56,7 @@ public class WrapperPlayClientPlayerFlying extends PacketWrapper<WrapperPlayClie
         this.positionChanged = positionChanged;
         this.rotationChanged = rotationChanged;
         this.flags = (byte) ((onGround ? ON_GROUND_FLAG : 0) | (horizontalCollision ? HORIZONTAL_COLLISION_FLAG : 0));
+        this.rawFlags = false;
         this.location = location;
     }
 
@@ -86,6 +88,7 @@ public class WrapperPlayClientPlayerFlying extends PacketWrapper<WrapperPlayClie
         }
         location = new Location(position, yaw, pitch);
         this.flags = this.readByte();
+        this.rawFlags = true;
     }
 
     @Override
@@ -103,7 +106,11 @@ public class WrapperPlayClientPlayerFlying extends PacketWrapper<WrapperPlayClie
             writeFloat(location.getYaw());
             writeFloat(location.getPitch());
         }
-        writeByte(this.flags);
+        if (this.rawFlags || this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
+            writeByte(this.flags);
+        } else {
+            writeBoolean(getFlag(ON_GROUND_FLAG));
+        }
     }
 
     @Override
@@ -112,6 +119,7 @@ public class WrapperPlayClientPlayerFlying extends PacketWrapper<WrapperPlayClie
         rotationChanged = wrapper.rotationChanged;
         location = wrapper.location;
         flags = wrapper.flags;
+        rawFlags = wrapper.rawFlags;
     }
 
     public Location getLocation() {
@@ -139,7 +147,7 @@ public class WrapperPlayClientPlayerFlying extends PacketWrapper<WrapperPlayClie
     }
 
     public boolean isOnGround() {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
+        if (!this.rawFlags || this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
             return getFlag(ON_GROUND_FLAG);
         } else {
             return flags != 0;
@@ -147,7 +155,7 @@ public class WrapperPlayClientPlayerFlying extends PacketWrapper<WrapperPlayClie
     }
 
     public void setOnGround(boolean onGround) {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
+        if (!this.rawFlags || this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
             setFlag(ON_GROUND_FLAG, onGround);
         } else {
             flags = (byte) (onGround ? 1 : 0);
@@ -159,17 +167,21 @@ public class WrapperPlayClientPlayerFlying extends PacketWrapper<WrapperPlayClie
     }
 
     public void setHorizontalCollision(boolean horizontalCollision) {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
+        if (!this.rawFlags || this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_21_2)) {
             setFlag(HORIZONTAL_COLLISION_FLAG, horizontalCollision);
         }
     }
 
     public byte getFlags() {
+        if (!this.rawFlags && this.serverVersion.isOlderThan(ServerVersion.V_1_21_2)) {
+            return getFlag(ON_GROUND_FLAG) ? ON_GROUND_FLAG : 0;
+        }
         return flags;
     }
 
     public void setFlags(byte flags) {
         this.flags = flags;
+        this.rawFlags = true;
     }
 
     private boolean getFlag(byte mask) {
