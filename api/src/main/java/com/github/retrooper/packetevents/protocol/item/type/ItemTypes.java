@@ -2796,6 +2796,7 @@ public final class ItemTypes {
     }
 
     static {
+        REGISTRY.unloadMappings();
         // all versions where base components were changed TODO UPDATE
         ClientVersion[] versions = new ClientVersion[]{
                 ClientVersion.V_1_20_5, ClientVersion.V_1_21, ClientVersion.V_1_21_2,
@@ -2916,9 +2917,5 @@ public final class ItemTypes {
             placedType = type;
             return this;
         }
-    }
-
-    static {
-        REGISTRY.unloadMappings();
     }
 }
