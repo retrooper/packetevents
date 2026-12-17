@@ -42,7 +42,7 @@ public interface ComponentValueRef<T> {
             try {
                 PacketWrapper<?> wrapper = PacketWrapper.createUniversalPacketWrapper(byteBuf, serverVersion);
                 wrapper.setRegistryHolder(registries);
-                return type.read(wrapper);
+                return wrapper.readComponentValue(type);
             } finally {
                 ByteBufHelper.release(byteBuf);
             }

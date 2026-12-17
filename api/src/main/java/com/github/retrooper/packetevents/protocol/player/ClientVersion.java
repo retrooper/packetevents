@@ -125,13 +125,14 @@ public enum ClientVersion {
     V_26_2(776),
     V_26_3(777),
     V_26_4(778),
+    V_26_4_1(779),
     //TODO UPDATE Add new protocol version field
 
     @Deprecated
     LOWER_THAN_SUPPORTED_VERSIONS(V_1_7_2.protocolVersion - 1, true),
     //TODO UPDATE Update HIGHER_THAN_SUPPORTED_VERSIONS field
     @Deprecated
-    HIGHER_THAN_SUPPORTED_VERSIONS(V_26_4.protocolVersion + 1, true),
+    HIGHER_THAN_SUPPORTED_VERSIONS(V_26_4_1.protocolVersion + 1, true),
 
     UNKNOWN(-1, true);
 

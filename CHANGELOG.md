@@ -1,3 +1,56 @@
+!!!!! v2.15.1
+
+# PacketEvents 2.15.1 is finally out! 🎉
+
+This patch release includes several fixes for pre-via packet handling,
+and a number of wrapper and legacy version security-related fixes,
+as well as some minor fixes to 26.4 support.
+
+Recent donors: **@PebbleHost**\
+If you intend on donating and do not wish to be mentioned, please add such a note on your donation.
+
+# Announcement 📢
+
+Visit our website: https://packetevents.com/ \
+Documentation: https://docs.packetevents.com/ \
+Javadoc: https://javadocs.packetevents.com/
+
+Thanks to all contributors who helped make this release possible:
+- @AbhigyaKrishna
+- @Beaness
+- @booky10
+- @danielmillar
+- @HEBEI77
+- @hinoobers
+- @lolo45654
+- @marioded
+- @re-ovo
+- @retrooper
+- @ytnoos
+
+## What's Changed
+
+* Refactor & optimize 1.8 chunk reading/writing ([#1567](https://github.com/retrooper/packetevents/pull/1567))
+* Fix PreVia handler state synchronisation and packet loss during relocation ([#1662](https://github.com/retrooper/packetevents/pull/1662))
+* Fix compression handling with ViaVersion < 1.20.5 ([`65d114b`](https://github.com/retrooper/packetevents/commit/65d114b8cfb85a1cc5cbe1e3497e0533d53f94df))
+* Use server version for decoding pre-via FALLBACK packets ([`94b5ac5`](https://github.com/retrooper/packetevents/commit/94b5ac5035bf41bfa992d992903de2ded7ba7411))
+* Fix footstep particle type mapping in legacy version ([#1597](https://github.com/retrooper/packetevents/pull/1597))
+* Fix SPAWN_POSITION id in 1.16/1.16.1 ([#1664](https://github.com/retrooper/packetevents/pull/1664))
+* Correct our use of Math.floor for WrapperPlayServerExplosion on Minecraft 1.14.1 ([#1661](https://github.com/retrooper/packetevents/pull/1661))
+* Fix off-by-one bounds check in IdTable#lookup ([#1658](https://github.com/retrooper/packetevents/pull/1658))
+* Fix biome palette resolution ([`5c462d6`](https://github.com/retrooper/packetevents/commit/5c462d689eb60d81c8ed3a055e9875701de80ae9))
+* Fix vec3 + vec2 command argument types for 26.4 ([`835a105`](https://github.com/retrooper/packetevents/commit/835a105336b5af41faac178f396ba8657ad02f0e))
+* Fix component depth tracking ([`d3a7ff9`](https://github.com/retrooper/packetevents/commit/d3a7ff9afa9d53ae8e6cef1ae55802b8bc123810))
+* Fix wrapper issues ([`d16731c`](https://github.com/retrooper/packetevents/commit/d16731cbb9c5769c33a010ce34ee6e7ce233d9d8))
+* Write jigsaw target and joint type defaults when null ([#1655](https://github.com/retrooper/packetevents/pull/1655))
+* Write zeroed pack id on resource pack status when null ([#1654](https://github.com/retrooper/packetevents/pull/1654))
+* Guard edit book pages and signing fields on write ([#1656](https://github.com/retrooper/packetevents/pull/1656))
+* Gate deprecated recipe setter at 1.13 to 1.21.1 like write ([#1657](https://github.com/retrooper/packetevents/pull/1657))
+* Bump dependencies to 26.4 release ([`2105dbe`](https://github.com/retrooper/packetevents/commit/2105dbe9d8f07cd2badaca56a39ba46a663f5497))
+* Deprecate MojangAPIUtil ([`23ab395`](https://github.com/retrooper/packetevents/commit/23ab395a96ada7e5d2099b74e00dbf9d93dfb269))
+
+**View Full Changelog**: [`v2.15.0...v2.15.1`](https://github.com/retrooper/packetevents/compare/v2.15.0...v2.15.1)
+
 !!!!! v2.15.0
 
 # PacketEvents 2.15.0 is finally out! 🎉
