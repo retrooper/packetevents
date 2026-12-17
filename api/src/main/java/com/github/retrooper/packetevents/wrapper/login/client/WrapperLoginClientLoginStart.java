@@ -58,8 +58,8 @@ public class WrapperLoginClientLoginStart extends PacketWrapper<WrapperLoginClie
     public void read() {
         this.username = readString(16);
         if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19)) {
-            if (serverVersion.isOlderThanOrEquals(ServerVersion.V_1_19_3)) {
-                //Removed in 1.19.4
+            if (serverVersion.isOlderThanOrEquals(ServerVersion.V_1_19_2)) {
+                //Removed in 1.19.3
                 this.signatureData = readOptional(PacketWrapper::readSignatureData);
             }
            
@@ -75,8 +75,8 @@ public class WrapperLoginClientLoginStart extends PacketWrapper<WrapperLoginClie
     public void write() {
         writeString(username, 16);
         if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19)) {
-            if (serverVersion.isOlderThanOrEquals(ServerVersion.V_1_19_3)) {
-                //Removed in 1.19.4
+            if (serverVersion.isOlderThanOrEquals(ServerVersion.V_1_19_2)) {
+                //Removed in 1.19.3
                 writeOptional(signatureData, PacketWrapper::writeSignatureData);
             }
            
