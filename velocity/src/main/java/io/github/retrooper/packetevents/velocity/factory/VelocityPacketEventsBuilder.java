@@ -80,17 +80,17 @@ public class VelocityPacketEventsBuilder {
 
     private static final class ServerManagerImpl extends ServerManagerAbstract {
 
-        private static final Field connectionInFlight, registeredServer;
+        private static final Field CONNECTION_IN_FLIGHT, REGISTERED_SERVER;
         private ServerVersion version;
 
         static {
             try {
                 Class<?> playerClass = Class.forName("com.velocitypowered.proxy.connection.client.ConnectedPlayer");
-                connectionInFlight = playerClass.getDeclaredField("connectionInFlight");
-                connectionInFlight.setAccessible(true);
+                CONNECTION_IN_FLIGHT = playerClass.getDeclaredField("connectionInFlight");
+                CONNECTION_IN_FLIGHT.setAccessible(true);
                 Class<?> serverConnectionClass = Class.forName("com.velocitypowered.proxy.connection.backend.VelocityServerConnection");
-                registeredServer = serverConnectionClass.getDeclaredField("registeredServer");
-                registeredServer.setAccessible(true);
+                REGISTERED_SERVER = serverConnectionClass.getDeclaredField("registeredServer");
+                REGISTERED_SERVER.setAccessible(true);
             } catch (ReflectiveOperationException exception) {
                 throw new RuntimeException("Error while resolving methods for getting player server connection");
             }
@@ -130,8 +130,8 @@ public class VelocityPacketEventsBuilder {
                 return server;
             }
             try {
-                Object connection = connectionInFlight.get(player);
-                return connection != null ? registeredServer.get(connection) : null;
+                Object connection = CONNECTION_IN_FLIGHT.get(player);
+                return connection != null ? REGISTERED_SERVER.get(connection) : null;
             } catch (IllegalAccessException exception) {
                 throw new RuntimeException(exception);
             }
