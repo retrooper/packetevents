@@ -180,7 +180,11 @@ public enum StateValue {
     /**
      * @versions 26.2+
      */
-    POTENT_SULFUR_STATE("potent_sulfur_state", PotentSulfurState.class, PotentSulfurState::valueOf)
+    POTENT_SULFUR_STATE("potent_sulfur_state", PotentSulfurState.class, PotentSulfurState::valueOf),
+    /**
+     * @versions 26.4+
+     */
+    PLAYLIST_MODE("playlist_mode", boolean.class, Boolean::parseBoolean),
     ;
 
     public static final Index<String, StateValue> NAME_INDEX = Index.create(

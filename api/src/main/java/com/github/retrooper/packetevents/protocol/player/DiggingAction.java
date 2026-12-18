@@ -53,6 +53,12 @@ public enum DiggingAction {
      */
     RELEASE_USE_ITEM,
     /**
+     * Mojang name: CANCEL_USE_ITEM
+     *
+     * @versions 26.4+
+     */
+    CANCEL_USE_ITEM,
+    /**
      * Mojang name: SWAP_ITEM_WITH_OFFHAND
      */
     SWAP_ITEM_WITH_OFFHAND,
@@ -67,13 +73,29 @@ public enum DiggingAction {
     private static final DiggingAction[] VALUES = values();
 
     public int getId(ServerVersion version) {
-        if (version.isNewerThanOrEquals(ServerVersion.V_26_3) || this == START_DIGGING) {
+        if (version.isNewerThanOrEquals(ServerVersion.V_26_4)) {
             return this.ordinal();
+        }
+        if (version.isNewerThanOrEquals(ServerVersion.V_26_3)) {
+            if (this == CANCEL_USE_ITEM) {
+                throw new IllegalStateException("CANCEL_USE_ITEM has no id before 26.4");
+            }
+            return this.ordinal() - (this.ordinal() > CANCEL_USE_ITEM.ordinal() ? 1 : 0);
         }
         if (this == CHANGE_DESTROY_DIRECTION) {
             throw new IllegalStateException("CHANGE_DESTROY_DIRECTION has no id before 26.3");
         }
-        return this.ordinal() - 1;
+        if (this == CANCEL_USE_ITEM) {
+            throw new IllegalStateException("CANCEL_USE_ITEM has no id before 26.4");
+        }
+        int id = this.ordinal();
+        if (this.ordinal() > CHANGE_DESTROY_DIRECTION.ordinal()) {
+            id--;
+        }
+        if (this.ordinal() > CANCEL_USE_ITEM.ordinal()) {
+            id--;
+        }
+        return id;
     }
 
     /**
@@ -85,10 +107,17 @@ public enum DiggingAction {
     }
 
     public static DiggingAction getById(ServerVersion version, int id) {
-        if (version.isNewerThanOrEquals(ServerVersion.V_26_3) || id <= 0) {
+        if (version.isNewerThanOrEquals(ServerVersion.V_26_4)) {
             return VALUES[id];
         }
-        return VALUES[id + 1];
+        if (version.isNewerThanOrEquals(ServerVersion.V_26_3)) {
+            return VALUES[id >= CANCEL_USE_ITEM.ordinal() ? id + 1 : id];
+        }
+        int index = id <= 0 ? id : id + 1;
+        if (index >= CANCEL_USE_ITEM.ordinal()) {
+            index++;
+        }
+        return VALUES[index];
     }
 
     /**

@@ -93,8 +93,10 @@ public final class PacketHandlerRelocation {
         }
 
         if (decoder != null && encoder != null) {
-            // recreate the handlers at the correct position, retaining their runtime state
-            encoder = new PacketEventsEncoder((PacketEventsEncoder) pipeline.remove(encoderName));
+            // properly transfer queued messages over to new encoder, instead of releasing
+            PacketEventsEncoder newEncoder = new PacketEventsEncoder(encoder);
+            pipeline.remove(encoderName);
+            encoder = newEncoder;
             decoder = new PacketEventsDecoder((PacketEventsDecoder) pipeline.remove(decoderName));
         } else {
             // partially injected or not injected yet - start over with a clean pair
@@ -104,8 +106,19 @@ public final class PacketHandlerRelocation {
             if (decoder != null) {
                 pipeline.remove(decoderName);
             }
-            encoder = new PacketEventsEncoder(user, state);
             decoder = new PacketEventsDecoder(user, state);
+            if (slot == Slot.PRE_VIA) {
+                // get initial encoder state from NORMAL encoder (if it already exists); may
+                // occur in edge-cases where pre-via listeners get injected after server startup
+                PacketEventsEncoder normalEncoder = (PacketEventsEncoder) pipeline.get(Slot.NORMAL.encoderName());
+                encoder = PacketEventsEncoder.forPreVia(user, normalEncoder);
+                PacketEventsDecoder normalDecoder = (PacketEventsDecoder) pipeline.get(Slot.NORMAL.decoderName());
+                if (normalDecoder != null) {
+                    decoder.player = normalDecoder.player;
+                }
+            } else {
+                encoder = new PacketEventsEncoder(user, state);
+            }
         }
 
         encoder.preVia = state;
@@ -120,9 +133,10 @@ public final class PacketHandlerRelocation {
                     .addBefore(decoderTarget, decoderName, decoder)
                     .addBefore(encoderTarget, encoderName, encoder);
         } catch (NoSuchElementException exception) {
+            encoder.releaseQueuedMessages(channel);
             throw new IllegalStateException("PacketEvents failed to add the " + slot
                     + " handlers to the netty pipeline. Pipeline handlers: "
-                    + ChannelHelper.pipelineHandlerNamesAsString(channel), exception);
+                    + ChannelHelper.pipelineHandlerNames(channel), exception);
         }
         if (PacketEvents.getAPI().getSettings().isDebugEnabled()) {
             PacketEvents.getAPI().getLogManager().debug(
@@ -149,11 +163,12 @@ public final class PacketHandlerRelocation {
     }
 
     public static void handleCompressionEnabledEvent(Channel channel, User user, Slot slot) {
-        inject(channel, user, slot);
-        if (slot == Slot.NORMAL && isPreViaActivated()) {
-            // ViaVersion repositions its own handlers while this event is being dispatched.
-            // Move our client-versioned handlers afterward, once Via's handlers are final.
-            scheduleInjection(channel, user, Slot.PRE_VIA);
+        if (slot != Slot.NORMAL) {
+            return;
+        }
+        inject(channel, user, Slot.NORMAL);
+        if (isPreViaActivated()) {
+            inject(channel, user, Slot.PRE_VIA);
         }
     }
 
@@ -266,21 +281,6 @@ public final class PacketHandlerRelocation {
             }
         }
         return found;
-    }
-
-    private static void scheduleInjection(Channel channel, User user, Slot slot) {
-        channel.eventLoop().execute(() -> {
-            if (!channel.isActive()) {
-                return;
-            }
-            try {
-                inject(channel, user, slot);
-            } catch (Exception exception) {
-                PacketEvents.getAPI().getLogManager().severe(
-                        "PacketEvents failed to relocate the " + slot + " handlers after compression was enabled.",
-                        exception);
-            }
-        });
     }
 
     private static boolean isPreViaActivated() {

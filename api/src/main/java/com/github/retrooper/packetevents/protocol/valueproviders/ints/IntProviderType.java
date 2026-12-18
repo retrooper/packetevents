@@ -30,7 +30,7 @@ import org.jspecify.annotations.NullMarked;
 @NullMarked
 public interface IntProviderType<T extends IntProvider> extends MappedEntity {
 
-    NbtCodec<IntProviderType<?>> CODEC = NbtCodecs.forRegistry(IntProviderTypes.getRegistry());
+    NbtCodec<IntProviderType<?>> CODEC = NbtCodecs.forRegistry(IntProviderTypes::getRegistry);
 
     NbtMapCodec<T> getCodec();
 }

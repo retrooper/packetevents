@@ -21,6 +21,7 @@ package com.github.retrooper.packetevents.protocol.particle.type;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
 import com.github.retrooper.packetevents.protocol.particle.data.ParticleBlockStateData;
+import com.github.retrooper.packetevents.protocol.particle.data.ParticleBubbleColumnUpData;
 import com.github.retrooper.packetevents.protocol.particle.data.ParticleColorData;
 import com.github.retrooper.packetevents.protocol.particle.data.ParticleData;
 import com.github.retrooper.packetevents.protocol.particle.data.ParticleDustColorTransitionData;
@@ -34,6 +35,7 @@ import com.github.retrooper.packetevents.protocol.particle.data.ParticleShriekDa
 import com.github.retrooper.packetevents.protocol.particle.data.ParticleSpellData;
 import com.github.retrooper.packetevents.protocol.particle.data.ParticleTrailData;
 import com.github.retrooper.packetevents.protocol.particle.data.ParticleVibrationData;
+import com.github.retrooper.packetevents.protocol.particle.data.ParticleWaterCurrentDownData;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.util.NbtCodec;
 import com.github.retrooper.packetevents.protocol.util.NbtCodecs;
@@ -106,6 +108,15 @@ public final class ParticleTypes {
             ParticleBlockStateData::read, ParticleBlockStateData::write,
             ParticleBlockStateData::decode, ParticleBlockStateData::encode);
     /**
+     * Removed with 1.13
+     *
+     * @versions -1.12.2
+     */
+    @ApiStatus.Obsolete
+    public static final ParticleType<ParticleBlockStateData> BLOCK_DUST = define("block_dust",
+            ParticleBlockStateData::read, ParticleBlockStateData::write,
+            ParticleBlockStateData::decode, ParticleBlockStateData::encode);
+    /**
      * Removed with 1.18
      */
     @ApiStatus.Obsolete
@@ -158,6 +169,13 @@ public final class ParticleTypes {
     public static final ParticleType<ParticleData> FIREWORK = define("firework");
     public static final ParticleType<ParticleData> FISHING = define("fishing");
     public static final ParticleType<ParticleData> FLAME = define("flame");
+    /**
+     * Removed with 1.13
+     *
+     * @versions -1.12.2
+     */
+    @ApiStatus.Obsolete
+    public static final ParticleType<ParticleData> FOOTSTEP = define("footstep");
     public static final ParticleType<ParticleData> SCULK_SOUL = define("sculk_soul");
     public static final ParticleType<ParticleSculkChargeData> SCULK_CHARGE = define("sculk_charge",
             ParticleSculkChargeData::read, ParticleSculkChargeData::write,
@@ -199,6 +217,20 @@ public final class ParticleTypes {
             ParticleVibrationData::decode, ParticleVibrationData::encode);
     public static final ParticleType<ParticleData> ITEM_SLIME = define("item_slime");
     public static final ParticleType<ParticleData> ITEM_SNOWBALL = define("item_snowball");
+    /**
+     * Removed with 1.13
+     *
+     * @versions -1.12.2
+     */
+    @ApiStatus.Obsolete
+    public static final ParticleType<ParticleData> ITEM_TAKE = define("item_take");
+    /**
+     * Removed with 1.13
+     *
+     * @versions -1.12.2
+     */
+    @ApiStatus.Obsolete
+    public static final ParticleType<ParticleData> SNOW_SHOVEL = define("snow_shovel");
     public static final ParticleType<ParticleData> LARGE_SMOKE = define("large_smoke");
     public static final ParticleType<ParticleData> LAVA = define("lava");
     public static final ParticleType<ParticleData> MYCELIUM = define("mycelium");
@@ -213,11 +245,22 @@ public final class ParticleTypes {
     public static final ParticleType<ParticleData> SWEEP_ATTACK = define("sweep_attack");
     public static final ParticleType<ParticleData> TOTEM_OF_UNDYING = define("totem_of_undying");
     public static final ParticleType<ParticleData> UNDERWATER = define("underwater");
+    /**
+     * Removed with 1.13
+     *
+     * @versions -1.12.2
+     */
+    @ApiStatus.Obsolete
+    public static final ParticleType<ParticleData> SUSPENDED_DEPTH = define("suspended_depth");
     public static final ParticleType<ParticleData> SPLASH = define("splash");
     public static final ParticleType<ParticleData> WITCH = define("witch");
     public static final ParticleType<ParticleData> BUBBLE_POP = define("bubble_pop");
-    public static final ParticleType<ParticleData> CURRENT_DOWN = define("current_down");
-    public static final ParticleType<ParticleData> BUBBLE_COLUMN_UP = define("bubble_column_up");
+    public static final ParticleType<ParticleWaterCurrentDownData> CURRENT_DOWN = define("current_down",
+            ParticleWaterCurrentDownData::read, ParticleWaterCurrentDownData::write,
+            ParticleWaterCurrentDownData::decode, ParticleWaterCurrentDownData::encode);
+    public static final ParticleType<ParticleBubbleColumnUpData> BUBBLE_COLUMN_UP = define("bubble_column_up",
+            ParticleBubbleColumnUpData::read, ParticleBubbleColumnUpData::write,
+            ParticleBubbleColumnUpData::decode, ParticleBubbleColumnUpData::encode);
     public static final ParticleType<ParticleData> NAUTILUS = define("nautilus");
     public static final ParticleType<ParticleData> DOLPHIN = define("dolphin");
     public static final ParticleType<ParticleData> CAMPFIRE_COSY_SMOKE = define("campfire_cosy_smoke");
@@ -370,6 +413,11 @@ public final class ParticleTypes {
      * @versions 26.3+
      */
     public static final ParticleType<ParticleData> YELLOW_POPLAR_LEAVES = define("yellow_poplar_leaves");
+
+    /**
+     * @versions 26.4+
+     */
+    public static final ParticleType<ParticleData> FREEZING = define("freezing");
 
     /**
      * Returns an immutable view of the particle types.

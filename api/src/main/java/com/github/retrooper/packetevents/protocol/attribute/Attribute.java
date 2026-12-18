@@ -28,7 +28,7 @@ import com.github.retrooper.packetevents.util.MathUtil;
 
 public interface Attribute extends MappedEntity {
 
-    NbtCodec<Attribute> CODEC = NbtCodecs.forRegistry(Attributes.getRegistry());
+    NbtCodec<Attribute> CODEC = NbtCodecs.forRegistry(Attributes::getRegistry);
 
     @Override
     default ResourceLocation getName() {

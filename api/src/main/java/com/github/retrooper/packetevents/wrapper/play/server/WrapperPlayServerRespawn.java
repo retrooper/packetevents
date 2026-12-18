@@ -32,6 +32,7 @@ import com.github.retrooper.packetevents.protocol.world.dimension.DimensionTypes
 import com.github.retrooper.packetevents.resources.ResourceLocation;
 import com.github.retrooper.packetevents.util.mappings.IRegistry;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -49,9 +50,15 @@ public class WrapperPlayServerRespawn extends PacketWrapper<WrapperPlayServerRes
     private DimensionTypeRef dimensionTypeRef;
     private Optional<String> worldName;
     private Difficulty difficulty;
+    /**
+     * @versions -26.3
+     */
     private long hashedSeed;
     private GameMode gameMode;
     private @Nullable GameMode previousGameMode;
+    /**
+     * @versions -26.3
+     */
     private boolean worldDebug;
     private boolean worldFlat;
     private byte keptData;
@@ -168,7 +175,9 @@ public class WrapperPlayServerRespawn extends PacketWrapper<WrapperPlayServerRes
         this.dimensionTypeRef = DimensionTypeRef.read(this);
         if (v1_16_0) {
             worldName = Optional.of(readString());
-            hashedSeed = readLong();
+            if (this.serverVersion.isOlderThan(ServerVersion.V_26_4)) {
+                hashedSeed = readLong();
+            }
             if (v1_20_2) {
                 gameMode = readGameMode();
             } else {
@@ -180,7 +189,9 @@ public class WrapperPlayServerRespawn extends PacketWrapper<WrapperPlayServerRes
             } else {
                 this.previousGameMode = this.readGameMode();
             }
-            worldDebug = readBoolean();
+            if (this.serverVersion.isOlderThan(ServerVersion.V_26_4)) {
+                worldDebug = readBoolean();
+            }
             worldFlat = readBoolean();
             if (v1_19_3) {
                 if (!v1_20_2) {
@@ -230,14 +241,18 @@ public class WrapperPlayServerRespawn extends PacketWrapper<WrapperPlayServerRes
         DimensionTypeRef.write(this, this.dimensionTypeRef);
         if (v1_16_0) {
             writeString(worldName.orElse(""));
-            writeLong(hashedSeed);
+            if (this.serverVersion.isOlderThan(ServerVersion.V_26_4)) {
+                writeLong(hashedSeed);
+            }
             writeGameMode(gameMode);
             if (this.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_3)) {
                 this.writeVarInt(this.previousGameMode != null ? this.previousGameMode.getId() + 1 : 0);
             } else {
                 this.writeGameMode(this.previousGameMode);
             }
-            writeBoolean(worldDebug);
+            if (this.serverVersion.isOlderThan(ServerVersion.V_26_4)) {
+                writeBoolean(worldDebug);
+            }
             writeBoolean(worldFlat);
             if (v1_19_3) {
                 if (!v1_20_2) {
@@ -341,10 +356,18 @@ public class WrapperPlayServerRespawn extends PacketWrapper<WrapperPlayServerRes
         this.difficulty = difficulty;
     }
 
+    /**
+     * @versions -26.3
+     */
+    @ApiStatus.Obsolete
     public long getHashedSeed() {
         return hashedSeed;
     }
 
+    /**
+     * @versions -26.3
+     */
+    @ApiStatus.Obsolete
     public void setHashedSeed(long hashedSeed) {
         this.hashedSeed = hashedSeed;
     }
@@ -366,10 +389,18 @@ public class WrapperPlayServerRespawn extends PacketWrapper<WrapperPlayServerRes
         this.previousGameMode = previousGameMode;
     }
 
+    /**
+     * @versions -26.3
+     */
+    @ApiStatus.Obsolete
     public boolean isWorldDebug() {
         return worldDebug;
     }
 
+    /**
+     * @versions -26.3
+     */
+    @ApiStatus.Obsolete
     public void setWorldDebug(boolean worldDebug) {
         this.worldDebug = worldDebug;
     }

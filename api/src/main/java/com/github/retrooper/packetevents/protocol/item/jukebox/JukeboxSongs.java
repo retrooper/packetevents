@@ -98,6 +98,12 @@ public final class JukeboxSongs {
      */
     public static final IJukeboxSong BOUNCE = define("bounce", Sounds.MUSIC_DISC_BOUNCE,
             234, 8);
+    /**
+     * @versions 26.4+
+     */
+    public static final IJukeboxSong FLURRY = define("flurry", Sounds.MUSIC_DISC_FLURRY,
+            154, 7);
+
 
     /**
      * Returns an immutable view of the jukebox songs.

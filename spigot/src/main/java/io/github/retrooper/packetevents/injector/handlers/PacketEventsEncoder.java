@@ -80,14 +80,27 @@ public class PacketEventsEncoder extends ChannelOutboundHandlerAdapter {
         this.preVia = preVia;
     }
 
+    private PacketEventsEncoder(User user, PreViaState preVia, PacketEventsEncoder source) {
+        this(user, preVia);
+        this.player = source.player;
+        this.relocateOnCompression = source.relocateOnCompression;
+        this.compressionHandled = source.compressionHandled;
+        this.hold = source.hold;
+    }
+
     public PacketEventsEncoder(PacketEventsEncoder encoder) {
-        this.user = encoder.user;
-        this.player = encoder.player;
-        this.relocateOnCompression = encoder.relocateOnCompression;
-        this.compressionHandled = encoder.compressionHandled;
+        this(encoder.user, encoder.preVia, encoder);
         this.promise = encoder.promise;
-        this.hold = encoder.hold;
-        this.preVia = encoder.preVia;
+        QueuedMessage entry;
+        while ((entry = encoder.queuedMessages.poll()) != null) {
+            this.queuedMessages.add(entry);
+        }
+    }
+
+    public static PacketEventsEncoder forPreVia(User user, @Nullable PacketEventsEncoder normal) {
+        return normal == null
+                ? new PacketEventsEncoder(user, PreViaState.PRE_VIA)
+                : new PacketEventsEncoder(user, PreViaState.PRE_VIA, normal);
     }
 
     public void setHold(Channel ch, boolean hold) throws Exception {
@@ -98,6 +111,10 @@ public class PacketEventsEncoder extends ChannelOutboundHandlerAdapter {
         // write all queued messages
         if (!hold && !this.queuedMessages.isEmpty()) {
             ChannelHandlerContext ctx = ch.pipeline().context(this);
+            if (ctx == null) {
+                this.releaseQueuedMessages(ch);
+                return;
+            }
             QueuedMessage queued;
             while ((queued = this.queuedMessages.poll()) != null) {
                 this.write(ctx, queued.message, queued.promise);
@@ -141,34 +158,49 @@ public class PacketEventsEncoder extends ChannelOutboundHandlerAdapter {
         this.promise = promise;
 
         if (msg instanceof ByteBuf) {
-            boolean needsRecompression = this.maybeRelocateForCompression(ctx, (ByteBuf) msg);
-            ConnectionState connectionState = this.preVia == PreViaState.PRE_VIA ? this.user.getClientEncoderState() : this.user.getEncoderState();
-            this.handleClientBoundPacket(ctx.channel(), this.user, this.player, (ByteBuf) msg,
-                    this.preVia != PreViaState.PRE_VIA, connectionState, this.preVia == PreViaState.PRE_VIA, this.promise);
-
-            // check if the packet got canceled
-            if (!((ByteBuf) msg).isReadable()) {
-                ReferenceCountUtil.release(msg);
-                promise.trySuccess(); // TODO how to properly handle this?
-                return; // abort handling
-            }
-
-            // no viaversion present, still call fallback handlers
-            if (this.preVia == PreViaState.FALLBACK) {
+            // Netty does not release an outbound message when a handler throws. Track whether we
+            // handed ownership to the next handler (or released it) so failures don't leak it.
+            boolean handled = false;
+            try {
+                boolean needsRecompression = this.maybeRelocateForCompression(ctx, (ByteBuf) msg);
+                ConnectionState connectionState = this.preVia == PreViaState.PRE_VIA ? this.user.getClientEncoderState() : this.user.getEncoderState();
                 this.handleClientBoundPacket(ctx.channel(), this.user, this.player, (ByteBuf) msg,
-                        false, this.user.getClientEncoderState(), true, this.promise);
+                        this.preVia != PreViaState.PRE_VIA, connectionState, this.preVia == PreViaState.PRE_VIA, this.promise);
 
-                // check if the packet got canceled by a client-versioned listener
+                // check if the packet got canceled
                 if (!((ByteBuf) msg).isReadable()) {
+                    handled = true;
                     ReferenceCountUtil.release(msg);
                     promise.trySuccess();
-                    return;
+                    return; // abort handling
+                }
+
+                // no viaversion present, still call fallback handlers
+                if (this.preVia == PreViaState.FALLBACK) {
+                    this.handleClientBoundPacket(ctx.channel(), this.user, this.player, (ByteBuf) msg,
+                            true, this.user.getClientEncoderState(), true, this.promise);
+
+                    // check if the packet got canceled by a client-versioned listener
+                    if (!((ByteBuf) msg).isReadable()) {
+                        handled = true;
+                        ReferenceCountUtil.release(msg);
+                        promise.trySuccess();
+                        return;
+                    }
+                }
+
+                if (needsRecompression) {
+                    PacketHandlerRelocation.compressBuffer(ctx, (ByteBuf) msg);
+                }
+
+                ctx.write(msg, promise);
+                handled = true;
+            } finally {
+                if (!handled) {
+                    ReferenceCountUtil.release(msg);
                 }
             }
-
-            if (needsRecompression) {
-                PacketHandlerRelocation.compressBuffer(ctx, (ByteBuf) msg);
-            }
+            return;
         }
 
         ctx.write(msg, promise);
@@ -176,13 +208,15 @@ public class PacketEventsEncoder extends ChannelOutboundHandlerAdapter {
 
     @Override
     public void handlerRemoved(ChannelHandlerContext ctx) {
-        // release queued messages to prevent memory leaks
-        // when this handler gets removed from the pipeline
+        this.releaseQueuedMessages(ctx.channel());
+    }
+
+    public void releaseQueuedMessages(Channel channel) {
         QueuedMessage entry;
         while ((entry = this.queuedMessages.poll()) != null) {
             ReferenceCountUtil.release(entry.message);
             if (NETTY_4_1_0 && entry.promise != null && !entry.promise.isVoid()) {
-                entry.promise.setFailure(new IllegalStateException(this + " got dropped from pipeline " + ctx.channel()));
+                entry.promise.tryFailure(new IllegalStateException(this + " got dropped from pipeline " + channel));
             }
         }
     }

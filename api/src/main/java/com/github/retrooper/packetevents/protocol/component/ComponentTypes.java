@@ -121,6 +121,7 @@ import com.github.retrooper.packetevents.protocol.component.builtin.item.PotDeco
 import com.github.retrooper.packetevents.protocol.component.builtin.item.SuspiciousStewEffects;
 import com.github.retrooper.packetevents.protocol.component.builtin.item.WritableBookContent;
 import com.github.retrooper.packetevents.protocol.component.builtin.item.WrittenBookContent;
+import com.github.retrooper.packetevents.protocol.item.dispense.DispenseBehaviorEntry;
 import com.github.retrooper.packetevents.protocol.item.instrument.Instrument;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
@@ -584,32 +585,77 @@ public final class ComponentTypes {
     public static final ComponentType<SulfurCubeContentComponent> SULFUR_CUBE_CONTENT = define("sulfur_cube_content",
             SulfurCubeContentComponent::read, SulfurCubeContentComponent::write);
 
+    /**
+     * @versions 26.3+
+     */
     public static final ComponentType<ItemSwingAnimation> ATTACK_ANIMATION = define("attack_animation",
             ItemSwingAnimation::read, ItemSwingAnimation::write);
+    /**
+     * @versions 26.3+
+     */
     public static final ComponentType<ItemSwingAnimation> INTERACT_ANIMATION = define("interact_animation",
             ItemSwingAnimation::read, ItemSwingAnimation::write);
+    /**
+     * @versions 26.3+
+     */
     public static final ComponentType<BlockTransformerComponent> BLOCK_TRANSFORMER = define("block_transformer",
             BlockTransformerComponent::read, BlockTransformerComponent::write);
+    /**
+     * @versions 26.3+
+     */
     public static final ComponentType<ItemVillagerFood> VILLAGER_FOOD = define("villager_food",
             ItemVillagerFood::read, ItemVillagerFood::write);
+    /**
+     * @versions 26.3+
+     */
     public static final ComponentType<ItemCompostable> COMPOSTABLE = define("compostable",
             ItemCompostable::read, ItemCompostable::write);
+    /**
+     * @versions 26.3+
+     */
     public static final ComponentType<ItemCookingFuel> COOKING_FUEL = define("cooking_fuel",
             ItemCookingFuel::read, ItemCookingFuel::write);
+    /**
+     * @versions 26.3+
+     */
     public static final ComponentType<ItemBrewingFuel> BREWING_FUEL = define("brewing_fuel",
             ItemBrewingFuel::read, ItemBrewingFuel::write);
+    /**
+     * @versions 26.3+
+     */
     public static final ComponentType<ItemMobVisibility> MOB_VISIBILITY = define("mob_visibility",
             ItemMobVisibility::read, ItemMobVisibility::write);
+    /**
+     * @versions 26.3+
+     */
     public static final ComponentType<PotteryPatternComponent> PROVIDES_POTTERY_PATTERN = define("provides_pottery_pattern",
             PotteryPatternComponent::read, PotteryPatternComponent::write);
+    /**
+     * @versions 26.3+
+     */
     public static final ComponentType<SignTextComponent> SIGN_TEXT_FRONT = define("sign_text_front",
             SignTextComponent::read, SignTextComponent::write);
+    /**
+     * @versions 26.3+
+     */
     public static final ComponentType<SignTextComponent> SIGN_TEXT_BACK = define("sign_text_back",
             SignTextComponent::read, SignTextComponent::write);
+    /**
+     * @versions 26.3+
+     */
     public static final ComponentType<ItemWaxed> WAXED = define("waxed",
             ItemWaxed::read, ItemWaxed::write);
+    /**
+     * @versions 26.3+
+     */
     public static final ComponentType<CushionColorComponent> CUSHION_COLOR = define("cushion/color",
             CushionColorComponent::read, CushionColorComponent::write);
+
+    /**
+     * @versions 26.4+
+     */
+    public static final ComponentType<DispenseBehaviorEntry> DISPENSE_BEHAVIOR = define("dispense_behavior",
+            DispenseBehaviorEntry::read, DispenseBehaviorEntry::write);
 
     /**
      * Returns an immutable view of the component types.

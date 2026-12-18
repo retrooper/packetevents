@@ -78,6 +78,10 @@ public final class BlockTransformers {
     public static final BlockTransformer AXE = define("axe");
     public static final BlockTransformer HOE = define("hoe");
     public static final BlockTransformer SHOVEL = define("shovel");
+    /**
+     * @versions 26.4+
+     */
+    public static final BlockTransformer HONEYCOMB = define("honeycomb");
 
     static {
         TRANSFORMER_DATA.clear();

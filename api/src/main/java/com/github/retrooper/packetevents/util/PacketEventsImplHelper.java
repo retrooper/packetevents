@@ -161,15 +161,18 @@ public final class PacketEventsImplHelper {
             User user = protocolManager.getUser(channel);
 
             if (user != null) {
-                UserDisconnectEvent disconnectEvent = new UserDisconnectEvent(user);
-                PacketEvents.getAPI().getEventManager().callEvent(disconnectEvent);
-                protocolManager.removeUser(user.getChannel());
+                try {
+                    UserDisconnectEvent disconnectEvent = new UserDisconnectEvent(user);
+                    PacketEvents.getAPI().getEventManager().callEvent(disconnectEvent);
+                } finally {
+                    protocolManager.removeUser(user.getChannel());
+                }
             }
 
             if (uuid == null) {
                 protocolManager.removeChannel(channel);
             } else {
-                protocolManager.removeChannelById(uuid);
+                protocolManager.removeChannelById(uuid, channel);
             }
         }
     }

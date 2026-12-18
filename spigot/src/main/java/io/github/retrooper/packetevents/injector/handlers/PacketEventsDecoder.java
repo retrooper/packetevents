@@ -63,7 +63,7 @@ public class PacketEventsDecoder extends MessageToMessageDecoder<ByteBuf> {
             // Without ViaVersion we still need to call previa listeners from the normal handler
             if (this.preVia == PreViaState.FALLBACK) {
                 PacketEventsImplHelper.handleServerBoundPacket(ctx.channel(), this.user, this.player, input,
-                        false, this.user.getClientDecoderState(), true);
+                        true, this.user.getClientDecoderState(), true);
             }
 
             ConnectionState connectionState = this.preVia == PreViaState.PRE_VIA

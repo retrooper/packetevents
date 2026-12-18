@@ -30,7 +30,7 @@ import org.jspecify.annotations.NullMarked;
 @NullMarked
 public interface BlockPredicateType<T extends BlockPredicate> extends MappedEntity {
 
-    NbtCodec<BlockPredicateType<?>> CODEC = NbtCodecs.forRegistry(BlockPredicateTypes.getRegistry());
+    NbtCodec<BlockPredicateType<?>> CODEC = NbtCodecs.forRegistry(BlockPredicateTypes::getRegistry);
 
     NbtMapCodec<T> getCodec();
 }

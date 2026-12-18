@@ -18,6 +18,7 @@
 
 package com.github.retrooper.packetevents.event;
 
+import com.github.retrooper.packetevents.exception.PacketProcessException;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NullMarked;
@@ -42,9 +43,22 @@ public class EventManager {
      */
     @ApiStatus.Internal
     public final void callEvent(PacketEvent event, @Nullable Runnable postCallListenerAction) {
-        // call in both containers by default
-        this.serverListeners.callEvent(event, postCallListenerAction);
-        this.clientListeners.callEvent(event, postCallListenerAction);
+        PacketProcessException error = null;
+        try {
+            this.serverListeners.callEvent(event, postCallListenerAction);
+        } catch (PacketProcessException exception) {
+            error = exception;
+        }
+        try {
+            this.clientListeners.callEvent(event, postCallListenerAction);
+        } catch (PacketProcessException exception) {
+            if (error == null) {
+                error = exception;
+            }
+        }
+        if (error != null) {
+            throw error;
+        }
     }
 
     /**

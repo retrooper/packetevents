@@ -5757,14 +5757,9 @@
   },
   {
     "type": "tnt",
-    "def": 1,
+    "def": 0,
     "entries": [
-      {
-        "unstable": true
-      },
-      {
-        "unstable": false
-      }
+      {}
     ]
   },
   {
@@ -53056,123 +53051,38 @@
     ]
   },
   {
-    "type": "dead_tube_coral",
-    "def": 0,
-    "entries": [
-      {
-        "waterlogged": true
-      },
-      {
-        "waterlogged": false
-      }
-    ]
-  },
-  {
-    "type": "dead_brain_coral",
-    "def": 0,
-    "entries": [
-      {
-        "waterlogged": true
-      },
-      {
-        "waterlogged": false
-      }
-    ]
-  },
-  {
-    "type": "dead_bubble_coral",
-    "def": 0,
-    "entries": [
-      {
-        "waterlogged": true
-      },
-      {
-        "waterlogged": false
-      }
-    ]
-  },
-  {
-    "type": "dead_fire_coral",
-    "def": 0,
-    "entries": [
-      {
-        "waterlogged": true
-      },
-      {
-        "waterlogged": false
-      }
-    ]
-  },
-  {
-    "type": "dead_horn_coral",
-    "def": 0,
-    "entries": [
-      {
-        "waterlogged": true
-      },
-      {
-        "waterlogged": false
-      }
-    ]
-  },
-  {
     "type": "tube_coral",
     "def": 0,
     "entries": [
-      {
-        "waterlogged": true
-      },
-      {
-        "waterlogged": false
-      }
+      {}
     ]
   },
   {
     "type": "brain_coral",
     "def": 0,
     "entries": [
-      {
-        "waterlogged": true
-      },
-      {
-        "waterlogged": false
-      }
+      {}
     ]
   },
   {
     "type": "bubble_coral",
     "def": 0,
     "entries": [
-      {
-        "waterlogged": true
-      },
-      {
-        "waterlogged": false
-      }
+      {}
     ]
   },
   {
     "type": "fire_coral",
     "def": 0,
     "entries": [
-      {
-        "waterlogged": true
-      },
-      {
-        "waterlogged": false
-      }
+      {}
     ]
   },
   {
     "type": "horn_coral",
     "def": 0,
     "entries": [
-      {
-        "waterlogged": true
-      },
-      {
-        "waterlogged": false
-      }
+      {}
     ]
   },
   {
@@ -53724,12 +53634,7 @@
     "type": "conduit",
     "def": 0,
     "entries": [
-      {
-        "waterlogged": true
-      },
-      {
-        "waterlogged": false
-      }
+      {}
     ]
   },
   {

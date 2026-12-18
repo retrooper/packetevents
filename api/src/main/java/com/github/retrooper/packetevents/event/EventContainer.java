@@ -20,6 +20,7 @@ package com.github.retrooper.packetevents.event;
 
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.exception.InvalidHandshakeException;
+import com.github.retrooper.packetevents.exception.PacketProcessException;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NullMarked;
@@ -80,22 +81,39 @@ public class EventContainer {
      * @param postCallListenerAction The action to be run after all the listeners have finished processing
      */
     public void callEvent(PacketEvent event, @Nullable Runnable postCallListenerAction) {
+        PacketProcessException error = null;
         for (PacketListenerCommon listener : listeners) {
             try {
                 event.call(listener);
-            } catch (Exception t) {
-                // ignore handshake exceptions
-                if (t.getClass() != InvalidHandshakeException.class && (t.getCause() == null || t.getCause().getClass() != InvalidHandshakeException.class)) {
-                    PacketEvents.getAPI().getLogManager().warn("PacketEvents caught an unhandled exception while calling your listener.", t);
+            } catch (PacketProcessException exception) {
+                if (error == null) {
+                    error = exception;
                 }
+            } catch (Throwable t) {
+                logListenerFailure(t, "PacketEvents caught an unhandled exception while calling your listener.");
             }
             if (postCallListenerAction != null) {
-                postCallListenerAction.run();
+                try {
+                    postCallListenerAction.run();
+                } catch (Throwable t) {
+                    logListenerFailure(t, "PacketEvents caught an unhandled exception while resetting the packet buffer.");
+                }
             }
         }
         // For performance reasons, we don't want to re-encode the packet if it's not needed.
         if (event instanceof ProtocolPacketEvent && !((ProtocolPacketEvent) event).needsReEncode()) {
             ((ProtocolPacketEvent) event).setLastUsedWrapper(null);
+        }
+        if (error != null) {
+            throw error;
+        }
+    }
+
+    private static void logListenerFailure(Throwable t, String message) {
+        // ignore handshake exceptions
+        if (t.getClass() != InvalidHandshakeException.class
+                && (t.getCause() == null || t.getCause().getClass() != InvalidHandshakeException.class)) {
+            PacketEvents.getAPI().getLogManager().warn(message, t);
         }
     }
 

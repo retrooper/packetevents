@@ -47,15 +47,15 @@ configure<ModPublishExtension> {
         // setup per-platform modrinth publishing
         modrinth {
             accessToken = providers.environmentVariable("MODRINTH_API_TOKEN")
-            var versionBob = "${rootProject.ext["fullVersion"]}+${platform}"
-            if (rootProject.ext["snapshot"] == true) {
+            val versionBob = "${rootProject.ext["fullVersion"]}+${platform}"
+            version = if (rootProject.ext["snapshot"] == true) {
                 // e.g. "0.0.0+platform.abcdefg"
-                version = "${versionBob}.${rootProject.ext["commitHash"]}"
+                "${versionBob}.${rootProject.ext["commitHash"]}"
             } else {
                 // e.g. "0.0.0+platform"
-                version = versionBob
+                versionBob
             }
-            displayName = "${rootProject.ext["publishing.display_name"]} ${rootProject.version} ${fancyPlatform}"
+            displayName = "${rootProject.ext["publishing.display_name"]} ${rootProject.version} $fancyPlatform"
             projectId = property("publishing.modrinth.project").toString()
             minecraftVersionRange {
                 start = property("publishing.modrinth.version.start").toString()

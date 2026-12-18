@@ -1,4 +1,27 @@
 {
+  "V_26_4": [
+    "armorer",
+    "butcher",
+    "cartographer",
+    "cleric",
+    "farmer",
+    "fisherman",
+    "fletcher",
+    "leatherworker",
+    "librarian",
+    "mason",
+    "shepherd",
+    "toolsmith",
+    "weaponsmith",
+    "home",
+    "meeting",
+    "beehive",
+    "bee_nest",
+    "nether_portal",
+    "lodestone",
+    "lightning_rod",
+    "test_instance"
+  ],
   "V_1_21_9": [
     "armorer",
     "butcher",
