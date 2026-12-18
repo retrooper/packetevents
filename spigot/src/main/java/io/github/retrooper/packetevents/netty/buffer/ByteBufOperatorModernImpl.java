@@ -112,7 +112,7 @@ public class ByteBufOperatorModernImpl implements ByteBufOperator {
 
     @Override
     public void writeShortLE(Object buffer, int value) {
-        ((ByteBuf) buffer).writeShortLE(value);
+        ((ByteBuf) buffer).writeShort(Short.reverseBytes((short) value));
     }
 
     @Override
