@@ -78,6 +78,72 @@ public class VelocityPacketEventsBuilder {
         return buildNoCache(server, plugin, logger, dataDirectory, new PacketEventsSettings());
     }
 
+    private static final class ServerManagerImpl extends ServerManagerAbstract {
+
+        private static final Field CONNECTION_IN_FLIGHT, REGISTERED_SERVER;
+        private ServerVersion version;
+
+        static {
+            try {
+                Class<?> playerClass = Class.forName("com.velocitypowered.proxy.connection.client.ConnectedPlayer");
+                CONNECTION_IN_FLIGHT = playerClass.getDeclaredField("connectionInFlight");
+                CONNECTION_IN_FLIGHT.setAccessible(true);
+                Class<?> serverConnectionClass = Class.forName("com.velocitypowered.proxy.connection.backend.VelocityServerConnection");
+                REGISTERED_SERVER = serverConnectionClass.getDeclaredField("registeredServer");
+                REGISTERED_SERVER.setAccessible(true);
+            } catch (ReflectiveOperationException exception) {
+                throw new RuntimeException("Error while resolving methods for getting player server connection");
+            }
+        }
+
+        private final ProxyServer server;
+
+        private ServerManagerImpl(ProxyServer server) {
+            this.server = server;
+        }
+
+        @Override
+        public ServerVersion getVersion() {
+            if (this.version == null) {
+                ProtocolVersion[] velVers = ProtocolVersion.values();
+                for (int i = velVers.length - 1; i >= 0; i--) {
+                    ProtocolVersion velVer = velVers[i];
+                    if (velVer.isLegacy() || velVer.isUnknown()) {
+                        continue; // skip
+                    }
+                    String velVerStr = velVer.getVersionIntroducedIn();
+                    for (ServerVersion peVer : ServerVersion.values()) {
+                        if (peVer.getReleaseName().contains(velVerStr)) {
+                            this.version = peVer;
+                            return peVer;
+                        }
+                    }
+                }
+                throw new IllegalStateException("Can't find any version compatible with this velocity instance");
+            }
+            return this.version;
+        }
+
+        private @Nullable Object getTargetServer(Player player) {
+            ServerConnection server = player.getCurrentServer().orElse(null);
+            if (server != null) {
+                return server;
+            }
+            try {
+                Object connection = CONNECTION_IN_FLIGHT.get(player);
+                return connection != null ? REGISTERED_SERVER.get(connection) : null;
+            } catch (IllegalAccessException exception) {
+                throw new RuntimeException(exception);
+            }
+        }
+
+        @Override
+        public Object getRegistryCacheKey(User user, ClientVersion version) {
+            Player player = server.getPlayer(user.getUUID()).orElse(null);
+            return player == null ? null : Objects.hash(this.getTargetServer(player), version);
+        }
+    }
+
     public static PacketEventsAPI<PluginContainer> buildNoCache(ProxyServer server, PluginContainer plugin, Logger logger, Path dataDirectory,
                                                                 PacketEventsSettings inSettings) {
         return new PacketEventsAPI<PluginContainer>() {
@@ -89,65 +155,7 @@ public class VelocityPacketEventsBuilder {
                     return com.github.retrooper.packetevents.protocol.ProtocolVersion.UNKNOWN;
                 }
             };
-            private final ServerManager serverManager = new ServerManagerAbstract() {
-
-                private final Field connectionInFlight, registeredServer;
-                private ServerVersion version;
-
-                {
-                    try {
-                        Class<?> playerClass = Class.forName("com.velocitypowered.proxy.connection.client.ConnectedPlayer");
-                        this.connectionInFlight = playerClass.getDeclaredField("connectionInFlight");
-                        this.connectionInFlight.setAccessible(true);
-                        Class<?> serverConnectionClass = Class.forName("com.velocitypowered.proxy.connection.backend.VelocityServerConnection");
-                        this.registeredServer = serverConnectionClass.getDeclaredField("registeredServer");
-                        this.registeredServer.setAccessible(true);
-                    } catch (ReflectiveOperationException exception) {
-                        throw new RuntimeException("Error while resolving methods for getting player server connection");
-                    }
-                }
-
-                @Override
-                public ServerVersion getVersion() {
-                    if (this.version == null) {
-                        ProtocolVersion[] velVers = ProtocolVersion.values();
-                        for (int i = velVers.length - 1; i >= 0; i--) {
-                            ProtocolVersion velVer = velVers[i];
-                            if (velVer.isLegacy() || velVer.isUnknown()) {
-                                continue; // skip
-                            }
-                            String velVerStr = velVer.getVersionIntroducedIn();
-                            for (ServerVersion peVer : ServerVersion.values()) {
-                                if (peVer.getReleaseName().contains(velVerStr)) {
-                                    this.version = peVer;
-                                    return peVer;
-                                }
-                            }
-                        }
-                        throw new IllegalStateException("Can't find any version compatible with this velocity instance");
-                    }
-                    return this.version;
-                }
-
-                private @Nullable Object getTargetServer(Player player) {
-                    ServerConnection server = player.getCurrentServer().orElse(null);
-                    if (server != null) {
-                        return server;
-                    }
-                    try {
-                        Object connection = this.connectionInFlight.get(player);
-                        return connection != null ? this.registeredServer.get(connection) : null;
-                    } catch (IllegalAccessException exception) {
-                        throw new RuntimeException(exception);
-                    }
-                }
-
-                @Override
-                public Object getRegistryCacheKey(User user, ClientVersion version) {
-                    Player player = server.getPlayer(user.getUUID()).orElse(null);
-                    return player == null ? null : Objects.hash(this.getTargetServer(player), version);
-                }
-            };
+            private final ServerManager serverManager = new ServerManagerImpl(server);
 
             private final PlayerManagerAbstract playerManager = new PlayerManagerImpl();
 
