@@ -463,7 +463,7 @@ public class WrapperPlayServerChunkData extends PacketWrapper<WrapperPlayServerC
     public void copy(WrapperPlayServerChunkData wrapper) {
         this.column = wrapper.column;
         this.lightData = wrapper.lightData != null
-                ? wrapper.lightData.clone() : null;
+                ? wrapper.lightData.copy() : null;
         this.ignoreOldData = wrapper.ignoreOldData;
     }
 

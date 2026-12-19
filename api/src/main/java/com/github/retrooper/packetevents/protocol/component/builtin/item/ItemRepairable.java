@@ -21,11 +21,13 @@ package com.github.retrooper.packetevents.protocol.component.builtin.item;
 import com.github.retrooper.packetevents.protocol.item.type.ItemType;
 import com.github.retrooper.packetevents.protocol.item.type.ItemTypes;
 import com.github.retrooper.packetevents.protocol.mapper.MappedEntitySet;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
-public class ItemRepairable {
+public class ItemRepairable implements Copyable<ItemRepairable> {
 
     private MappedEntitySet<ItemType> items;
 
@@ -48,6 +50,11 @@ public class ItemRepairable {
 
     public void setItems(MappedEntitySet<ItemType> items) {
         this.items = items;
+    }
+
+    @Override
+    public @NotNull ItemRepairable copy() {
+        return new ItemRepairable(this.items);
     }
 
     @Override

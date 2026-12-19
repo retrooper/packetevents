@@ -20,11 +20,13 @@ package com.github.retrooper.packetevents.protocol.component.builtin;
 
 import com.github.retrooper.packetevents.protocol.entity.axolotl.AxolotlVariant;
 import com.github.retrooper.packetevents.protocol.entity.axolotl.AxolotlVariants;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
-public class AxolotlVariantComponent {
+public class AxolotlVariantComponent implements Copyable<AxolotlVariantComponent> {
 
     private AxolotlVariant variant;
 
@@ -47,6 +49,11 @@ public class AxolotlVariantComponent {
 
     public void setVariant(AxolotlVariant variant) {
         this.variant = variant;
+    }
+
+    @Override
+    public @NotNull AxolotlVariantComponent copy() {
+        return new AxolotlVariantComponent(this.variant);
     }
 
     @Override

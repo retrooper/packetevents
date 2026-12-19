@@ -20,12 +20,15 @@ package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.protocol.item.ItemStackSerialization;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class ItemContainerContents {
+public class ItemContainerContents implements Copyable<ItemContainerContents> {
 
     private List<ItemStack> items;
 
@@ -52,6 +55,17 @@ public class ItemContainerContents {
 
     public void setItems(List<ItemStack> items) {
         this.items = items;
+    }
+
+    @Override
+    public @NotNull ItemContainerContents copy() {
+        return new ItemContainerContents(new ArrayList<>(this.items));
+    }
+
+    @Override
+    public @NotNull ItemContainerContents deepCopy() {
+        final List<ItemStack> copy = Copyable.deepCopyAll(this.items);
+        return new ItemContainerContents(copy);
     }
 
     @Override

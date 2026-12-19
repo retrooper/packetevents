@@ -22,8 +22,10 @@ import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.mapper.MaybeMappedEntity;
 import com.github.retrooper.packetevents.protocol.world.damagetype.DamageType;
 import com.github.retrooper.packetevents.protocol.world.damagetype.DamageTypes;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.Objects;
@@ -32,7 +34,7 @@ import java.util.Objects;
  * @versions 1.21.11+
  */
 @NullMarked
-public class ItemDamageType {
+public class ItemDamageType implements Copyable<ItemDamageType> {
 
     private MaybeMappedEntity<DamageType> damageType;
 
@@ -75,6 +77,11 @@ public class ItemDamageType {
 
     public void setDamageType(MaybeMappedEntity<DamageType> damageType) {
         this.damageType = damageType;
+    }
+
+    @Override
+    public @NotNull ItemDamageType copy() {
+        return new ItemDamageType(this.damageType);
     }
 
     @Override

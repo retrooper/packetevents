@@ -24,16 +24,19 @@ import com.github.retrooper.packetevents.protocol.sound.Sound;
 import com.github.retrooper.packetevents.protocol.world.damagetype.DamageType;
 import com.github.retrooper.packetevents.protocol.world.damagetype.DamageTypes;
 import com.github.retrooper.packetevents.resources.ResourceLocation;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
 /**
  * @versions 1.21.5+
  */
-public class ItemBlocksAttacks {
+public class ItemBlocksAttacks implements Copyable<ItemBlocksAttacks> {
 
     private float blockDelaySeconds;
     private float disableCooldownScale;
@@ -173,6 +176,21 @@ public class ItemBlocksAttacks {
     }
 
     @Override
+    public @NotNull ItemBlocksAttacks copy() {
+        return new ItemBlocksAttacks(this.blockDelaySeconds, this.disableCooldownScale,
+                new ArrayList<>(this.damageReductions), this.itemDamage,
+                this.bypassedBy, this.blockSound, this.disableSound);
+    }
+
+    @Override
+    public @NotNull ItemBlocksAttacks deepCopy() {
+        final List<DamageReduction> reductionsCopy = Copyable.deepCopyAll(this.damageReductions);
+        return new ItemBlocksAttacks(this.blockDelaySeconds, this.disableCooldownScale,
+                reductionsCopy, this.itemDamage.copy(),
+                this.bypassedBy, this.blockSound, this.disableSound);
+    }
+
+    @Override
     public boolean equals(Object obj) {
         if (!(obj instanceof ItemBlocksAttacks)) return false;
         ItemBlocksAttacks that = (ItemBlocksAttacks) obj;
@@ -190,7 +208,7 @@ public class ItemBlocksAttacks {
         return Objects.hash(this.blockDelaySeconds, this.disableCooldownScale, this.damageReductions, this.itemDamage, this.bypassedBy, this.blockSound, this.disableSound);
     }
 
-    public static final class DamageReduction {
+    public static final class DamageReduction implements Copyable<DamageReduction> {
 
         private float horizontalBlockingAngle;
         private @Nullable MappedEntitySet<DamageType> type;
@@ -253,6 +271,11 @@ public class ItemBlocksAttacks {
         }
 
         @Override
+        public @NotNull DamageReduction copy() {
+            return new DamageReduction(this.horizontalBlockingAngle, this.type, this.base, this.factor);
+        }
+
+        @Override
         public boolean equals(Object obj) {
             if (!(obj instanceof DamageReduction)) return false;
             DamageReduction that = (DamageReduction) obj;
@@ -268,7 +291,7 @@ public class ItemBlocksAttacks {
         }
     }
 
-    public static final class ItemDamageFunction {
+    public static final class ItemDamageFunction implements Copyable<ItemDamageFunction> {
 
         private float threshold;
         private float base;
@@ -315,6 +338,11 @@ public class ItemBlocksAttacks {
 
         public void setFactor(float factor) {
             this.factor = factor;
+        }
+
+        @Override
+        public @NotNull ItemDamageFunction copy() {
+            return new ItemDamageFunction(this.threshold, this.base, this.factor);
         }
 
         @Override

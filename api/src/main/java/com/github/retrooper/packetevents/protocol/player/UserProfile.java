@@ -18,7 +18,11 @@
 
 package com.github.retrooper.packetevents.protocol.player;
 
-import java.util.*;
+import com.github.retrooper.packetevents.util.Copyable;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 
 /**
  * Wrapper for the Player Game Profile.
@@ -26,7 +30,7 @@ import java.util.*;
  * @author retrooper
  * @since 1.7
  */
-public class UserProfile {
+public class UserProfile implements Copyable<UserProfile> {
     private UUID uuid;
     private String name;
     private List<TextureProperty> textureProperties;
@@ -65,5 +69,15 @@ public class UserProfile {
 
     public void setTextureProperties(List<TextureProperty> textureProperties) {
         this.textureProperties = textureProperties;
+    }
+
+    /**
+     * Creates a copy of this profile with its own texture property list.
+     * Texture properties are immutable and therefore shared.
+     */
+    @Override
+    public UserProfile copy() {
+        return new UserProfile(this.uuid, this.name,
+                this.textureProperties != null ? new ArrayList<>(this.textureProperties) : null);
     }
 }

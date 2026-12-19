@@ -20,11 +20,13 @@ package com.github.retrooper.packetevents.protocol.component.builtin;
 
 import com.github.retrooper.packetevents.protocol.entity.frog.FrogVariant;
 import com.github.retrooper.packetevents.protocol.entity.frog.FrogVariants;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
-public class FrogVariantComponent {
+public class FrogVariantComponent implements Copyable<FrogVariantComponent> {
 
     private FrogVariant variant;
 
@@ -47,6 +49,11 @@ public class FrogVariantComponent {
 
     public void setVariant(FrogVariant variant) {
         this.variant = variant;
+    }
+
+    @Override
+    public @NotNull FrogVariantComponent copy() {
+        return new FrogVariantComponent(this.variant);
     }
 
     @Override

@@ -18,7 +18,9 @@
 
 package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.Objects;
@@ -27,7 +29,7 @@ import java.util.Objects;
  * @versions 1.21.11+
  */
 @NullMarked
-public class ItemMinimumAttackCharge {
+public class ItemMinimumAttackCharge implements Copyable<ItemMinimumAttackCharge> {
 
     private float value;
 
@@ -49,6 +51,11 @@ public class ItemMinimumAttackCharge {
 
     public void setValue(float value) {
         this.value = value;
+    }
+
+    @Override
+    public @NotNull ItemMinimumAttackCharge copy() {
+        return new ItemMinimumAttackCharge(this.value);
     }
 
     @Override

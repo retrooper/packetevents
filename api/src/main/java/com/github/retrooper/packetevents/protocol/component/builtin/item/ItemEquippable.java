@@ -26,14 +26,16 @@ import com.github.retrooper.packetevents.protocol.player.EquipmentSlot;
 import com.github.retrooper.packetevents.protocol.sound.Sound;
 import com.github.retrooper.packetevents.protocol.sound.Sounds;
 import com.github.retrooper.packetevents.resources.ResourceLocation;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.UnknownNullability;
 
 import java.util.Objects;
 
-public class ItemEquippable {
+public class ItemEquippable implements Copyable<ItemEquippable> {
 
     private EquipmentSlot slot;
     /**
@@ -306,6 +308,12 @@ public class ItemEquippable {
     @Deprecated
     public void setModel(@Nullable ResourceLocation assetId) {
         this.assetId = assetId;
+    }
+
+    @Override
+    public @NotNull ItemEquippable copy() {
+        return new ItemEquippable(this.slot, this.equipSound, this.assetId, this.cameraOverlay, this.allowedEntities,
+                this.dispensable, this.swappable, this.damageOnHurt, this.equipOnInteract, this.canBeSheared, this.shearingSound);
     }
 
     @Override

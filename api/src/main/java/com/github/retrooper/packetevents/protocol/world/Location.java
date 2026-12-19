@@ -18,6 +18,7 @@
 
 package com.github.retrooper.packetevents.protocol.world;
 
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.util.Vector3f;
 import org.jspecify.annotations.NullMarked;
@@ -25,7 +26,7 @@ import org.jspecify.annotations.NullMarked;
 import java.util.Objects;
 
 @NullMarked
-public class Location implements Cloneable {
+public class Location implements Cloneable, Copyable<Location> {
 
     private Vector3d position;
     private float yaw;
@@ -119,8 +120,17 @@ public class Location implements Cloneable {
     }
 
     @Override
+    public Location copy() {
+        return new Location(this.position, this.yaw, this.pitch);
+    }
+
+    /**
+     * @deprecated use {@link #copy()}
+     */
+    @Deprecated
+    @Override
     public Location clone() {
-        return new Location(position, yaw, pitch);
+        return this.copy();
     }
 
     @Override

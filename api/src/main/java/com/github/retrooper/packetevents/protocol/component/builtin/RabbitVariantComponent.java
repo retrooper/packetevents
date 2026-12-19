@@ -20,11 +20,13 @@ package com.github.retrooper.packetevents.protocol.component.builtin;
 
 import com.github.retrooper.packetevents.protocol.entity.rabbit.RabbitVariant;
 import com.github.retrooper.packetevents.protocol.entity.rabbit.RabbitVariants;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
-public class RabbitVariantComponent {
+public class RabbitVariantComponent implements Copyable<RabbitVariantComponent> {
 
     private RabbitVariant variant;
 
@@ -47,6 +49,11 @@ public class RabbitVariantComponent {
 
     public void setVariant(RabbitVariant variant) {
         this.variant = variant;
+    }
+
+    @Override
+    public @NotNull RabbitVariantComponent copy() {
+        return new RabbitVariantComponent(this.variant);
     }
 
     @Override

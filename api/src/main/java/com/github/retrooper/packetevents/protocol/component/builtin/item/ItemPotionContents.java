@@ -22,13 +22,16 @@ import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.potion.Potion;
 import com.github.retrooper.packetevents.protocol.potion.PotionEffect;
 import com.github.retrooper.packetevents.protocol.potion.Potions;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class ItemPotionContents {
+public class ItemPotionContents implements Copyable<ItemPotionContents> {
 
     private @Nullable Potion potion;
     private @Nullable Integer customColor;
@@ -107,6 +110,11 @@ public class ItemPotionContents {
 
     public void setCustomName(@Nullable String customName) {
         this.customName = customName;
+    }
+
+    @Override
+    public @NotNull ItemPotionContents copy() {
+        return new ItemPotionContents(this.potion, this.customColor, new ArrayList<>(this.customEffects), this.customName);
     }
 
     @Override

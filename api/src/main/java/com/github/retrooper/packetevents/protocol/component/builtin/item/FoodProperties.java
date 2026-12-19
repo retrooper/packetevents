@@ -21,15 +21,18 @@ package com.github.retrooper.packetevents.protocol.component.builtin.item;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.protocol.potion.PotionEffect;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
-public class FoodProperties {
+public class FoodProperties implements Copyable<FoodProperties> {
 
     private int nutrition;
     private float saturation;
@@ -181,6 +184,19 @@ public class FoodProperties {
     }
 
     @Override
+    public @NotNull FoodProperties copy() {
+        return new FoodProperties(this.nutrition, this.saturation, this.canAlwaysEat, this.eatSeconds,
+                new ArrayList<>(this.effects), this.usingConvertsTo != null ? this.usingConvertsTo.copy() : null);
+    }
+
+    @Override
+    public @NotNull FoodProperties deepCopy() {
+        final List<FoodProperties.PossibleEffect> effectsCopy = Copyable.deepCopyAll(this.effects);
+        return new FoodProperties(this.nutrition, this.saturation, this.canAlwaysEat, this.eatSeconds,
+                effectsCopy, Copyable.deepCopyOf(this.usingConvertsTo));
+    }
+
+    @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
         if (!(obj instanceof FoodProperties)) return false;
@@ -202,7 +218,7 @@ public class FoodProperties {
      * Has been moved to {@link ItemConsumable} in 1.21.2
      */
     @ApiStatus.Obsolete
-    public static class PossibleEffect {
+    public static class PossibleEffect implements Copyable<PossibleEffect> {
 
         private PotionEffect effect;
         private float probability;
@@ -237,6 +253,11 @@ public class FoodProperties {
 
         public void setProbability(float probability) {
             this.probability = probability;
+        }
+
+        @Override
+        public @NotNull PossibleEffect copy() {
+            return new PossibleEffect(this.effect, this.probability);
         }
 
         @Override

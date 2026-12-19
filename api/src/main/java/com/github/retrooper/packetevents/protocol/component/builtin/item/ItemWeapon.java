@@ -18,11 +18,13 @@
 
 package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
-public class ItemWeapon {
+public class ItemWeapon implements Copyable<ItemWeapon> {
 
     private int itemDamagePerAttack;
     private float disableBlockingForSeconds;
@@ -57,6 +59,11 @@ public class ItemWeapon {
 
     public void setDisableBlockingForSeconds(float disableBlockingForSeconds) {
         this.disableBlockingForSeconds = disableBlockingForSeconds;
+    }
+
+    @Override
+    public @NotNull ItemWeapon copy() {
+        return new ItemWeapon(this.itemDamagePerAttack, this.disableBlockingForSeconds);
     }
 
     @Override

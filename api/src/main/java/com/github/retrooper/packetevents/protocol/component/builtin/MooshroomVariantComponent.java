@@ -20,11 +20,13 @@ package com.github.retrooper.packetevents.protocol.component.builtin;
 
 import com.github.retrooper.packetevents.protocol.entity.mooshroom.MooshroomVariant;
 import com.github.retrooper.packetevents.protocol.entity.mooshroom.MooshroomVariants;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
-public class MooshroomVariantComponent {
+public class MooshroomVariantComponent implements Copyable<MooshroomVariantComponent> {
 
     private MooshroomVariant variant;
 
@@ -47,6 +49,11 @@ public class MooshroomVariantComponent {
 
     public void setVariant(MooshroomVariant variant) {
         this.variant = variant;
+    }
+
+    @Override
+    public @NotNull MooshroomVariantComponent copy() {
+        return new MooshroomVariantComponent(this.variant);
     }
 
     @Override

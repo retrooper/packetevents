@@ -21,6 +21,7 @@ package com.github.retrooper.packetevents.protocol.component.builtin.item;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
 import com.github.retrooper.packetevents.protocol.nbt.NBTString;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.NullMarked;
@@ -28,7 +29,7 @@ import org.jspecify.annotations.NullMarked;
 import java.util.Objects;
 
 @NullMarked
-public class ItemLock {
+public class ItemLock implements Copyable<ItemLock> {
 
     private static final String FALLBACK_LOCK_STRING = "packetevents$invalid_lock";
 
@@ -100,6 +101,20 @@ public class ItemLock {
      */
     public void setPredicate(NBTCompound predicate) {
         this.predicate = predicate;
+    }
+
+    @Override
+    public ItemLock copy() {
+        final ItemLock copy = new ItemLock(this.predicate);
+        copy.setCode(this.code);
+        return copy;
+    }
+
+    @Override
+    public ItemLock deepCopy() {
+        final ItemLock copy = new ItemLock(this.predicate.copy());
+        copy.setCode(this.code);
+        return copy;
     }
 
     @Override

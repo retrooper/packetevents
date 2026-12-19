@@ -19,12 +19,14 @@
 package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
 import com.github.retrooper.packetevents.protocol.world.WorldBlockPosition;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
-public class LodestoneTracker {
+public class LodestoneTracker implements Copyable<LodestoneTracker> {
 
     private @Nullable WorldBlockPosition target;
     private boolean tracked;
@@ -59,6 +61,16 @@ public class LodestoneTracker {
 
     public void setTracked(boolean tracked) {
         this.tracked = tracked;
+    }
+
+    @Override
+    public @NotNull LodestoneTracker copy() {
+        return new LodestoneTracker(this.target, this.tracked);
+    }
+
+    @Override
+    public @NotNull LodestoneTracker deepCopy() {
+        return new LodestoneTracker(this.target != null ? this.target.copy() : null, this.tracked);
     }
 
     @Override
