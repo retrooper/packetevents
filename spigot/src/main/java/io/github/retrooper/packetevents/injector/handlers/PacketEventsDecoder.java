@@ -47,6 +47,9 @@ public class PacketEventsDecoder extends MessageToMessageDecoder<ByteBuf> {
     public Player player;
     public PreViaState preVia;
 
+    public boolean relocateOnCompression;
+    public boolean compressionHandled = PacketHandlerRelocation.COMPRESSION_ENABLED_EVENT != null;
+
     public PacketEventsDecoder(User user, PreViaState preVia) {
         this.user = user;
         this.preVia = preVia;
@@ -56,6 +59,8 @@ public class PacketEventsDecoder extends MessageToMessageDecoder<ByteBuf> {
         this.user = decoder.user;
         this.player = decoder.player;
         this.preVia = decoder.preVia;
+        this.relocateOnCompression = decoder.relocateOnCompression;
+        this.compressionHandled = decoder.compressionHandled;
     }
 
     public void read(ChannelHandlerContext ctx, ByteBuf input, List<Object> out) throws Exception {
@@ -89,9 +94,22 @@ public class PacketEventsDecoder extends MessageToMessageDecoder<ByteBuf> {
 
     @Override
     public void decode(ChannelHandlerContext ctx, ByteBuf buffer, List<Object> out) throws Exception {
-        if (buffer.isReadable()) {
+        if (buffer.isReadable() && !this.maybeRelocateForCompression(ctx, buffer)) {
             read(ctx, buffer, out);
         }
+    }
+
+    /**
+     * @return whether the packet got passed on to be decompressed before reaching us again
+     */
+    private boolean maybeRelocateForCompression(ChannelHandlerContext ctx, ByteBuf buffer) {
+        if (this.compressionHandled || !this.relocateOnCompression
+                || !PacketHandlerRelocation.isDecompressionEnabled(ctx.pipeline())) {
+            return false;
+        }
+        this.compressionHandled = true;
+        return PacketHandlerRelocation.relocateForDecompression(
+                ctx, this.user, PacketHandlerRelocation.slotOf(this.preVia), buffer);
     }
 
     @Override
