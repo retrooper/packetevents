@@ -134,8 +134,10 @@ public class PacketEventsDecoder extends MessageToMessageDecoder<ByteBuf> {
             }
 
             String username = this.user != null && this.user.getProfile().getName() != null
-                    ? this.user.getProfile().getName() : (this.player != null ? this.player.getName() : "null");
-            PacketEvents.getAPI().getLogManager().warn("Disconnected " + username + " due to an invalid packet!");
+                    ? this.user.getProfile().getName() : (this.player != null ? this.player.getName() : null);
+            if (username != null) {
+                PacketEvents.getAPI().getLogManager().warn("Disconnected " + username + " due to an invalid packet!");
+            }
         }
     }
 
