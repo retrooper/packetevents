@@ -92,7 +92,7 @@ public class VelocityPacketEventsBuilder {
                 REGISTERED_SERVER = serverConnectionClass.getDeclaredField("registeredServer");
                 REGISTERED_SERVER.setAccessible(true);
             } catch (ReflectiveOperationException exception) {
-                throw new RuntimeException("Error while resolving methods for getting player server connection");
+                throw new RuntimeException("Error while resolving methods for getting player server connection", exception);
             }
         }
 
