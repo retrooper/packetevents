@@ -25,6 +25,7 @@ import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.player.TextureProperty;
 import com.github.retrooper.packetevents.protocol.player.UserProfile;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import com.github.retrooper.packetevents.util.UUIDUtil;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.UUID;
@@ -88,7 +89,10 @@ public class WrapperLoginServerLoginSuccess extends PacketWrapper<WrapperLoginSe
         if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_16)) {
             uuid = readUUID();
         } else {
-            uuid = UUID.fromString(readString(36));
+            String uuidString = readString(36);
+            uuid = uuidString.length() == 32
+                    ? UUIDUtil.fromStringWithoutDashes(uuidString)
+                    : UUID.fromString(uuidString);
         }
         String username = readString(16);
         this.userProfile = new UserProfile(uuid, username);
@@ -122,8 +126,10 @@ public class WrapperLoginServerLoginSuccess extends PacketWrapper<WrapperLoginSe
     public void write() {
         if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_16)) {
             writeUUID(userProfile.getUUID());
-        } else {
+        } else if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_7_6)) {
             writeString(userProfile.getUUID().toString(), 36);
+        } else {
+            writeString(UUIDUtil.toStringWithoutDashes(userProfile.getUUID()), 32);
         }
         writeString(userProfile.getName(), 16);
 
