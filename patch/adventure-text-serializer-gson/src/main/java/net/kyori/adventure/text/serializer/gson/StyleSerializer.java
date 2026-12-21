@@ -40,6 +40,7 @@ import java.util.Set;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.nbt.api.BinaryTagHolder;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.ShadowColor;
@@ -309,7 +310,7 @@ final class StyleSerializer extends TypeAdapter<Style> {
                             } else if (Component.class.isAssignableFrom(actionType)) {
                                 // packetevents patch begin
                                 if (isShowAchievement && this.compatShowAchievement != null) {
-                                    final String id = this.gson.fromJson(element, SerializerFactory.STRING_TYPE);
+                                    final String id = this.readAchievementId(element);
                                     value = this.compatShowAchievement.convert(id);
                                 } else {
                                     final Component rawValue = this.gson.fromJson(element, SerializerFactory.COMPONENT_TYPE);
@@ -317,7 +318,13 @@ final class StyleSerializer extends TypeAdapter<Style> {
                                 }
                                 // packetevents patch end
                             } else if (String.class.isAssignableFrom(actionType)) {
-                                value = this.gson.fromJson(element, SerializerFactory.STRING_TYPE);
+                                // packetevents patch begin
+                                if (isShowAchievement) {
+                                    value = this.readAchievementId(element);
+                                } else {
+                                    value = this.gson.fromJson(element, SerializerFactory.STRING_TYPE);
+                                }
+                                // packetevents patch end
                             } else {
                                 value = null;
                             }
@@ -363,6 +370,19 @@ final class StyleSerializer extends TypeAdapter<Style> {
         // if we can't handle
         throw new UnsupportedOperationException();
     }
+
+    // packetevents patch begin
+    // 1.8 - 1.11 send the achievement id as a text component, e.g. {"text":"achievement.openInventory"}
+    private String readAchievementId(final JsonElement element) {
+        if (element.isJsonObject()) {
+            final Component component = this.gson.fromJson(element, SerializerFactory.COMPONENT_TYPE);
+            if (component instanceof TextComponent) {
+                return ((TextComponent) component).content();
+            }
+        }
+        return this.gson.fromJson(element, SerializerFactory.STRING_TYPE);
+    }
+    // packetevents patch end
 
     private Codec.Decoder<Component, String, JsonParseException> decoder() {
         return string -> this.gson.fromJson(string, SerializerFactory.COMPONENT_TYPE);
