@@ -136,14 +136,14 @@ public enum PaletteType {
     }
 
     @Nullable IRegistry<Biome> getBiomeRegistry(PacketWrapper<?> wrapper) {
-        return this == BIOME ? wrapper.replaceRegistry(Biomes.getRegistry()) : null;
+        return this == BIOME || this == BIOME_26_4 ? wrapper.replaceRegistry(Biomes.getRegistry()) : null;
     }
 
     int getDirectBits(@Nullable ClientVersion version, @Nullable IRegistry<Biome> biomeRegistry) {
         PacketEventsAPI<?> api = PacketEvents.getAPI();
         if (api == null) {
             // Mapping resources require an initialized API.
-            return this == BIOME ? 7 : GlobalPalette.BITS_PER_ENTRY;
+            return this == BIOME || this == BIOME_26_4 ? 7 : GlobalPalette.BITS_PER_ENTRY;
         }
         if (version == null || version == ClientVersion.UNKNOWN) {
             version = api.getServerManager().getVersion().toClientVersion();
