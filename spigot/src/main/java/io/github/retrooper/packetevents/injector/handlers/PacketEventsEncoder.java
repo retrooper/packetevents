@@ -162,6 +162,13 @@ public class PacketEventsEncoder extends ChannelOutboundHandlerAdapter {
             // handed ownership to the next handler (or released it) so failures don't leak it.
             boolean handled = false;
             try {
+                if (this.maybeRelocateBehindVia(ctx)) {
+                    // already translated and compressed, it must not be read as a packet of the server
+                    ctx.write(msg, promise);
+                    handled = true;
+                    return;
+                }
+
                 boolean needsRecompression = this.maybeRelocateForCompression(ctx, (ByteBuf) msg);
                 ConnectionState connectionState = this.preVia == PreViaState.PRE_VIA ? this.user.getClientEncoderState() : this.user.getEncoderState();
                 this.handleClientBoundPacket(ctx.channel(), this.user, this.player, (ByteBuf) msg,
@@ -259,6 +266,19 @@ public class PacketEventsEncoder extends ChannelOutboundHandlerAdapter {
         }
 
         super.exceptionCaught(ctx, cause);
+    }
+
+    /**
+     * @return whether the current packet has already been translated by ViaVersion and must be passed on untouched
+     */
+    private boolean maybeRelocateBehindVia(ChannelHandlerContext ctx) {
+        if (this.compressionHandled || !this.relocateOnCompression || this.preVia == PreViaState.PRE_VIA
+                || !PacketHandlerRelocation.isInFrontOfRelocatedVia(ctx.pipeline())) {
+            return false;
+        }
+        this.compressionHandled = true;
+        PacketHandlerRelocation.inject(ctx.channel(), this.user, PacketHandlerRelocation.Slot.NORMAL);
+        return true;
     }
 
     private boolean maybeRelocateForCompression(ChannelHandlerContext ctx, ByteBuf buffer) throws InvocationTargetException {
