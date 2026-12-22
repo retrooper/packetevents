@@ -243,7 +243,8 @@ public class WrappedBlockState {
      * Returns the size of the flattened block state registry for the given version.
      */
     public static int getRegistrySize(ClientVersion version) {
-        return BY_ID[loadMappings(version)].size();
+        Object[] states = BY_ID.get(loadMappings(version));
+        return states == null || states.length == 0 ? 0 : states.length - 1;
     }
 
     @NotNull
