@@ -21,13 +21,15 @@ package com.github.retrooper.packetevents.protocol.component.builtin.item;
 import com.github.retrooper.packetevents.protocol.nbt.NBTList;
 import com.github.retrooper.packetevents.protocol.nbt.NBTString;
 import com.github.retrooper.packetevents.resources.ResourceLocation;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class ItemRecipes {
+public class ItemRecipes implements Copyable<ItemRecipes> {
 
     private List<ResourceLocation> recipes;
 
@@ -68,6 +70,11 @@ public class ItemRecipes {
 
     public void setRecipes(List<ResourceLocation> recipes) {
         this.recipes = recipes;
+    }
+
+    @Override
+    public @NotNull ItemRecipes copy() {
+        return new ItemRecipes(new ArrayList<>(this.recipes));
     }
 
     @Override

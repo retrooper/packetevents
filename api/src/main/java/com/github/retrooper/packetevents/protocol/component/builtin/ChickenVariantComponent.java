@@ -22,15 +22,17 @@ import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.entity.chicken.ChickenVariant;
 import com.github.retrooper.packetevents.protocol.entity.chicken.ChickenVariants;
 import com.github.retrooper.packetevents.protocol.mapper.MaybeMappedEntity;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
 /**
  * @versions 1.21.5+
  */
-public class ChickenVariantComponent {
+public class ChickenVariantComponent implements Copyable<ChickenVariantComponent> {
 
     private MaybeMappedEntity<ChickenVariant> variant;
 
@@ -69,6 +71,11 @@ public class ChickenVariantComponent {
 
     public void setVariant(MaybeMappedEntity<ChickenVariant> variant) {
         this.variant = variant;
+    }
+
+    @Override
+    public @NotNull ChickenVariantComponent copy() {
+        return new ChickenVariantComponent(this.variant);
     }
 
     @Override

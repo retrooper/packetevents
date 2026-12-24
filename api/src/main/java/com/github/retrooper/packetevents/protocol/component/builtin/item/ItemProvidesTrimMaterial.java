@@ -22,15 +22,17 @@ import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.item.trimmaterial.TrimMaterial;
 import com.github.retrooper.packetevents.protocol.item.trimmaterial.TrimMaterials;
 import com.github.retrooper.packetevents.protocol.mapper.MaybeMappedEntity;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
 /**
  * @versions 1.21.5+
  */
-public class ItemProvidesTrimMaterial {
+public class ItemProvidesTrimMaterial implements Copyable<ItemProvidesTrimMaterial> {
 
     private MaybeMappedEntity<TrimMaterial> material;
 
@@ -68,6 +70,11 @@ public class ItemProvidesTrimMaterial {
 
     public void setMaterial(MaybeMappedEntity<TrimMaterial> material) {
         this.material = material;
+    }
+
+    @Override
+    public @NotNull ItemProvidesTrimMaterial copy() {
+        return new ItemProvidesTrimMaterial(this.material);
     }
 
     @Override

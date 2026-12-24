@@ -19,11 +19,13 @@
 package com.github.retrooper.packetevents.protocol.component.builtin;
 
 import com.github.retrooper.packetevents.protocol.color.DyeColor;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
-public class TropicalFishPatternColorComponent {
+public class TropicalFishPatternColorComponent implements Copyable<TropicalFishPatternColorComponent> {
 
     private DyeColor color;
 
@@ -46,6 +48,11 @@ public class TropicalFishPatternColorComponent {
 
     public void setDyeColor(DyeColor color) {
         this.color = color;
+    }
+
+    @Override
+    public @NotNull TropicalFishPatternColorComponent copy() {
+        return new TropicalFishPatternColorComponent(this.color);
     }
 
     @Override

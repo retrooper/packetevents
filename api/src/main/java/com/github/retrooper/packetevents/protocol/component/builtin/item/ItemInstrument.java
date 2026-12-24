@@ -22,15 +22,17 @@ import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.item.instrument.Instrument;
 import com.github.retrooper.packetevents.protocol.item.instrument.Instruments;
 import com.github.retrooper.packetevents.protocol.mapper.MaybeMappedEntity;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
 /**
  * @versions 1.20.5+
  */
-public class ItemInstrument {
+public class ItemInstrument implements Copyable<ItemInstrument> {
 
     private MaybeMappedEntity<Instrument> instrument;
 
@@ -69,6 +71,11 @@ public class ItemInstrument {
 
     public void setInstrument(MaybeMappedEntity<Instrument> instrument) {
         this.instrument = instrument;
+    }
+
+    @Override
+    public @NotNull ItemInstrument copy() {
+        return new ItemInstrument(this.instrument);
     }
 
     @Override

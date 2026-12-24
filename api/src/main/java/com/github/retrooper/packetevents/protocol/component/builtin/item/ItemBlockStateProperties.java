@@ -19,13 +19,16 @@
 package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
 import com.github.retrooper.packetevents.protocol.world.states.type.StateValue;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
-public class ItemBlockStateProperties {
+public class ItemBlockStateProperties implements Copyable<ItemBlockStateProperties> {
 
     private Map<String, String> properties;
 
@@ -83,6 +86,11 @@ public class ItemBlockStateProperties {
 
     public void setProperties(Map<String, String> properties) {
         this.properties = properties;
+    }
+
+    @Override
+    public @NotNull ItemBlockStateProperties copy() {
+        return new ItemBlockStateProperties(new HashMap<>(this.properties));
     }
 
     @Override

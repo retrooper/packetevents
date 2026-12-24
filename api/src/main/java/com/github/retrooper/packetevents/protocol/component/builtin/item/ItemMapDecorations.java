@@ -25,15 +25,17 @@ import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
 import com.github.retrooper.packetevents.protocol.nbt.NBTDouble;
 import com.github.retrooper.packetevents.protocol.nbt.NBTFloat;
 import com.github.retrooper.packetevents.protocol.nbt.NBTString;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
-public class ItemMapDecorations {
+public class ItemMapDecorations implements Copyable<ItemMapDecorations> {
 
     private Map<String, Decoration> decorations;
 
@@ -82,6 +84,20 @@ public class ItemMapDecorations {
     }
 
     @Override
+    public @NotNull ItemMapDecorations copy() {
+        return new ItemMapDecorations(new HashMap<>(this.decorations));
+    }
+
+    @Override
+    public @NotNull ItemMapDecorations deepCopy() {
+        final Map<String, Decoration> decorationCopy = new HashMap<>(this.decorations.size());
+        for (Map.Entry<String, Decoration> e : this.decorations.entrySet()) {
+            decorationCopy.put(e.getKey(), e.getValue().copy());
+        }
+        return new ItemMapDecorations(decorationCopy);
+    }
+
+    @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
         if (!(obj instanceof ItemMapDecorations)) return false;
@@ -94,7 +110,7 @@ public class ItemMapDecorations {
         return Objects.hashCode(this.decorations);
     }
 
-    public static final class Decoration {
+    public static final class Decoration implements Copyable<Decoration> {
 
         private MapDecorationType type;
         private double x;
@@ -155,6 +171,11 @@ public class ItemMapDecorations {
 
         public void setRotation(float rotation) {
             this.rotation = rotation;
+        }
+
+        @Override
+        public @NotNull Decoration copy() {
+            return new Decoration(this.type, this.x, this.z, this.rotation);
         }
 
         @Override

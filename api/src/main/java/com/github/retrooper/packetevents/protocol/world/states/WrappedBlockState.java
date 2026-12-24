@@ -37,6 +37,7 @@ import com.github.retrooper.packetevents.protocol.world.states.enums.West;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateValue;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.util.IdTable;
 import com.github.retrooper.packetevents.util.LogManager;
 import com.github.retrooper.packetevents.util.mappings.MappingHelper;
@@ -65,7 +66,7 @@ import java.util.Objects;
  * <p>
  * Mappings from modern versions are from ViaVersion, who have a similar (but a bit slower) system.
  */
-public class WrappedBlockState {
+public class WrappedBlockState implements Copyable<WrappedBlockState> {
 
     // all versions where block state mappings were changed TODO UPDATE
     private static final ClientVersion[] MAPPING_VERSION_STEPS = new ClientVersion[]{
@@ -265,7 +266,7 @@ public class WrappedBlockState {
         if (globalID == 0) return AIR; // Hardcode for performance
         byte mappingsIndex = loadMappings(version);
         final WrappedBlockState state = lookupById(mappingsIndex, globalID);
-        return clone ? state.clone() : state;
+        return clone ? state.copy() : state;
     }
 
     @NotNull
@@ -282,7 +283,7 @@ public class WrappedBlockState {
     public static WrappedBlockState getByString(ClientVersion version, String string, boolean clone) {
         byte mappingsIndex = loadMappings(version);
         final WrappedBlockState state = BY_STRING[mappingsIndex].getOrDefault(string.replace("minecraft:", ""), AIR);
-        return clone ? state.clone() : state;
+        return clone ? state.copy() : state;
     }
 
     @NotNull
@@ -304,7 +305,7 @@ public class WrappedBlockState {
             PacketEvents.getAPI().getLogManager().debug("Default state for " + type.getName() + " is null. Returning AIR");
             return AIR;
         }
-        return clone ? state.clone() : state;
+        return clone ? state.copy() : state;
     }
 
     private static byte getMappingsIndex(ClientVersion version) {
@@ -501,9 +502,21 @@ public class WrappedBlockState {
         }
     }
 
+    /**
+     * Creates a copy of this block state. The property map is copied lazily on the first modification.
+     */
+    @Override
+    public WrappedBlockState copy() {
+        return new WrappedBlockState(this.type, this.data, this.globalID, this.mappingsIndex);
+    }
+
+    /**
+     * @deprecated use {@link #copy()}
+     */
+    @Deprecated
     @Override
     public WrappedBlockState clone() {
-        return new WrappedBlockState(type, data, globalID, mappingsIndex);
+        return this.copy();
     }
 
     @Override
@@ -1563,7 +1576,7 @@ public class WrappedBlockState {
         int oldGlobalID = globalID;
         globalID = getGlobalIdNoCache();
         if (globalID == -1) { // -1 maps to no block as negative ID are impossible
-            WrappedBlockState blockState = lookupById(this.mappingsIndex, oldGlobalID).clone();
+            WrappedBlockState blockState = lookupById(this.mappingsIndex, oldGlobalID);
             this.type = blockState.type;
             this.globalID = blockState.globalID;
             this.data = new HashMap<>(blockState.data);

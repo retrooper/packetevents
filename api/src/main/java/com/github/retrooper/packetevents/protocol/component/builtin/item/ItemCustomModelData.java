@@ -20,8 +20,10 @@ package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.color.Color;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -39,7 +41,7 @@ import java.util.Objects;
  * When working with legacy versions, the first element in the {@link #floats}
  * will represent the legacy single integer, just like Mojang is handling this.
  */
-public class ItemCustomModelData {
+public class ItemCustomModelData implements Copyable<ItemCustomModelData> {
 
     private List<Float> floats;
     private List<Boolean> flags;
@@ -131,6 +133,12 @@ public class ItemCustomModelData {
         } else {
             this.floats.set(0, (float) legacyId);
         }
+    }
+
+    @Override
+    public @NotNull ItemCustomModelData copy() {
+        return new ItemCustomModelData(new ArrayList<>(this.floats), new ArrayList<>(this.flags),
+                new ArrayList<>(this.strings), new ArrayList<>(this.colors));
     }
 
     @Override

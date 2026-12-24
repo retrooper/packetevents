@@ -23,7 +23,9 @@ import com.github.retrooper.packetevents.protocol.item.banner.BannerPattern;
 import com.github.retrooper.packetevents.protocol.item.banner.BannerPatterns;
 import com.github.retrooper.packetevents.protocol.mapper.MappedEntitySet;
 import com.github.retrooper.packetevents.resources.ResourceLocation;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.Objects;
@@ -32,7 +34,7 @@ import java.util.Objects;
  * @versions 1.21.5+
  */
 @NullMarked
-public class ItemProvidesBannerPatterns {
+public class ItemProvidesBannerPatterns implements Copyable<ItemProvidesBannerPatterns> {
 
     /**
      * @versions 26.1+
@@ -91,6 +93,11 @@ public class ItemProvidesBannerPatterns {
 
     public void setTagKey(ResourceLocation tagKey) {
         this.set = new MappedEntitySet<>(tagKey);
+    }
+
+    @Override
+    public @NotNull ItemProvidesBannerPatterns copy() {
+        return new ItemProvidesBannerPatterns(this.set);
     }
 
     @Override

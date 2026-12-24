@@ -18,12 +18,15 @@
 
 package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class ItemFireworks {
+public class ItemFireworks implements Copyable<ItemFireworks> {
 
     private int flightDuration;
     private List<FireworkExplosion> explosions;
@@ -62,6 +65,17 @@ public class ItemFireworks {
 
     public void setExplosions(List<FireworkExplosion> explosions) {
         this.explosions = explosions;
+    }
+
+    @Override
+    public @NotNull ItemFireworks copy() {
+        return new ItemFireworks(this.flightDuration, new ArrayList<>(this.explosions));
+    }
+
+    @Override
+    public @NotNull ItemFireworks deepCopy() {
+        final List<FireworkExplosion> copy = Copyable.deepCopyAll(this.explosions);
+        return new ItemFireworks(this.flightDuration, copy);
     }
 
     @Override
