@@ -162,13 +162,26 @@ public class PacketEventsEncoder extends ChannelOutboundHandlerAdapter {
             // handed ownership to the next handler (or released it) so failures don't leak it.
             boolean handled = false;
             try {
-                boolean needsRecompression = this.maybeRelocateForCompression(ctx, (ByteBuf) msg);
+                ByteBuf buffer = (ByteBuf) msg;
+                boolean needsRecompression = this.maybeRelocateForCompression(ctx, buffer);
                 ConnectionState connectionState = this.preVia == PreViaState.PRE_VIA ? this.user.getClientEncoderState() : this.user.getEncoderState();
-                this.handleClientBoundPacket(ctx.channel(), this.user, this.player, (ByteBuf) msg,
-                        this.preVia != PreViaState.PRE_VIA, connectionState, this.preVia == PreViaState.PRE_VIA, this.promise);
+                int originalReaderIndex = buffer.readerIndex();
+                try {
+                    this.handleClientBoundPacket(ctx.channel(), this.user, this.player, buffer,
+                            this.preVia != PreViaState.PRE_VIA, connectionState, this.preVia == PreViaState.PRE_VIA, this.promise);
+                } catch (Throwable throwable) {
+                    String errorMessage = "Failed to process outbound packet (state=" + connectionState + ", preVia=" + this.preVia
+                            + "); forwarding unmodified packet";
+                    if (PacketEvents.getAPI().getSettings().isFullStackTraceEnabled()) {
+                        PacketEvents.getAPI().getLogManager().warn(errorMessage, throwable);
+                    } else {
+                        PacketEvents.getAPI().getLogManager().debug(errorMessage + ": " + throwable);
+                    }
+                    buffer.readerIndex(originalReaderIndex);
+                }
 
                 // check if the packet got canceled
-                if (!((ByteBuf) msg).isReadable()) {
+                if (!buffer.isReadable()) {
                     handled = true;
                     ReferenceCountUtil.release(msg);
                     promise.trySuccess();
@@ -177,11 +190,19 @@ public class PacketEventsEncoder extends ChannelOutboundHandlerAdapter {
 
                 // no viaversion present, still call fallback handlers
                 if (this.preVia == PreViaState.FALLBACK) {
-                    this.handleClientBoundPacket(ctx.channel(), this.user, this.player, (ByteBuf) msg,
-                            true, this.user.getClientEncoderState(), true, this.promise);
+                    int fallbackReaderIndex = buffer.readerIndex();
+                    try {
+                        this.handleClientBoundPacket(ctx.channel(), this.user, this.player, buffer,
+                                true, this.user.getClientEncoderState(), true, this.promise);
+                    } catch (Throwable throwable) {
+                        PacketEvents.getAPI().getLogManager().warn(
+                                "Failed to process outbound fallback packet (state=" + this.user.getClientEncoderState()
+                                        + "); forwarding unmodified packet", throwable);
+                        buffer.readerIndex(fallbackReaderIndex);
+                    }
 
                     // check if the packet got canceled by a client-versioned listener
-                    if (!((ByteBuf) msg).isReadable()) {
+                    if (!buffer.isReadable()) {
                         handled = true;
                         ReferenceCountUtil.release(msg);
                         promise.trySuccess();
@@ -190,7 +211,7 @@ public class PacketEventsEncoder extends ChannelOutboundHandlerAdapter {
                 }
 
                 if (needsRecompression) {
-                    PacketHandlerRelocation.compressBuffer(ctx, (ByteBuf) msg);
+                    PacketHandlerRelocation.compressBuffer(ctx, buffer);
                 }
 
                 ctx.write(msg, promise);

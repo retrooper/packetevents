@@ -93,14 +93,20 @@ public class InternalPacketListener extends PacketListenerAbstract {
 
         // The server sends dimension information in configuration phase, since 1.20.2
         else if (event.getPacketType() == PacketType.Configuration.Server.REGISTRY_DATA) {
-            WrapperConfigServerRegistryData packet = new WrapperConfigServerRegistryData(event);
+            try {
+                WrapperConfigServerRegistryData packet = new WrapperConfigServerRegistryData(event);
 
-            if (packet.getElements() != null) { // since 1.20.5
-                // Registries can reference ones sent after them, so wait for all of them like the client does
-                user.addPendingRegistry(packet.getRegistryKey(), packet.getElements());
-            }
-            if (packet.getRegistryData() != null) { // 1.20.2 to 1.20.5
-                SynchronizedRegistriesHandler.handleLegacyRegistries(user, packet, packet.getRegistryData());
+                if (packet.getElements() != null) { // since 1.20.5
+                    // Registries can reference ones sent after them, so wait for all of them like the client does
+                    user.addPendingRegistry(packet.getRegistryKey(), packet.getElements());
+                }
+                if (packet.getRegistryData() != null) { // 1.20.2 to 1.20.5
+                    SynchronizedRegistriesHandler.handleLegacyRegistries(user, packet, packet.getRegistryData());
+                }
+            } catch (Exception exception) {
+                // Do not let a registry read error drop the outgoing REGISTRY_DATA packet
+                PacketEvents.getAPI().getLogManager().warn(
+                        "Failed to read REGISTRY_DATA packet for " + user + "; forwarding unmodified packet", exception);
             }
         }
 

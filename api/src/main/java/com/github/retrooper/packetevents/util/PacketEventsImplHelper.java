@@ -80,10 +80,28 @@ public final class PacketEventsImplHelper {
         if (!packetSendEvent.isCancelled()) {
             //Did they ever use a wrapper?
             if (packetSendEvent.getLastUsedWrapper() != null) {
-                //Rewrite the buffer
-                ByteBufHelper.clear(buffer);
-                packetSendEvent.getLastUsedWrapper().writeVarInt(packetSendEvent.getPacketId());
-                packetSendEvent.getLastUsedWrapper().write();
+                // Save original bytes so a failed re-encode never corrupts the outbound buffer
+                ByteBufHelper.readerIndex(buffer, preProcessIndex);
+                byte[] backup = ByteBufHelper.copyBytes(buffer);
+                try {
+                    //Rewrite the buffer
+                    ByteBufHelper.clear(buffer);
+                    packetSendEvent.getLastUsedWrapper().writeVarInt(packetSendEvent.getPacketId());
+                    packetSendEvent.getLastUsedWrapper().write();
+                } catch (Throwable throwable) {
+                    String msg = "Failed to re-encode outbound packet " + packetSendEvent.getPacketType()
+                            + " (id=" + packetSendEvent.getPacketId()
+                            + ", state=" + connectionState
+                            + ", wrapper=" + packetSendEvent.getLastUsedWrapper().getClass().getName()
+                            + "); restoring original bytes";
+                    if (PacketEvents.getAPI().getSettings().isFullStackTraceEnabled()) {
+                        PacketEvents.getAPI().getLogManager().warn(msg, throwable);
+                    } else {
+                        PacketEvents.getAPI().getLogManager().debug(msg + ": " + throwable);
+                    }
+                    ByteBufHelper.clear(buffer);
+                    ByteBufHelper.writeBytes(buffer, backup);
+                }
             } else {
                 //If no wrappers were used, just pass on the original buffer.
                 //Correct the reader index, basically what the next handler is expecting.
