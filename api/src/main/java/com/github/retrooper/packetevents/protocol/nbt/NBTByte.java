@@ -24,7 +24,20 @@ import org.jspecify.annotations.Nullable;
 @NullMarked
 public class NBTByte extends NBTNumber {
 
+    public static final NBTByte ZERO = new NBTByte((byte) 0);
+    public static final NBTByte ONE = new NBTByte((byte) 1);
+
     protected final byte value;
+
+    public static NBTByte of(boolean value) {
+        return value ? ONE : ZERO;
+    }
+
+    public static NBTByte of(byte value) {
+        if (value == 0) return ZERO;
+        if (value == 1) return ONE;
+        return new NBTByte(value);
+    }
 
     public NBTByte(byte value) {
         this.value = value;

@@ -85,13 +85,16 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
 public class AdventureNBTSerializer implements ComponentSerializer<Component, Component, NBT> {
 
-    private static final Set<TextDecoration> DECORATIONS = TextDecoration.NAMES.values();
+    private static final TextDecoration[] DECORATIONS = TextDecoration.values();
+    private static final char[] HEX_CHARS = {
+            '0', '1', '2', '3', '4', '5', '6', '7',
+            '8', '9', 'A', 'B', 'C', 'D', 'E', 'F'
+    };
 
     private final ClientVersion version;
     private final boolean downsampleColor;
@@ -446,7 +449,7 @@ public class AdventureNBTSerializer implements ComponentSerializer<Component, Co
         }
 
         if (component.hasStyling()) {
-            this.serializeStyle(component.style(), wrapper).getTags().forEach(writer::write);
+            this.serializeStyleInto(component.style(), wrapper, writer);
         }
 
         // component children
@@ -599,6 +602,12 @@ public class AdventureNBTSerializer implements ComponentSerializer<Component, Co
         if (style.isEmpty()) return new NBTCompound();
 
         NBTWriter writer = new NBTWriter(new NBTCompound());
+        this.serializeStyleInto(style, wrapper, writer);
+        return writer.compound;
+    }
+
+    private void serializeStyleInto(Style style, PacketWrapper<?> wrapper, NBTWriter writer) {
+        if (style.isEmpty()) return;
 
         Key font = style.font();
         if (font != null) writer.writeUTF("font", font.asString());
@@ -747,8 +756,6 @@ public class AdventureNBTSerializer implements ComponentSerializer<Component, Co
                     break;
             }
         }
-
-        return writer.compound;
     }
     // -------------------------------------------------
 
@@ -773,7 +780,16 @@ public class AdventureNBTSerializer implements ComponentSerializer<Component, Co
         } else if (this.downsampleColor) {
             return NamedTextColor.NAMES.key(NamedTextColor.nearestTo(value));
         } else {
-            return String.format(Locale.ROOT, "%c%06X", TextColor.HEX_CHARACTER, value.value());
+            int rgb = value.value();
+            char[] chars = new char[7];
+            chars[0] = TextColor.HEX_CHARACTER;
+            chars[1] = HEX_CHARS[(rgb >>> 20) & 0xF];
+            chars[2] = HEX_CHARS[(rgb >>> 16) & 0xF];
+            chars[3] = HEX_CHARS[(rgb >>> 12) & 0xF];
+            chars[4] = HEX_CHARS[(rgb >>> 8) & 0xF];
+            chars[5] = HEX_CHARS[(rgb >>> 4) & 0xF];
+            chars[6] = HEX_CHARS[rgb & 0xF];
+            return new String(chars);
         }
     }
     // -------------------------------------------------
@@ -975,11 +991,11 @@ public class AdventureNBTSerializer implements ComponentSerializer<Component, Co
         }
 
         public void writeBoolean(String key, boolean value) {
-            compound.setTag(key, new NBTByte(value ? (byte) 1 : (byte) 0));
+            compound.setTag(key, NBTByte.of(value));
         }
 
         public void writeByte(String key, byte value) {
-            compound.setTag(key, new NBTByte(value));
+            compound.setTag(key, NBTByte.of(value));
         }
 
         public void writeShort(String key, short value) {
