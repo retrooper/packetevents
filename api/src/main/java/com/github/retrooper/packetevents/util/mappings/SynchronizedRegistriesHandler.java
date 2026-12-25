@@ -147,7 +147,7 @@ public final class SynchronizedRegistriesHandler {
                 new RegistryEntry<>(ChickenSoundVariants.getRegistry(), ChickenSoundVariant.CODEC),
                 new RegistryEntry<>(SulfurCubeArchtypes.getRegistry(), SulfurCubeArchtype.DIRECT_CODEC),
                 new RegistryEntry<>(DecoratedPotPatterns.getRegistry(), DecoratedPotPattern.CODEC),
-                new RegistryEntry<>(BlockStateProviders.getRegistry(), BlockStateProvider.DIRECT_CODEC),
+                new RegistryEntry<>(BlockStateProviders.getRegistry(), NbtEntryDecoder.fromDecoder(BlockStateProvider.DIRECT_CODEC), true),
                 new RegistryEntry<>(BlockTransformers.getRegistry(), BlockTransformer.DIRECT_CODEC),
                 new RegistryEntry<>(BlockSoundSets.getRegistry(), BlockSoundSet.DIRECT_CODEC),
                 new RegistryEntry<>(DispenseBehaviors.getRegistry(), DispenseBehaviorEntry.DIRECT_CODEC)
@@ -271,6 +271,8 @@ public final class SynchronizedRegistriesHandler {
 
         private final IRegistry<T> baseRegistry;
         private final NbtEntryDecoder<T> decoder;
+        // whether entries hold references to other entries of this registry
+        private final boolean selfReferencing;
 
         // each registry may have a synchronized registry cache, for convenience and enhanced performance
         //
@@ -296,8 +298,17 @@ public final class SynchronizedRegistriesHandler {
                 IRegistry<T> baseRegistry,
                 NbtEntryDecoder<T> decoder
         ) {
+            this(baseRegistry, decoder, false);
+        }
+
+        public RegistryEntry(
+                IRegistry<T> baseRegistry,
+                NbtEntryDecoder<T> decoder,
+                boolean selfReferencing
+        ) {
             this.baseRegistry = baseRegistry;
             this.decoder = decoder;
+            this.selfReferencing = selfReferencing;
         }
 
         public @Nullable SimpleRegistry<T> getSyncedRegistry(Object key) {
@@ -317,22 +328,12 @@ public final class SynchronizedRegistriesHandler {
         ) {
             ResourceLocation elementName = element.getId();
             ClientVersion version = wrapper.getServerVersion().toClientVersion();
-            T baseEntry = this.baseRegistry.getByName(version, elementName);
-
-            // save new element definition in base entry for comparison - and fallback
             TypesBuilderData data = new SimpleTypesBuilderData(elementName, id);
-            T copiedBaseEntry = baseEntry == null ? null : baseEntry.copy(data);
 
             if (element.getData() != null) {
                 // data was provided, use registry element sent over network
-                T value = this.decoder.decode(element.getData(), wrapper, data);
-                if (!value.deepEquals(copiedBaseEntry)) {
-                    // only define decoded value if it doesn't match the base
-                    // registry value; this ensures we don't save everything twice,
-                    // if it has been already stored in memory
-                    registry.define(elementName, id, value);
-                    return;
-                }
+                registry.define(elementName, id, this.decoder.decode(element.getData(), wrapper, data));
+                return;
             }
 
             // fallback to looking up in vanilla registry;
@@ -346,8 +347,9 @@ public final class SynchronizedRegistriesHandler {
             // this will cause issues, especially when some datapack overrides world height
             // of a vanilla dimension - and this can't be fixed (unless I missed something)
 
-            if (copiedBaseEntry != null) {
-                registry.define(elementName, id, copiedBaseEntry);
+            T baseEntry = this.baseRegistry.getByName(version, elementName);
+            if (baseEntry != null) {
+                registry.define(elementName, id, baseEntry.copy(data));
                 return;
             }
 
@@ -357,11 +359,49 @@ public final class SynchronizedRegistriesHandler {
                     + elementName + " for " + this.getRegistryKey());
         }
 
+        private void deduplicateElement(
+                SimpleRegistry<T> registry,
+                RegistryElement element,
+                int id, ClientVersion version
+        ) {
+            T value = registry.getById(version, id);
+            if (value == null) {
+                return; // unknown element
+            }
+            ResourceLocation elementName = element.getId();
+            T baseEntry = this.baseRegistry.getByName(version, elementName);
+            if (element.getData() != null && baseEntry != null) {
+                // only keep decoded value if it doesn't match the base
+                // registry value; this ensures we don't save everything twice,
+                // if it has been already stored in memory
+                T copiedBaseEntry = baseEntry.copy(new SimpleTypesBuilderData(elementName, id));
+                if (value.deepEquals(copiedBaseEntry)) {
+                    value = copiedBaseEntry;
+                }
+            }
+            registry.define(elementName, id, value);
+        }
+
+        private PacketWrapper<?> createSelfReferencingWrapper(SimpleRegistry<T> registry, PacketWrapper<?> wrapper) {
+            IRegistryHolder holder = wrapper.getRegistryHolder();
+            PacketWrapper<?> elementWrapper = new PacketWrapper<>(wrapper.getClientVersion(), wrapper.getServerVersion(), -2);
+            elementWrapper.setRegistryHolder((registryKey, version) -> registryKey.equals(registry.getRegistryKey())
+                    ? registry : holder.getRegistry(registryKey, version));
+            return elementWrapper;
+        }
+
         public SimpleRegistry<T> createFromElements(List<RegistryElement> elements, PacketWrapper<?> wrapper) {
             SimpleRegistry<T> registry = new SimpleRegistry<>(this.getRegistryKey());
+            // references have to point to the registry which is currently being created
+            PacketWrapper<?> elementWrapper = this.selfReferencing
+                    ? this.createSelfReferencingWrapper(registry, wrapper) : wrapper;
             for (int id = 0; id < elements.size(); id++) {
-                RegistryElement element = elements.get(id);
-                this.handleElement(registry, element, id, wrapper);
+                this.handleElement(registry, elements.get(id), id, elementWrapper);
+            }
+            // comparing entries resolves their references, which is only possible after all entries have been defined
+            ClientVersion version = wrapper.getServerVersion().toClientVersion();
+            for (int id = 0; id < elements.size(); id++) {
+                this.deduplicateElement(registry, elements.get(id), id, version);
             }
             return registry;
         }
