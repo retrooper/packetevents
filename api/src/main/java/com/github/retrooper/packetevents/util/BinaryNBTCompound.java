@@ -19,6 +19,7 @@ package com.github.retrooper.packetevents.util;
 
 import java.util.Arrays;
 
+@Deprecated
 public class BinaryNBTCompound {
 
     private final byte[] data;

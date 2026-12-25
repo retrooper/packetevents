@@ -45,14 +45,15 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
+import java.lang.ref.SoftReference;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
 
 /**
  * This class is designed to take advantage of modern minecraft versions
@@ -111,10 +112,11 @@ public class WrappedBlockState {
     private static final WrappedBlockState[] EMPTY_STATES = new WrappedBlockState[0];
     private static final IdTable<WrappedBlockState> BY_ID = new IdTable<>(HIGHEST_MAPPING_INDEX + 1);
     private static final Map<WrappedBlockState, String>[] INTO_STRING = new Map[HIGHEST_MAPPING_INDEX + 1];
-    private static final Map<WrappedBlockState, Integer>[] INTO_ID = new Map[HIGHEST_MAPPING_INDEX + 1];
+    private static final Map<WrappedBlockState, WrappedBlockState>[] INTO_ID = new Map[HIGHEST_MAPPING_INDEX + 1];
     private static final Map<StateType, WrappedBlockState>[] DEFAULT_STATES = new Map[HIGHEST_MAPPING_INDEX + 1];
 
     private static final Map<String, String> STRING_UPDATER = new HashMap<>();
+    private static SoftReference<Map<Map<StateValue, Object>, StateCacheValue>> STATE_DATA_CACHE;
 
     static {
         STRING_UPDATER.put("grass_path", "dirt_path"); // 1.16 -> 1.17
@@ -130,7 +132,7 @@ public class WrappedBlockState {
         BY_STRING[AIR_MAPPING_INDEX] = Collections.singletonMap(airName, AIR);
         BY_ID.put(AIR_MAPPING_INDEX, 0, AIR); // AIR's global id is 0
         INTO_STRING[AIR_MAPPING_INDEX] = Collections.singletonMap(AIR, airName);
-        INTO_ID[AIR_MAPPING_INDEX] = Collections.singletonMap(AIR, AIR.getGlobalId());
+        INTO_ID[AIR_MAPPING_INDEX] = Collections.singletonMap(AIR, AIR);
         DEFAULT_STATES[AIR_MAPPING_INDEX] = Collections.singletonMap(AIR.getType(), AIR);
     }
 
@@ -191,10 +193,18 @@ public class WrappedBlockState {
         PacketEvents.getAPI().getLogManager().info("Loading block mappings for " + version + "/" + mappingsIndex + "...");
         long start = System.nanoTime();
 
+        Map<Map<StateValue, Object>, StateCacheValue> cache = STATE_DATA_CACHE != null ? STATE_DATA_CACHE.get() : null;
+        if (cache == null) {
+            cache = buildStateDataCache();
+            STATE_DATA_CACHE = new SoftReference<>(cache);
+        }
+
+        Map<String, Object>[] stateEnumCache = new Map[StateValue.values().length];
+        Map<StateValue, Object> dataCache = new LinkedHashMap<>(16);
         if (mappingsIndex == LEGACY_MAPPING_INDEX) {
-            loadLegacy(buildStateDataCache());
+            loadLegacy(cache, stateEnumCache, dataCache);
         } else {
-            loadModern(buildStateDataCache(), version);
+            loadModern(cache, stateEnumCache, dataCache, version);
         }
 
         double timeDiff = (System.nanoTime() - start) / 1_000_000d;
@@ -203,26 +213,28 @@ public class WrappedBlockState {
     }
 
     private static Map<Map<StateValue, Object>, StateCacheValue> buildStateDataCache() {
-        // Try to reduce memory footprint by re-using hashmaps when they are equal
-        // We do this by setting the key to the NBTCompound of the data and the value to the data
-        // this.data = cache.computeIfAbsent(dataContent, (key) -> { // NBTCompound to data });
+        // Try to reduce memory footprint by re-using maps when they are equal
+        // We do this by setting the key to the data map and the value to the StateCacheValue
         // This will get an equal value if present, otherwise it will compute the value
-        // Once this is done, we remove this cache to save memory
+        // Once this is done, we keep only a SoftReference so GC can reclaim it under memory pressure
         // A HashMap is used instead of another data type because a hashmap is o(1)
         //
         // 6160 total combinations, last updated with 1.20.5
         // This brings total memory usage from 62 MB to 34 MB, a 28 MB reduction
         // Using a HashMap reduces memory usage to less than a megabyte, I can't get precise numbers because it is hard to see on a heapdump
 
-        Map<Map<StateValue, Object>, StateCacheValue> cache = new HashMap<>();
-        for (byte i = 0; i < HIGHEST_MAPPING_INDEX; i++) {
+        Map<Map<StateValue, Object>, StateCacheValue> cache = new HashMap<>(10_000);
+        for (byte i = 0; i <= HIGHEST_MAPPING_INDEX; i++) {
             Object[] states = BY_ID.get(i);
-            if (states == null) {
+            if (states == null || states.length == 0) {
                 continue; // not loaded yet
             }
             for (Object state : states) {
                 if (state != null) {
-                    cache.computeIfAbsent(((WrappedBlockState) state).data, StateCacheValue::new);
+                    Map<StateValue, Object> data = ((WrappedBlockState) state).data;
+                    if (!data.isEmpty()) {
+                        cache.computeIfAbsent(data, StateCacheValue::new);
+                    }
                 }
             }
         }
@@ -262,7 +274,7 @@ public class WrappedBlockState {
 
     @NotNull
     public static WrappedBlockState getByGlobalId(ClientVersion version, int globalID, boolean clone) {
-        if (globalID == 0) return AIR; // Hardcode for performance
+        if (globalID <= 0) return AIR; // Hardcode for performance
         byte mappingsIndex = loadMappings(version);
         final WrappedBlockState state = lookupById(mappingsIndex, globalID);
         return clone ? state.clone() : state;
@@ -281,7 +293,7 @@ public class WrappedBlockState {
     @NotNull
     public static WrappedBlockState getByString(ClientVersion version, String string, boolean clone) {
         byte mappingsIndex = loadMappings(version);
-        final WrappedBlockState state = BY_STRING[mappingsIndex].getOrDefault(string.replace("minecraft:", ""), AIR);
+        final WrappedBlockState state = BY_STRING[mappingsIndex].getOrDefault(string.startsWith("minecraft:") ? string.substring(10) : string, AIR);
         return clone ? state.clone() : state;
     }
 
@@ -315,12 +327,131 @@ public class WrappedBlockState {
         return MAPPING_VERSIONS[version.ordinal()];
     }
 
-    private static void loadLegacy(Map<Map<StateValue, Object>, StateCacheValue> cache) {
-        Map<Integer, WrappedBlockState> stateByIdMap = new HashMap<>();
-        Map<WrappedBlockState, Integer> stateToIdMap = new HashMap<>();
-        Map<String, WrappedBlockState> stateByStringMap = new HashMap<>();
-        Map<WrappedBlockState, String> stateToStringMap = new HashMap<>();
-        Map<StateType, WrappedBlockState> stateTypeToBlockStateMap = new HashMap<>();
+    private static final class StateLoaderBuilder {
+
+        private final byte mappingsIndex;
+
+        private WrappedBlockState[] stateById;
+        private int maximumId = -1;
+
+        private final Map<WrappedBlockState, WrappedBlockState> stateToId = new HashMap<>();
+        private final Map<String, WrappedBlockState> stateByString = new HashMap<>();
+        private final Map<WrappedBlockState, String> stateToString = new HashMap<>();
+        private final Map<StateType, WrappedBlockState> defaultStates = new IdentityHashMap<>();
+
+        public StateLoaderBuilder(byte mappingsIndex) {
+            this.mappingsIndex = mappingsIndex;
+            if (mappingsIndex == LEGACY_MAPPING_INDEX) {
+                // we "guess" how many states there after loading
+                this.stateById = new WrappedBlockState[(256 << 4) - 1];
+            } else {
+                // varies by version, this is an actual guess
+                this.stateById = new WrappedBlockState[1 << 15];
+            }
+        }
+
+        public void add(WrappedBlockState state, String string, boolean def) {
+            int globalId = state.getGlobalId();
+            if (globalId > this.maximumId) {
+                this.maximumId = globalId;
+            }
+            if (this.stateById.length <= globalId) {
+                // resize array, double in length
+                this.stateById = Arrays.copyOf(this.stateById, this.stateById.length << 1);
+            }
+            this.stateById[globalId] = state;
+
+            this.stateToString.put(state, string);
+            this.stateToId.put(state, state);
+
+            // legacy handling bullshit (otherwise we could just do #put):
+            //   We want the first with this ID, to prevent invalid blocks that work with vanilla, but may
+            //   cause other things handling data to have issues, such as air with a byte value of 1
+            //   (this matters as doors read bytes if they are a half without caring what type the other block is)
+            this.stateByString.putIfAbsent(string, state);
+
+            if (def) {
+                // use #putIfAbsent for legacy block states
+                this.defaultStates.putIfAbsent(state.getType(), state);
+            }
+        }
+
+        public void register() {
+            BY_ID.put(this.mappingsIndex, this.stateById, this.maximumId + 1);
+            INTO_ID[this.mappingsIndex] = this.stateToId;
+            BY_STRING[this.mappingsIndex] = this.stateByString;
+            INTO_STRING[this.mappingsIndex] = this.stateToString;
+            DEFAULT_STATES[this.mappingsIndex] = this.defaultStates;
+        }
+    }
+
+    private static StateCacheValue readStateData(
+            SequentialNBTReader.Compound dataContent,
+            Map<Map<StateValue, Object>, StateCacheValue> cache,
+            Map<String, Object>[] stateEnumCache,
+            Map<StateValue, Object> dataCache,
+            boolean legacy
+    ) {
+        if (!dataContent.hasNext()) { // only try to read if there is data available
+            return StateCacheValue.EMPTY;
+        }
+
+        dataCache.clear();
+        for (Map.Entry<String, NBT> props : dataContent) {
+            StateValue state = StateValue.byName(props.getKey());
+            if (state == null) {
+                PacketEvents.getAPI().getLogManager().warn("Could not find value for " + props.getKey());
+                continue;
+            }
+
+            NBT value = props.getValue();
+            Object v;
+            boolean parse;
+            if (value instanceof NBTByte) {
+                v = ((NBTByte) value).getAsByte() != 0;
+                parse = state.getDataClass() != boolean.class;
+            } else if (value instanceof NBTNumber) {
+                v = ((NBTNumber) value).getAsInt();
+                parse = state.getDataClass() != int.class;
+            } else if (value instanceof NBTString) {
+                v = ((NBTString) value).getValue();
+                parse = true;
+            } else {
+                PacketEvents.getAPI().getLogManager().warn("Unknown NBT type in "
+                        + (legacy ? "legacy" : "modern") + " mapping: " + value.getClass().getSimpleName());
+                continue;
+            }
+            if (parse) {
+                Map<String, Object> enumCache = stateEnumCache[state.ordinal()];
+                if (enumCache == null) {
+                    stateEnumCache[state.ordinal()] = enumCache = new HashMap<>(8);
+                }
+                String s = v.toString();
+                Object parsed = enumCache.get(s);
+                if (parsed == null) {
+                    parsed = state.parse(s.toUpperCase(Locale.ROOT));
+                    enumCache.put(s, parsed);
+                }
+                v = parsed;
+            }
+            dataCache.put(state, v);
+        }
+
+        if (dataCache.isEmpty()) {
+            return StateCacheValue.EMPTY;
+        }
+
+        StateCacheValue stateCache = cache.get(dataCache);
+        if (stateCache == null) {
+            Map<StateValue, Object> copy = new StateDataMap(dataCache);
+            stateCache = new StateCacheValue(copy);
+            cache.put(copy, stateCache);
+        }
+        return stateCache;
+    }
+
+    private static void loadLegacy(Map<Map<StateValue, Object>, StateCacheValue> cache, Map<String, Object>[] stateEnumCache, Map<StateValue, Object> dataCache) {
+        StateLoaderBuilder builder = new StateLoaderBuilder(LEGACY_MAPPING_INDEX);
 
         try (final SequentialNBTReader.Compound compound = MappingHelper.decompress(MAPPINGS_ASSETS_LEGACY)) {
             compound.skipOne(); // Skip version
@@ -343,75 +474,31 @@ public class WrappedBlockState {
                     int combinedID = (id << 4) | data;
 
                     SequentialNBTReader.Compound dataContent = (SequentialNBTReader.Compound) element.getValue();
-                    StateCacheValue stateCache;
-                    if (dataContent.hasNext()) { // only try to read if there is data available
-                        Map<StateValue, Object> dataMap = new LinkedHashMap<>(3);
-                        for (Map.Entry<String, NBT> props : dataContent) {
-                            StateValue state = StateValue.byName(props.getKey());
-                            if (state == null) {
-                                PacketEvents.getAPI().getLogManager().warn("Could not find value for " + props.getKey());
-                                continue;
-                            }
-
-                            NBT value = props.getValue();
-                            Object v;
-                            if (value instanceof NBTByte) {
-                                v = ((NBTByte) value).getAsInt() == 1;
-                            } else if (value instanceof NBTNumber) {
-                                v = ((NBTNumber) value).getAsInt();
-                            } else if (value instanceof NBTString) {
-                                v = ((NBTString) value).getValue();
-                            } else {
-                                PacketEvents.getAPI().getLogManager().warn("Unknown NBT type in legacy mapping: " + value.getClass().getSimpleName());
-                                continue;
-                            }
-                            dataMap.put(state, state.getParser().apply(v.toString().toUpperCase(Locale.ROOT)));
-                        }
-                        stateCache = cache.computeIfAbsent(dataMap, StateCacheValue::new);
-                    } else {
-                        stateCache = StateCacheValue.EMPTY;
-                    }
+                    StateCacheValue stateCache = readStateData(dataContent, cache, stateEnumCache, dataCache, true);
 
                     String fullString = entry.getKey() + stateCache.getString();
-                    WrappedBlockState state = new WrappedBlockState(type, stateCache.map, combinedID, LEGACY_MAPPING_INDEX);
+                    WrappedBlockState state = new WrappedBlockState(type, stateCache.getData(), combinedID, LEGACY_MAPPING_INDEX);
 
-                    stateByIdMap.put(combinedID, state);
-                    stateToStringMap.put(state, fullString);
-                    stateToIdMap.put(state, combinedID);
-
-                    // We want the first with this ID, to prevent invalid blocks that work with vanilla, but may
-                    // cause other things handling data to have issues, such as air with a byte value of 1
-                    // (this matters as doors read bytes if they are a half without caring what type the other block is)
-                    stateByStringMap.putIfAbsent(fullString, state);
-
-                    // This works because the first of a type is always the default block, by chance
-                    stateTypeToBlockStateMap.putIfAbsent(type, state);
+                    // always mark as default, builder will only mark first default state as actual default -
+                    // and this is correct for every legacy state
+                    builder.add(state, fullString, true);
                 }
             }
 
-            BY_ID.putAll(LEGACY_MAPPING_INDEX, stateByIdMap, Integer.MAX_VALUE);
-            INTO_ID[LEGACY_MAPPING_INDEX] = stateToIdMap;
-            BY_STRING[LEGACY_MAPPING_INDEX] = stateByStringMap;
-            INTO_STRING[LEGACY_MAPPING_INDEX] = stateToStringMap;
-            DEFAULT_STATES[LEGACY_MAPPING_INDEX] = stateTypeToBlockStateMap;
+            builder.register();
         } catch (IOException e) {
             throw new RuntimeException("Failed to load legacy block mappings", e);
         }
     }
 
-    private static void loadModern(Map<Map<StateValue, Object>, StateCacheValue> cache, ClientVersion version) {
+    private static void loadModern(Map<Map<StateValue, Object>, StateCacheValue> cache, Map<String, Object>[] stateEnumCache, Map<StateValue, Object> dataCache, ClientVersion version) {
         try (final SequentialNBTReader.Compound compound = MappingHelper.decompress(MAPPINGS_ASSETS_PREFIX + version.name())) {
             compound.skipOne(); // Skip version
 
             byte mappingIndex = getMappingsIndex(version);
+            StateLoaderBuilder builder = new StateLoaderBuilder(mappingIndex);
+
             SequentialNBTReader.List list = (SequentialNBTReader.List) compound.next().getValue();
-
-            Map<Integer, WrappedBlockState> stateByIdMap = new HashMap<>();
-            Map<WrappedBlockState, Integer> stateToIdMap = new HashMap<>();
-            Map<String, WrappedBlockState> stateByStringMap = new HashMap<>();
-            Map<WrappedBlockState, String> stateToStringMap = new HashMap<>();
-            Map<StateType, WrappedBlockState> stateTypeToBlockStateMap = new HashMap<>();
-
             int id = 0;
             for (NBT e : list) {
                 SequentialNBTReader.Compound element = (SequentialNBTReader.Compound) e;
@@ -445,57 +532,15 @@ public class WrappedBlockState {
                 int index = 0;
                 for (NBT nbt : ((SequentialNBTReader.List) next.getValue())) {
                     SequentialNBTReader.Compound dataContent = (SequentialNBTReader.Compound) nbt;
-                    StateCacheValue stateCache;
-                    if (dataContent.hasNext()) { // only try to read if there is data available
-                        Map<StateValue, Object> dataMap = new LinkedHashMap<>(3);
-                        for (Map.Entry<String, NBT> props : dataContent) {
-                            StateValue state = StateValue.byName(props.getKey());
-                            if (state == null) {
-                                PacketEvents.getAPI().getLogManager().warn("Could not find value for " + props.getKey());
-                                continue;
-                            }
-
-                            NBT value = props.getValue();
-                            Object v;
-                            if (value instanceof NBTByte) {
-                                v = ((NBTByte) value).getAsInt() == 1;
-                            } else if (value instanceof NBTNumber) {
-                                v = ((NBTNumber) value).getAsInt();
-                            } else if (value instanceof NBTString) {
-                                v = ((NBTString) value).getValue();
-                            } else {
-                                PacketEvents.getAPI().getLogManager().warn("Unknown NBT typeString in modern mapping: " + value.getClass().getSimpleName());
-                                continue;
-                            }
-                            dataMap.put(state, state.getParser().apply(v.toString().toUpperCase(Locale.ROOT)));
-                        }
-                        stateCache = cache.computeIfAbsent(dataMap, StateCacheValue::new);
-                    } else {
-                        stateCache = StateCacheValue.EMPTY;
-                    }
+                    StateCacheValue stateCache = readStateData(dataContent, cache, stateEnumCache, dataCache, false);
 
                     String fullString = typeString + stateCache.getString();
-                    WrappedBlockState state = new WrappedBlockState(type, stateCache.map, id, mappingIndex);
-
-                    if (defaultIdx == index) {
-                        stateTypeToBlockStateMap.put(type, state);
-                    }
-
-                    stateByStringMap.put(fullString, state);
-                    stateByIdMap.put(id, state);
-                    stateToStringMap.put(state, fullString);
-                    stateToIdMap.put(state, id);
-
-                    id++;
-                    index++;
+                    WrappedBlockState state = new WrappedBlockState(type, stateCache.getData(), id++, mappingIndex);
+                    builder.add(state, fullString, defaultIdx == index++);
                 }
             }
 
-            BY_ID.putAll(mappingIndex, stateByIdMap, Integer.MAX_VALUE);
-            INTO_ID[mappingIndex] = stateToIdMap;
-            BY_STRING[mappingIndex] = stateByStringMap;
-            INTO_STRING[mappingIndex] = stateToStringMap;
-            DEFAULT_STATES[mappingIndex] = stateTypeToBlockStateMap;
+            builder.register();
         } catch (IOException e) {
             throw new RuntimeException("Failed to load modern block mappings", e);
         }
@@ -518,7 +563,10 @@ public class WrappedBlockState {
     @Override
     public int hashCode() {
         // Don't hash the global ID, it is determined by the other data types
-        return Objects.hash(type, data);
+        int result = 1;
+        result = 31 * result + this.type.hashCode();
+        result = 31 * result + this.data.hashCode();
+        return result;
     }
 
     public StateType getType() {
@@ -1617,7 +1665,8 @@ public class WrappedBlockState {
      * Internal method for determining if the block state is still valid
      */
     private int getGlobalIdNoCache() {
-        return INTO_ID[this.mappingsIndex].getOrDefault(this, -1);
+        WrappedBlockState state = INTO_ID[this.mappingsIndex].get(this);
+        return state != null ? state.getGlobalId() : -1;
     }
 
     @Override
@@ -1635,44 +1684,16 @@ public class WrappedBlockState {
         long start = System.nanoTime();
 
         {
-            Map<Map<StateValue, Object>, StateCacheValue> cache = new HashMap<>();
-            loadLegacy(cache);
+            Map<Map<StateValue, Object>, StateCacheValue> cache = new HashMap<>(10_000);
+            Map<String, Object>[] stateEnumCache = new Map[StateValue.values().length];
+            Map<StateValue, Object> dataCache = new LinkedHashMap<>(16);
+            loadLegacy(cache, stateEnumCache, dataCache);
             for (ClientVersion version : MAPPING_VERSION_STEPS) {
-                loadModern(cache, version);
+                loadModern(cache, stateEnumCache, dataCache, version);
             }
         }
 
         double timeDiff = (System.nanoTime() - start) / 1_000_000d;
         logger.info("Finish preloading block mappings in " + timeDiff + "ms");
-    }
-
-    private static final class StateCacheValue {
-
-        public static final StateCacheValue EMPTY = new StateCacheValue(Collections.emptyMap());
-
-        private final Map<StateValue, Object> map;
-        private String string;
-
-        public StateCacheValue(Map<StateValue, Object> map) {
-            this.map = map;
-        }
-
-        public String getString() {
-            if (this.string == null) {
-                StringBuilder builder = new StringBuilder();
-                for (Map.Entry<StateValue, Object> entry : this.map.entrySet()) {
-                    builder
-                            .append(entry.getKey().getName())
-                            .append('=')
-                            // this is technically incorrect as block property values are case-sensitive, but it
-                            // doesn't matter for this use case as we do String#toUpperCase while reading anyway;
-                            // the current block state property system is already enough of a mess
-                            .append(String.valueOf(entry.getValue()).toLowerCase(Locale.ROOT))
-                            .append(',');
-                }
-                this.string = builder.length() == 0 ? "" : '[' + builder.substring(0, builder.length() - 1) + ']';
-            }
-            return this.string;
-        }
     }
 }
