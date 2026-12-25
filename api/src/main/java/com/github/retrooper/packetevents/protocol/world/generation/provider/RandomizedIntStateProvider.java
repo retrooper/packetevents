@@ -19,6 +19,7 @@
 package com.github.retrooper.packetevents.protocol.world.generation.provider;
 
 import com.github.retrooper.packetevents.protocol.mapper.AbstractMappedEntity;
+import com.github.retrooper.packetevents.protocol.mapper.MappedEntityRef;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
 import com.github.retrooper.packetevents.protocol.nbt.NBTString;
 import com.github.retrooper.packetevents.protocol.util.NbtCodecException;
@@ -44,7 +45,7 @@ public final class RandomizedIntStateProvider extends AbstractMappedEntity imple
     public static final NbtMapCodec<RandomizedIntStateProvider> MAP_CODEC = new NbtMapCodec<RandomizedIntStateProvider>() {
         @Override
         public RandomizedIntStateProvider decode(NBTCompound tag, PacketWrapper<?> wrapper) throws NbtCodecException {
-            BlockStateProvider source = tag.getOrThrow("source", BlockStateProvider.CODEC, wrapper);
+            MappedEntityRef<BlockStateProvider> source = tag.getOrThrow("source", BlockStateProvider.REF_CODEC, wrapper);
             String property = tag.getStringTagValueOrThrow("property");
             IntProvider values = tag.getOrThrow("values", IntProvider.CODEC, wrapper);
             return new RandomizedIntStateProvider(null, source, property, values);
@@ -52,24 +53,24 @@ public final class RandomizedIntStateProvider extends AbstractMappedEntity imple
 
         @Override
         public void encode(NBTCompound tag, PacketWrapper<?> wrapper, RandomizedIntStateProvider value) throws NbtCodecException {
-            tag.set("source", value.source, BlockStateProvider.CODEC, wrapper);
+            tag.set("source", value.source, BlockStateProvider.REF_CODEC, wrapper);
             tag.setTag("property", new NBTString(value.property));
             tag.set("values", value.values, IntProvider.CODEC, wrapper);
         }
     };
 
-    private final BlockStateProvider source;
+    private final MappedEntityRef<BlockStateProvider> source;
     private final String property;
     private final IntProvider values;
 
     public RandomizedIntStateProvider(BlockStateProvider source, String property, IntProvider values) {
-        this(null, source, property, values);
+        this(null, new MappedEntityRef.Static<>(source), property, values);
     }
 
     @ApiStatus.Internal
     public RandomizedIntStateProvider(
             @Nullable TypesBuilderData data,
-            BlockStateProvider source,
+            MappedEntityRef<BlockStateProvider> source,
             String property,
             IntProvider values
     ) {
@@ -80,7 +81,7 @@ public final class RandomizedIntStateProvider extends AbstractMappedEntity imple
     }
 
     public BlockStateProvider getSource() {
-        return this.source;
+        return this.source.get();
     }
 
     public String getProperty() {
@@ -105,13 +106,13 @@ public final class RandomizedIntStateProvider extends AbstractMappedEntity imple
     public boolean deepEquals(@Nullable Object obj) {
         if (!(obj instanceof RandomizedIntStateProvider)) return false;
         RandomizedIntStateProvider that = (RandomizedIntStateProvider) obj;
-        if (!this.source.equals(that.source)) return false;
+        if (!this.getSource().equals(that.getSource())) return false;
         if (!this.property.equals(that.property)) return false;
         return this.values.equals(that.values);
     }
 
     @Override
     public int deepHashCode() {
-        return Objects.hash(this.source, this.property, this.values);
+        return Objects.hash(this.getSource(), this.property, this.values);
     }
 }
