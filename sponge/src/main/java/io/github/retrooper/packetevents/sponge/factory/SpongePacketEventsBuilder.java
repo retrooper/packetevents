@@ -105,12 +105,8 @@ public class SpongePacketEventsBuilder {
                 }
                 super.load();
 
-                // Server hasn't bound to the port yet.
-                lateBind = !injector.isServerBound();
-                // If late-bind is enabled, we will inject a bit later.
-                if (!lateBind) {
-                    injector.inject();
-                }
+                // Install the list wrapper before the first connection can arrive.
+                lateBind = !injector.tryInject();
 
                 loaded = true;
 
@@ -137,13 +133,8 @@ public class SpongePacketEventsBuilder {
                 Sponge.eventManager().registerListeners(plugin, new InternalSpongeListener(), MethodHandles.lookup());
 
                 if (lateBind) {
-                    //If late-bind is enabled, we still need to inject (after all plugins enabled).
-                    Runnable lateBindTask = () -> {
-                        if (injector.isServerBound()) {
-                            injector.inject();
-                        }
-                    };
-
+                    // Retry after bind if the listener or its generic signatures were unavailable.
+                    Runnable lateBindTask = injector::inject;
                     Sponge.server().scheduler().submit(Task.builder().plugin(plugin).execute(lateBindTask).build());
                 }
 
