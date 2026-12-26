@@ -21,6 +21,7 @@ package com.github.retrooper.packetevents.test;
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 import com.github.retrooper.packetevents.protocol.item.enchantment.type.EnchantmentTypes;
 import com.github.retrooper.packetevents.protocol.item.type.ItemTypes;
+import com.github.retrooper.packetevents.protocol.packettype.PacketType.Play.Server;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.sound.Sounds;
 import com.github.retrooper.packetevents.protocol.sound.StaticSound;
@@ -48,6 +49,16 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @NullMarked
 public class MappingIntegrityTest extends BaseDummyAPITest {
+
+    @Test
+    @DisplayName("Protocol 110 removes UPDATE_SIGN from clientbound PLAY")
+    public void testClientboundUpdateSignRemoval() {
+        assertEquals(0x46, Server.UPDATE_SIGN.getId(ClientVersion.V_1_9_2));
+        assertEquals(-1, Server.UPDATE_SIGN.getId(ClientVersion.V_1_9_3));
+        assertEquals(Server.SOUND_EFFECT, Server.getById(ClientVersion.V_1_9_3, 0x46));
+        assertEquals(0x49, Server.ENTITY_TELEPORT.getId(ClientVersion.V_1_9_3));
+        assertEquals(Server.ENTITY_EFFECT, Server.getById(ClientVersion.V_1_9_3, 0x4B));
+    }
 
     @Test
     @DisplayName("Test attribute mapping")
