@@ -46,8 +46,11 @@ public class FabricProtocolManager extends ProtocolManagerAbstract {
             return;
         }
         if (ChannelHelper.isOpen(channel)) {
-            if (ChannelHelper.pipelineHandlerNames(channel).contains("decompress")) {
+            if (ChannelHelper.getPipelineHandler(channel, "decompress") != null) {
                 ChannelHelper.fireChannelReadInContext(channel, "decompress", byteBuf);
+            } else if (ChannelHelper.getPipelineHandler(channel, "splitter") != null) {
+                // The buffer starts with a packet ID and has no frame length.
+                ChannelHelper.fireChannelReadInContext(channel, "splitter", byteBuf);
             } else {
                 ChannelHelper.fireChannelRead(channel, byteBuf);
             }
