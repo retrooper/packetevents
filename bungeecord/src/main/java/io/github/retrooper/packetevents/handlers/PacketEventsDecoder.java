@@ -46,8 +46,10 @@ public class PacketEventsDecoder extends MessageToMessageDecoder<ByteBuf> {
     }
 
     public void read(ChannelHandlerContext ctx, ByteBuf byteBuf, List<Object> output) throws Exception {
-        if (this.tryFixCompressorOrder(ctx, byteBuf)) {
-            return; // skip handling of buffer
+        if (this.ensureCompressionOrder(ctx.pipeline())) {
+            // Only a network read still needs decompression after relocation.
+            ctx.pipeline().context("frame-decoder").fireChannelRead(byteBuf.retain());
+            return;
         }
 
         ByteBuf transformed = ctx.alloc().buffer().writeBytes(byteBuf);
@@ -95,17 +97,14 @@ public class PacketEventsDecoder extends MessageToMessageDecoder<ByteBuf> {
         super.channelInactive(ctx);
     }
 
-    private boolean tryFixCompressorOrder(ChannelHandlerContext ctx, ByteBuf buffer) {
-        if (this.handledCompression) {
-            return false;
-        }
-        ChannelPipeline pipe = ctx.pipeline();
-        List<String> pipeNames = pipe.names();
-        int decompressorIndex = pipeNames.indexOf("decompress");
-        if (decompressorIndex == -1) {
+    /** Returns true if the decoder moved after the decompressor during this call. */
+    public boolean ensureCompressionOrder(ChannelPipeline pipe) {
+        if (this.handledCompression || pipe.get("decompress") == null) {
             return false;
         }
         this.handledCompression = true;
+        List<String> pipeNames = pipe.names();
+        int decompressorIndex = pipeNames.indexOf("decompress");
         if (!pipeNames.contains("frame-prepender-compress")) {
             // before "modern" version, no need to handle this here
             return false;
@@ -115,10 +114,6 @@ public class PacketEventsDecoder extends MessageToMessageDecoder<ByteBuf> {
         // relocate handler - encoder doesn't need relocation
         PacketEventsDecoder decoder = (PacketEventsDecoder) pipe.remove(PacketEvents.DECODER_NAME);
         pipe.addAfter("decompress", PacketEvents.DECODER_NAME, decoder);
-
-        // re-fire packet
-        ChannelHandlerContext frameDecoderCtx = pipe.context("frame-decoder");
-        frameDecoderCtx.fireChannelRead(buffer.retain());
-        return true; // skip further handling
+        return true;
     }
 }
