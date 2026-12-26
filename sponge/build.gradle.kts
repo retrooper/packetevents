@@ -76,6 +76,10 @@ sourceSets {
 }
 
 tasks {
+    test {
+        useJUnitPlatform()
+    }
+
     withType<Jar> {
         dependsOn(generateAdventureVersionClass)
     }
@@ -88,6 +92,9 @@ tasks {
 
 dependencies {
     compileOnly(libs.netty)
+    testImplementation(testlibs.bundles.junit)
+    testImplementation(libs.netty)
+    testImplementation(project(":api"))
     shadow(libs.adventure.nbt) {
         isTransitive = false
     }
