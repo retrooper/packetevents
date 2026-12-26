@@ -239,6 +239,14 @@ public class WrappedBlockState {
         return BlockStateCodec.CODEC.encode(PacketWrapper.createDummyWrapper(version), state);
     }
 
+    /**
+     * Returns the size of the flattened block state registry for the given version.
+     */
+    public static int getRegistrySize(ClientVersion version) {
+        Object[] states = BY_ID.get(loadMappings(version));
+        return states == null || states.length == 0 ? 0 : states.length - 1;
+    }
+
     @NotNull
     public static WrappedBlockState getByGlobalId(int globalID) {
         return getByGlobalId(globalID, true);

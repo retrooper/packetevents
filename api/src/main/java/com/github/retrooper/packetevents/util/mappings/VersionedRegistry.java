@@ -205,6 +205,24 @@ public final class VersionedRegistry<T extends MappedEntity> implements IRegistr
         return this.entries.size();
     }
 
+    /**
+     * Returns the number of IDs available in this registry for the given version.
+     */
+    public int size(ClientVersion version) {
+        int index = this.typesBuilder.getDataIndex(version);
+        int count = 0;
+        Object[] row = this.typeIdTable.get(index);
+        if (row != null) {
+            for (Object entry : row) {
+                if (entry != null) {
+                    count++;
+                }
+            }
+        }
+        Map<Integer, T> overflow = this.typeIds[index];
+        return overflow == null ? count : count + overflow.size();
+    }
+
     @Override
     public ResourceLocation getRegistryKey() {
         return this.registryKey;
