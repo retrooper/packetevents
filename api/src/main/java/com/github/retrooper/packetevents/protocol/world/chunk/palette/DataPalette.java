@@ -212,6 +212,10 @@ public class DataPalette {
             int index = index(this.paletteType, x, y, z);
             int curr = this.storage.get(index);
 
+            if (this.paletteType.isForceMaxListPaletteSize() && this.palette instanceof ListPalette
+                    && id >= (1L << this.storage.getBitsPerEntry())) {
+                this.widenStorage();
+            }
             this.storage.set(index, id);
             return curr;
         } else {
@@ -252,6 +256,14 @@ public class DataPalette {
         } else {
             return GlobalPalette.INSTANCE;
         }
+    }
+
+    private void widenStorage() {
+        BitStorage expanded = new BitStorage(this.palette.getBits(), this.paletteType.getStorageSize());
+        for (int i = 0; i < expanded.getSize(); i++) {
+            expanded.set(i, this.storage.get(i));
+        }
+        this.storage = expanded;
     }
 
     private void resizeOneUp() {
