@@ -223,7 +223,7 @@ public class SpigotChannelInjector implements ChannelInjector {
     private void uninjectServerChannel(Channel serverChannel) {
         if (serverChannel.pipeline().get(PacketEvents.CONNECTION_HANDLER_NAME) != null) {
             serverChannel.pipeline().remove(PacketEvents.CONNECTION_HANDLER_NAME);
-        } else {
+        } else if (serverChannel.isOpen()) {
             PacketEvents.getAPI().getLogManager().warn("Failed to uninject server channel, handler not found");
         }
     }
