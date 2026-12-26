@@ -210,10 +210,8 @@ public class WrapperPlayServerChunkData extends PacketWrapper<WrapperPlayServerC
             }
         }
 
-        // Tile entities are not sent with this packet on 1.8 and below
-        // on 1.9 and above for all versions, tile entities are sent with the chunk data
-        // (And can be sent with their own packet too!)
-        int tileEntityCount = serverVersion.isOlderThan(ServerVersion.V_1_9) ? 0 : readVarInt();
+        // 1.9.3 and 1.9.4 share protocol 110, the first to include tile entities in chunk data.
+        int tileEntityCount = serverVersion.isOlderThan(ServerVersion.V_1_9_4) ? 0 : readVarInt();
         TileEntity[] tileEntities = new TileEntity[tileEntityCount];
 
         if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_18)) {
@@ -445,7 +443,7 @@ public class WrapperPlayServerChunkData extends PacketWrapper<WrapperPlayServerC
                 writeVarInt(tileEntity.getType());
                 writeNBT(tileEntity.getNBT());
             }
-        } else if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_9)) {
+        } else if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_9_4)) {
             TileEntity[] tileEntities = column.getTileEntities();
             writeVarInt(tileEntities.length);
 
