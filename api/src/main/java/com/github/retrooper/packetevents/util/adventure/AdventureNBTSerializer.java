@@ -627,7 +627,7 @@ public class AdventureNBTSerializer implements ComponentSerializer<Component, Co
             NBTWriter child = writer.child(modern ? "click_event" : "clickEvent");
             child.writeUTF("action", clickEvent.action().toString());
             if (!modern) {
-                if (clickEvent.action() != ClickEvent.Action.CHANGE_PAGE) {
+                if (!"change_page".equals(clickEvent.action().toString())) {
                     child.writeUTF("value", AdventureSupportUtil.getStringValue(clickEvent));
                 } else {
                     child.writeUTF("value", Integer.toString(AdventureSupportUtil.getIntValue(clickEvent)));
