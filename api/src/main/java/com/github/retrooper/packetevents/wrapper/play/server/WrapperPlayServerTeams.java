@@ -304,16 +304,7 @@ public class WrapperPlayServerTeams extends PacketWrapper<WrapperPlayServerTeams
                     if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)) {
                         collisionRule = CollisionRule.fromID(wrapper.readString(32));
                     }
-                    if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_17)) {
-                        // starting from 1.17, the color is sent with ColorFormatting enum ordinal
-                        int colorId = wrapper.readVarInt();
-                        if (colorId == 21) {
-                            colorId = -1;
-                        }
-                        color = ColorUtil.fromId(colorId);
-                    } else {
-                        color = ColorUtil.fromId(wrapper.readByte());
-                    }
+                    color = ColorUtil.fromId(wrapper.readByte());
                 }
                 return new ScoreBoardTeamInfo(displayName, prefix, suffix, tagVisibility, collisionRule, color, optionData);
             }
@@ -331,7 +322,11 @@ public class WrapperPlayServerTeams extends PacketWrapper<WrapperPlayServerTeams
                     nameTagVisibility = NameTagVisibility.fromID(wrapper.readString(40));
                     collisionRule = CollisionRule.fromID(wrapper.readString(40));
                 }
-                NamedTextColor color = ColorUtil.fromId(wrapper.readByte());
+                int colorId = wrapper.readVarInt();
+                if (colorId == 21) {
+                    colorId = -1;
+                }
+                NamedTextColor color = ColorUtil.fromId(colorId);
                 LegacyComponent prefix = LegacyComponent.wrapOrEmpty(wrapper.readComponent());
                 LegacyComponent suffix = LegacyComponent.wrapOrEmpty(wrapper.readComponent());
 
@@ -354,10 +349,7 @@ public class WrapperPlayServerTeams extends PacketWrapper<WrapperPlayServerTeams
                 wrapper.writeString(info.prefix.getLegacy());
                 wrapper.writeString(info.suffix.getLegacy());
                 wrapper.writeEnum(info.optionData);
-                if (wrapper.getServerVersion().isOlderThanOrEquals(ServerVersion.V_1_7_10)) {
-                    wrapper.writeString(NameTagVisibility.ALWAYS.getId(), 32);
-                    wrapper.writeByte(0xF);
-                } else {
+                if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_8)) {
                     wrapper.writeString(info.tagVisibility.getId(), 32);
                     if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_9)) {
                         wrapper.writeString(info.collisionRule.getId(), 32);
@@ -383,15 +375,11 @@ public class WrapperPlayServerTeams extends PacketWrapper<WrapperPlayServerTeams
                         wrapper.writeString(info.tagVisibility.getId());
                         wrapper.writeString(info.collisionRule.getId());
                     }
-                    if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_1_17)) {
-                        int colorId = ColorUtil.getId(info.color);
-                        if (colorId < 0) {
-                            colorId = 21; // since 1.17, minecraft decides to use writeEnum rather than writing it value, while 21 equals RESET
-                        }
-                        wrapper.writeVarInt(colorId);
-                    } else {
-                        wrapper.writeByte(ColorUtil.getId(info.color));
+                    int colorId = ColorUtil.getId(info.color);
+                    if (colorId < 0) {
+                        colorId = 21;
                     }
+                    wrapper.writeVarInt(colorId);
                     wrapper.writeComponent(info.prefix.getComponent());
                     wrapper.writeComponent(info.suffix.getComponent());
                 }

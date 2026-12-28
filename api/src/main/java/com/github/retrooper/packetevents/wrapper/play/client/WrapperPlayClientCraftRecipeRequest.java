@@ -120,7 +120,8 @@ public class WrapperPlayClientCraftRecipeRequest extends PacketWrapper<WrapperPl
      */
     @Deprecated
     public <T> void setRecipe(T recipe) {
-        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_13)) {
+        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_13)
+                && this.serverVersion.isOlderThan(ServerVersion.V_1_21_2)) {
             this.recipeKey = new ResourceLocation((String) recipe);
         } else {
             this.recipeId = new RecipeDisplayId((Integer) recipe);

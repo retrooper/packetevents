@@ -18,6 +18,7 @@
 
 package com.github.retrooper.packetevents.protocol.vector.positionpath;
 
+import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jspecify.annotations.NullMarked;
@@ -31,17 +32,35 @@ import java.util.List;
 public final class SteppedPositionPath implements PositionPath {
 
     private final List<Step> steps;
+    /**
+     * @versions 26.4+
+     */
+    private final boolean startImmediately;
 
     public SteppedPositionPath(List<Step> steps) {
+        this(steps, false);
+    }
+
+    /**
+     * @versions 26.4+
+     */
+    public SteppedPositionPath(List<Step> steps, boolean startImmediately) {
         this.steps = steps;
+        this.startImmediately = startImmediately;
     }
 
     public static SteppedPositionPath read(PacketWrapper<?> wrapper) {
-        return new SteppedPositionPath(wrapper.readList(Step::read));
+        List<Step> steps = wrapper.readList(Step::read);
+        boolean startImmediately = wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_4)
+                && wrapper.readBoolean();
+        return new SteppedPositionPath(steps, startImmediately);
     }
 
     public static void write(PacketWrapper<?> wrapper, SteppedPositionPath path) {
         wrapper.writeList(path.steps, Step::write);
+        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_4)) {
+            wrapper.writeBoolean(path.startImmediately);
+        }
     }
 
     @Override
@@ -62,6 +81,13 @@ public final class SteppedPositionPath implements PositionPath {
 
     public List<Step> getSteps() {
         return this.steps;
+    }
+
+    /**
+     * @versions 26.4+
+     */
+    public boolean isStartImmediately() {
+        return this.startImmediately;
     }
 
     public static final class Step {

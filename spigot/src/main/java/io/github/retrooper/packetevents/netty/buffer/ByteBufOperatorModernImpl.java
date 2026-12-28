@@ -19,11 +19,15 @@
 package io.github.retrooper.packetevents.netty.buffer;
 
 import com.github.retrooper.packetevents.netty.buffer.ByteBufOperator;
+import com.github.retrooper.packetevents.util.reflection.Reflection;
 import io.netty.buffer.ByteBuf;
 
 import java.nio.charset.Charset;
 
 public class ByteBufOperatorModernImpl implements ByteBufOperator {
+
+    private static final boolean HAS_WRITE_SHORT_LE = Reflection.getMethod(ByteBuf.class, "writeShortLE", int.class) != null;
+
     @Override
     public int capacity(Object buffer) {
         return ((ByteBuf)buffer).capacity();
@@ -112,7 +116,11 @@ public class ByteBufOperatorModernImpl implements ByteBufOperator {
 
     @Override
     public void writeShortLE(Object buffer, int value) {
-        ((ByteBuf) buffer).writeShortLE(value);
+        if (HAS_WRITE_SHORT_LE) {
+            ((ByteBuf) buffer).writeShortLE(value);
+        } else {
+            ((ByteBuf) buffer).writeShort(Short.reverseBytes((short) value));
+        }
     }
 
     @Override

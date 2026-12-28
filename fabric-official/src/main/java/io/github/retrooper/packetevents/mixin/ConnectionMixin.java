@@ -75,6 +75,9 @@ public class ConnectionMixin {
                 CLIENT_VERSION, new UserProfile(null, null));
         PacketEvents.getAPI().getProtocolManager().setUser(channel, user);
 
+        channel.closeFuture().addListener((ChannelFutureListener) future ->
+                PacketEventsImplHelper.handleDisconnection(user.getChannel(), user.getUUID()));
+
         UserConnectEvent connectEvent = new UserConnectEvent(user);
         PacketEvents.getAPI().getEventManager().callEvent(connectEvent);
         if (connectEvent.isCancelled()) {
@@ -85,7 +88,5 @@ public class ConnectionMixin {
         PacketSide apiSide = PacketEvents.getAPI().getInjector().getPacketSide();
         channel.pipeline().addAfter("splitter", PacketEvents.DECODER_NAME, new PacketDecoder(apiSide, user));
         channel.pipeline().addAfter("prepender", PacketEvents.ENCODER_NAME, new PacketEncoder(apiSide, user));
-        channel.closeFuture().addListener((ChannelFutureListener) future ->
-                PacketEventsImplHelper.handleDisconnection(user.getChannel(), user.getUUID()));
     }
 }

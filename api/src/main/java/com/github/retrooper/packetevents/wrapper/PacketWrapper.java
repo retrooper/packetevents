@@ -46,6 +46,7 @@ import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.event.ProtocolPacketEvent;
+import com.github.retrooper.packetevents.exception.PacketProcessException;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.manager.server.VersionComparison;
 import com.github.retrooper.packetevents.netty.buffer.ByteBufHelper;
@@ -60,8 +61,11 @@ import com.github.retrooper.packetevents.protocol.chat.Parsers;
 import com.github.retrooper.packetevents.protocol.chat.Parsers.Parser;
 import com.github.retrooper.packetevents.protocol.chat.RemoteChatSession;
 import com.github.retrooper.packetevents.protocol.chat.SignedCommandArgument;
+import com.github.retrooper.packetevents.protocol.chat.SuggestionType;
+import com.github.retrooper.packetevents.protocol.chat.SuggestionTypes;
 import com.github.retrooper.packetevents.protocol.chat.filter.FilterMask;
 import com.github.retrooper.packetevents.protocol.chat.filter.FilterMaskType;
+import com.github.retrooper.packetevents.protocol.component.ComponentType;
 import com.github.retrooper.packetevents.protocol.entity.data.EntityData;
 import com.github.retrooper.packetevents.protocol.entity.data.EntityDataType;
 import com.github.retrooper.packetevents.protocol.entity.data.EntityDataTypes;
@@ -117,6 +121,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.BitSet;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -144,9 +149,12 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
     @Nullable
     protected User user;
     protected IRegistryHolder registries = GlobalRegistryHolder.INSTANCE;
+    private byte componentDepth;
 
     private static final int MODERN_MESSAGE_LENGTH = 262144;
     private static final int LEGACY_MESSAGE_LENGTH = 32767;
+    private static final int MAX_INITIAL_COLLECTION_CAPACITY = 1024;
+    private static final byte MAX_COMPONENT_DEPTH = Integer.getInteger("packetevents.max-component-depth", 16).byteValue();
 
     public PacketWrapper(ClientVersion clientVersion, ServerVersion serverVersion, int packetID) {
         if (packetID == -1) {
@@ -283,11 +291,17 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
     //Current idea change server version, but still think more
 
     public final void readEvent(ProtocolPacketEvent event) {
-        PacketWrapper<?> last = event.getLastUsedWrapper();
-        if (this.getClass().isInstance(last)) {
-            copy((T) last);
-        } else {
-            read();
+        try {
+            PacketWrapper<?> last = event.getLastUsedWrapper();
+            if (this.getClass().isInstance(last)) {
+                copy((T) last);
+            } else {
+                read();
+            }
+        } catch (PacketProcessException exception) {
+            throw exception;
+        } catch (Exception exception) {
+            throw new PacketProcessException(exception);
         }
         event.setLastUsedWrapper(this);
     }
@@ -454,7 +468,7 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
         }
         this.checkElementCount(size);
 
-        Map<K, V> map = new HashMap<>(size);
+        Map<K, V> map = new HashMap<>(Math.min(size, MAX_INITIAL_COLLECTION_CAPACITY));
         for (int i = 0; i < size; i++) {
             K key = keyFunction.apply(this);
             V value = valueFunction.apply(this);
@@ -553,12 +567,15 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
 
     public String readString(int maxLen) {
         int j = readVarInt();
-        // TODO: Don't throw an exception if the string is too long (but still cut it off and probably kick the player)
-        if (j > maxLen * 4) {
-            throw new RuntimeException("The received encoded string buffer length is longer than maximum allowed (" + j + " > " + maxLen * 4 + ")");
+        if (j > (long) maxLen * 4) {
+            throw new RuntimeException("The received encoded string buffer length is longer than maximum allowed (" + j + " > " + (long) maxLen * 4 + ")");
         } else if (j < 0) {
             throw new RuntimeException("The received encoded string buffer length is less than zero! Weird string!");
         } else {
+            int readableBytes = ByteBufHelper.readableBytes(this.buffer);
+            if (j > readableBytes) {
+                throw new RuntimeException("The received encoded string buffer length is longer than the remaining data (" + j + " > " + readableBytes + ")");
+            }
             String s = ByteBufHelper.toString(buffer, ByteBufHelper.readerIndex(buffer), j, StandardCharsets.UTF_8);
             ByteBufHelper.readerIndex(buffer, ByteBufHelper.readerIndex(buffer) + j);
             if (s.length() > maxLen) {
@@ -604,6 +621,20 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
     public void writeComponentJSON(String json) {
         // needs to be converted to nbt as of 1.20.3
         this.writeComponent(this.getSerializers().fromJson(json));
+    }
+
+    @ApiStatus.Internal
+    public <V> V readComponentValue(ComponentType<V> type) {
+        if (this.componentDepth >= MAX_COMPONENT_DEPTH) {
+            throw new IllegalStateException("Component depth limit reached ("
+                    + this.componentDepth + "/" + MAX_COMPONENT_DEPTH + ")");
+        }
+        this.componentDepth++;
+        try {
+            return type.read(this);
+        } finally {
+            this.componentDepth--;
+        }
     }
 
     public Component readComponent() {
@@ -710,11 +741,16 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
     public long readVarLong() {
         long value = 0;
         int size = 0;
-        int b;
-        while (((b = readByte()) & 0x80) == 0x80) {
-            value |= (long) (b & 0x7F) << (size++ * 7);
-        }
-        return value | ((long) (b & 0x7F) << (size * 7));
+        byte currentByte;
+        do {
+            currentByte = readByte();
+            value |= (long) (currentByte & 0x7F) << (size * 7);
+            size++;
+            if (size > 10) {
+                throw new RuntimeException("VarLong is too large. Must be smaller than 10 bytes.");
+            }
+        } while ((currentByte & 0x80) == 0x80);
+        return value;
     }
 
     public void writeVarLong(long l) {
@@ -747,9 +783,21 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
     }
 
     public byte[] readBytes(int size) {
+        this.checkReadableLength(size, Byte.BYTES);
         byte[] bytes = new byte[size];
         ByteBufHelper.readBytes(buffer, bytes);
         return bytes;
+    }
+
+    private void checkReadableLength(int count, int bytesPerElement) {
+        if (count < 0) {
+            throw new RuntimeException("The received array length is less than zero! Weird array length: " + count);
+        }
+        long requiredBytes = (long) count * bytesPerElement;
+        int readableBytes = ByteBufHelper.readableBytes(this.buffer);
+        if (requiredBytes > readableBytes) {
+            throw new RuntimeException("The received array length is longer than the remaining data (" + count + " elements > " + readableBytes + " bytes)");
+        }
     }
 
     public void writeBytes(byte[] array) {
@@ -758,8 +806,12 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
 
     public byte[] readByteArray(int maxLength) {
         int len = readVarInt();
-        if (len > maxLength) {
-            throw new RuntimeException("The received byte array length is longer than maximum allowed (" + len + " > " + maxLength + ")");
+        if (len > maxLength || len < 0) {
+            throw new RuntimeException("The received byte array length is invalid (" + len + " > " + maxLength + " || " + len + " < 0)");
+        }
+        int readableBytes = ByteBufHelper.readableBytes(buffer);
+        if (len > readableBytes) {
+            throw new RuntimeException("The received byte array length is longer than the remaining data (" + len + " > " + readableBytes + ")");
         }
         return readBytes(len);
     }
@@ -774,11 +826,8 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
     }
 
     public int[] readVarIntArray() {
-        int readableBytes = ByteBufHelper.readableBytes(buffer);
         int size = readVarInt();
-        if (size > readableBytes) {
-            throw new IllegalStateException("VarIntArray with size " + size + " is bigger than allowed " + readableBytes);
-        }
+        this.checkReadableLength(size, 1);
 
         int[] array = new int[size];
         for (int i = 0; i < size; i++) {
@@ -795,6 +844,7 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
     }
 
     public long[] readLongArray(int size) {
+        this.checkReadableLength(size, Long.BYTES);
         long[] array = new long[size];
 
         for (int i = 0; i < array.length; i++) {
@@ -804,6 +854,7 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
     }
 
     public byte[] readByteArrayOfSize(int size) {
+        this.checkReadableLength(size, Byte.BYTES);
         byte[] array = new byte[size];
         ByteBufHelper.readBytes(buffer, array);
         return array;
@@ -814,6 +865,7 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
     }
 
     public int[] readVarIntArrayOfSize(int size) {
+        this.checkReadableLength(size, 1);
         int[] array = new int[size];
         for (int i = 0; i < array.length; i++) {
             array[i] = readVarInt();
@@ -828,11 +880,8 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
     }
 
     public long[] readLongArray() {
-        int readableBytes = ByteBufHelper.readableBytes(buffer) / 8;
         int size = readVarInt();
-        if (size > readableBytes) {
-            throw new IllegalStateException("LongArray with size " + size + " is bigger than allowed " + readableBytes);
-        }
+        this.checkReadableLength(size, Long.BYTES);
         return this.readLongArray(new long[size]);
     }
 
@@ -1269,8 +1318,20 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
                     ? this.readMappedEntity(Parsers::getById)
                     : Parsers.getByName(this.readIdentifier().toString());
             List<Object> properties = parser.readProperties(this).orElse(null);
-            ResourceLocation suggestionType = ((flags & 0x10) != 0) ? this.readIdentifier() : null;
-            return new Node(flags, children, redirectNodeIndex, name, parser, properties, suggestionType);
+            ResourceLocation suggestionType = null;
+            List<String> suggestionValues = null;
+            if ((flags & 0x10) != 0) {
+                if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_26_4)) {
+                    SuggestionType type = this.readMappedEntity(SuggestionTypes.getRegistry());
+                    suggestionType = type.getName();
+                    if (SuggestionTypes.LITERAL.equals(type)) {
+                        suggestionValues = this.readList(PacketWrapper::readString);
+                    }
+                } else {
+                    suggestionType = this.readIdentifier();
+                }
+            }
+            return new Node(flags, children, redirectNodeIndex, name, parser, properties, suggestionType, suggestionValues);
         } else if (nodeType == 1) {
             String name = this.readString();
             return new Node(flags, children, redirectNodeIndex, name, (Parser) null, null, null);
@@ -1297,7 +1358,23 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
                 parser.writeProperties(this, node.getProperties().get());
             }
         }
-        node.getSuggestionsType().ifPresent(this::writeIdentifier);
+        if (node.getSuggestionsType().isPresent()) {
+            ResourceLocation suggestionType = node.getSuggestionsType().get();
+            if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_26_4)) {
+                SuggestionType type = SuggestionTypes.getRegistry()
+                        .getByName(this.serverVersion.toClientVersion(), suggestionType);
+                if (type == null) {
+                    throw new IllegalStateException("Unknown suggestion type " + suggestionType);
+                }
+                this.writeMappedEntity(type);
+                if (SuggestionTypes.LITERAL.equals(type)) {
+                    List<String> values = node.getSuggestionValues().orElse(Collections.emptyList());
+                    this.writeList(values, PacketWrapper::writeString);
+                }
+            } else {
+                this.writeIdentifier(suggestionType);
+            }
+        }
     }
 
     public KnownPack readKnownPack() {
@@ -1405,7 +1482,7 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
     }
 
     public  <K, C extends Collection<K>> C readFixedCollection(IntFunction<C> function, Reader<K> reader, int size) {
-        Collection<K> collection = function.apply(size);
+        Collection<K> collection = function.apply(Math.min(size, MAX_INITIAL_COLLECTION_CAPACITY));
         for (int i = 0; i < size; ++i) {
             collection.add(reader.apply(this));
         }
@@ -1452,11 +1529,12 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
     @SuppressWarnings("unchecked") // not unchecked
     public <K> K[] readArray(Reader<K> reader, Class<K> clazz) {
         int length = this.checkElementCount(this.readVarInt());
-        K[] array = (K[]) Array.newInstance(clazz, length);
+        List<K> values = new ArrayList<>(Math.min(length, MAX_INITIAL_COLLECTION_CAPACITY));
         for (int i = 0; i < length; i++) {
-            array[i] = reader.apply(this);
+            values.add(reader.apply(this));
         }
-        return array;
+        K[] array = (K[]) Array.newInstance(clazz, length);
+        return values.toArray(array);
     }
 
     public <K> void writeArray(K[] array, Writer<K> writer) {
@@ -1626,7 +1704,7 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
 
     public <Z> Z readLengthPrefixed(int maxLength, Reader<Z> reader) {
         int length = this.readVarInt();
-        if (length > maxLength) {
+        if (length < 0 || length > maxLength) {
             throw new RuntimeException("Buffer size " + length + " is larger than allowed limit of " + maxLength);
         }
         Object prevBuffer = this.buffer;
@@ -1643,15 +1721,19 @@ public class PacketWrapper<T extends PacketWrapper<T>> {
         Object payloadBuffer = ByteBufHelper.allocateNewBuffer(this.buffer);
         Object prevBuffer = this.buffer;
         try {
-            // temporarily replace wrapped buffer with payload buffer
-            this.buffer = payloadBuffer;
-            writer.accept(this, value);
+            try {
+                // temporarily replace wrapped buffer with payload buffer
+                this.buffer = payloadBuffer;
+                writer.accept(this, value);
+            } finally {
+                this.buffer = prevBuffer;
+            }
+            // write length to real buffer and copy payload afterward
+            this.writeVarInt(ByteBufHelper.readableBytes(payloadBuffer));
+            ByteBufHelper.writeBytes(prevBuffer, payloadBuffer);
         } finally {
-            this.buffer = prevBuffer;
+            ByteBufHelper.release(payloadBuffer);
         }
-        // write length to real buffer copy payload afterwards
-        this.writeVarInt(ByteBufHelper.readableBytes(payloadBuffer));
-        ByteBufHelper.writeBytes(prevBuffer, payloadBuffer);
     }
 
     @FunctionalInterface

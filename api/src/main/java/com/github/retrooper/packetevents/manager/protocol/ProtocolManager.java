@@ -187,6 +187,11 @@ public interface ProtocolManager {
         CHANNELS.remove(uuid);
     }
 
+    @ApiStatus.Internal
+    default void removeChannelById(UUID uuid, Object channel) {
+        CHANNELS.remove(uuid, channel);
+    }
+
     default boolean hasChannel(Object channel) {
         return CHANNELS.containsValue(channel);
     }

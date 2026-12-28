@@ -57,7 +57,7 @@ public class WrapperPlayClientPlayerDigging extends PacketWrapper<WrapperPlayCli
 
     @Override
     public void read() {
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_9)) {
+        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_8)) {
             action = DiggingAction.getById(serverVersion, readVarInt());
         } else {
             action = DiggingAction.getById(serverVersion, readByte());

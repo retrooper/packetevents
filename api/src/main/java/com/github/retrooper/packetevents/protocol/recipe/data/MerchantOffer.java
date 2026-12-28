@@ -105,7 +105,7 @@ public class MerchantOffer implements RecipeData {
     }
 
     public @Nullable MerchantItemCost getSecondInputCost() {
-        return MerchantItemCost.ofItem(this.firstInputItem);
+        return MerchantItemCost.ofItem(this.secondInputItem);
     }
 
     public void setSecondInputCost(@Nullable MerchantItemCost secondInputCost) {

@@ -89,12 +89,12 @@ public class WrapperPlayClientUpdateJigsawBlock extends PacketWrapper<WrapperPla
         writeBlockPosition(this.position);
         writeIdentifier(this.name);
         if (this.v1_16()) {
-            writeIdentifier(this.target);
+            writeIdentifier(this.target != null ? this.target : ResourceLocation.minecraft("empty"));
         }
         writeIdentifier(this.pool);
         writeString(this.finalState);
         if (this.v1_16()) {
-            writeString(this.jointType.getSerializedName());
+            writeString((this.jointType != null ? this.jointType : JointType.ALIGNED).getSerializedName());
         }
         if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_20_3)) {
             this.writeVarInt(this.selectionPriority);

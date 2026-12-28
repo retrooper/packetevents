@@ -55,6 +55,8 @@ public enum ServerVersion {
     V_26_1(775), V_26_1_1(775), V_26_1_2(775),
     V_26_2(776),
     V_26_3(777),
+    V_26_4(778),
+    V_26_4_1(779),
     //TODO UPDATE Add server version constant
     ERROR(-1, true);
 

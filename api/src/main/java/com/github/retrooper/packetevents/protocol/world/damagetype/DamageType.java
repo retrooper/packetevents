@@ -62,7 +62,7 @@ public interface DamageType extends MappedEntity, CopyableEntity<DamageType>, De
             }
         }
     }.codec();
-    NbtCodec<DamageType> CODEC = NbtCodecs.forRegistry(DamageTypes.getRegistry());
+    NbtCodec<DamageType> CODEC = NbtCodecs.forRegistry(DamageTypes::getRegistry);
 
     String getMessageId();
 

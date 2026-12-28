@@ -41,6 +41,7 @@ import com.github.retrooper.packetevents.util.Either;
 import com.github.retrooper.packetevents.util.UniqueIdUtil;
 import com.github.retrooper.packetevents.util.mappings.IRegistry;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
 import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.NullMarked;
 
@@ -388,6 +389,61 @@ public final class NbtCodecs {
                     throw new NbtCodecException("Unregistered entry");
                 }
                 return ResourceLocation.CODEC.encode(wrapper, value.getName());
+            }
+        };
+    }
+
+    public static <T> NbtCodec<T> lazy(Supplier<NbtCodec<T>> delegate) {
+        return new NbtCodec<T>() {
+            private @MonotonicNonNull NbtCodec<T> value;
+
+            public NbtCodec<T> codec() {
+                NbtCodec<T> v = this.value;
+                if (v == null) {
+                    // no need to synchronize, isn't that expensive
+                    this.value = v = delegate.get();
+                }
+                return v;
+            }
+
+            @Override
+            public T decode(NBT nbt, PacketWrapper<?> wrapper) {
+                return this.codec().decode(nbt, wrapper);
+            }
+
+            @Override
+            public NBT encode(PacketWrapper<?> wrapper, T value) {
+                return this.codec().encode(wrapper, value);
+            }
+        };
+    }
+
+    public static <T extends MappedEntity> NbtCodec<T> forRegistry(Supplier<IRegistry<T>> registry) {
+        return lazy(() -> forRegistry(registry.get()));
+    }
+
+    public static <T extends MappedEntity> NbtCodec<T> registryOrDirect(NbtCodec<T> direct, Supplier<IRegistry<T>> registry) {
+        NbtCodec<T> registryCodec = forRegistry(registry);
+        return new NbtCodec<T>() {
+            @Override
+            public T decode(NBT nbt, PacketWrapper<?> wrapper) {
+                if (nbt instanceof NBTString) {
+                    try {
+                        return registryCodec.decode(nbt, wrapper);
+                    } catch (NbtCodecException ignored) {
+                        // fallback to direct codec, may be invalid Identifier
+                        // but valid direct codec
+                    }
+                }
+                return direct.decode(nbt, wrapper);
+            }
+
+            @Override
+            public NBT encode(PacketWrapper<?> wrapper, T value) {
+                if (value.isRegistered()) {
+                    return registryCodec.encode(wrapper, value);
+                }
+                return direct.encode(wrapper, value);
             }
         };
     }

@@ -33,7 +33,7 @@ import java.util.Objects;
 
 public class StateType {
 
-    public static final NbtCodec<Mapped> MAPPED_CODEC = NbtCodecs.forRegistry(StateTypes.getRegistry());
+    public static final NbtCodec<Mapped> MAPPED_CODEC = NbtCodecs.forRegistry(StateTypes::getRegistry);
     public static final NbtCodec<StateType> CODEC = MAPPED_CODEC.apply(Mapped::getStateType, StateType::getMapped);
 
     private final Mapped mapped;

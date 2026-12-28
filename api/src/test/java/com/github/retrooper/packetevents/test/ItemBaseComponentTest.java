@@ -20,6 +20,7 @@ package com.github.retrooper.packetevents.test;
 
 import com.github.retrooper.packetevents.protocol.component.ComponentTypes;
 import com.github.retrooper.packetevents.protocol.component.StaticComponentMap;
+import com.github.retrooper.packetevents.protocol.item.type.ItemType;
 import com.github.retrooper.packetevents.protocol.item.type.ItemTypes;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.test.base.BaseDummyAPITest;
@@ -31,6 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 public class ItemBaseComponentTest extends BaseDummyAPITest {
 
@@ -55,5 +57,29 @@ public class ItemBaseComponentTest extends BaseDummyAPITest {
         assertNull(airComponents1205.get(ComponentTypes.ITEM_NAME));
         assertEquals(Component.translatable("block.minecraft.air"),
                 airComponents1212.get(ComponentTypes.ITEM_NAME));
+    }
+
+    @Test
+    @DisplayName("Versions without dedicated component files inherit base components")
+    public void testInheritedBaseComponents() {
+        StaticComponentMap sword264 = ItemTypes.DIAMOND_SWORD.getComponents(ClientVersion.V_26_4);
+        StaticComponentMap sword2641 = ItemTypes.DIAMOND_SWORD.getComponents(ClientVersion.V_26_4_1);
+        assertEquals(1, sword2641.get(ComponentTypes.MAX_STACK_SIZE));
+        assertEquals(1561, sword2641.get(ComponentTypes.MAX_DAMAGE));
+        assertSame(sword264, sword2641);
+
+        // Verify backward-fill for pre-1.20.5 versions as well
+        assertSame(
+                ItemTypes.DIAMOND_SWORD.getComponents(ClientVersion.V_1_20_5),
+                ItemTypes.DIAMOND_SWORD.getComponents(ClientVersion.V_1_20_3)
+        );
+
+        for (ItemType itemType : ItemTypes.values()) {
+            assertSame(
+                    itemType.getComponents(ClientVersion.V_26_4),
+                    itemType.getComponents(ClientVersion.V_26_4_1),
+                    () -> "Expected 26.4.1 to inherit 26.4 base components for " + itemType.getName()
+            );
+        }
     }
 }

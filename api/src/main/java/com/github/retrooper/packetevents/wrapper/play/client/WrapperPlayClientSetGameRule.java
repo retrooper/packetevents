@@ -19,11 +19,14 @@
 package com.github.retrooper.packetevents.wrapper.play.client;
 
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
+import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.resources.ResourceLocation;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
+import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 
@@ -71,26 +74,72 @@ public class WrapperPlayClientSetGameRule extends PacketWrapper<WrapperPlayClien
 
     public static final class Entry {
 
-        private final ResourceLocation gameRule;
+        private final @Nullable Integer gameRuleId;
+        private final @Nullable ResourceLocation gameRule;
         private final String value;
 
+        @ApiStatus.Obsolete
         public Entry(ResourceLocation gameRule, String value) {
+            this(null, gameRule, value);
+        }
+
+        /**
+         * Experimental, will be replaced with proper API in the future.
+         */
+        @ApiStatus.Experimental
+        public Entry(int gameRuleId, String value) {
+            this(gameRuleId, null, value);
+        }
+
+        /**
+         * Experimental, will be replaced with proper API in the future.
+         */
+        @ApiStatus.Experimental
+        @ApiStatus.Obsolete
+        @ApiStatus.Internal
+        public Entry(@Nullable Integer gameRuleId, @Nullable ResourceLocation gameRule, String value) {
+            this.gameRuleId = gameRuleId;
             this.gameRule = gameRule;
             this.value = value;
         }
 
         public static Entry read(PacketWrapper<?> wrapper) {
+            if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_4_1)) {
+                int gameRuleId = wrapper.readVarInt();
+                String value = wrapper.readString(64);
+                return new Entry(gameRuleId, value);
+            }
             ResourceLocation gameRule = ResourceLocation.read(wrapper);
             String value = wrapper.readString();
             return new Entry(gameRule, value);
         }
 
         public static void write(PacketWrapper<?> wrapper, Entry entry) {
-            ResourceLocation.write(wrapper, entry.gameRule);
-            wrapper.writeString(entry.value);
+            if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_4_1)) {
+                wrapper.writeVarInt(entry.getGameRuleId());
+                wrapper.writeString(entry.value, 64);
+            } else {
+                ResourceLocation.write(wrapper, entry.getGameRule());
+                wrapper.writeString(entry.value);
+            }
         }
 
+        /**
+         * Experimental, will be replaced with proper API in the future.
+         */
+        @ApiStatus.Experimental
+        public int getGameRuleId() {
+            if (this.gameRuleId == null) {
+                throw new IllegalStateException("Can't get gamerule id");
+            }
+            return this.gameRuleId;
+        }
+
+        @ApiStatus.Obsolete
         public ResourceLocation getGameRule() {
+            if (this.gameRule == null) {
+                throw new IllegalStateException("Can't get gamerule key");
+            }
             return this.gameRule;
         }
 

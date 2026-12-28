@@ -19,6 +19,7 @@
 package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
 import com.github.retrooper.packetevents.protocol.component.ComponentType;
+import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.component.ComponentTypes;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 
@@ -28,24 +29,55 @@ import java.util.Set;
 
 public class ItemTooltipDisplay {
 
+    /**
+     * @versions 26.4+
+     */
+    private boolean splitLines;
     private boolean hideTooltip;
     private Set<ComponentType<?>> hiddenComponents;
 
     public ItemTooltipDisplay(boolean hideTooltip, Set<ComponentType<?>> hiddenComponents) {
+        this(true, hideTooltip, hiddenComponents);
+    }
+
+    /**
+     * @versions 26.4+
+     */
+    public ItemTooltipDisplay(boolean splitLines, boolean hideTooltip, Set<ComponentType<?>> hiddenComponents) {
+        this.splitLines = splitLines;
         this.hideTooltip = hideTooltip;
         this.hiddenComponents = hiddenComponents;
     }
 
     public static ItemTooltipDisplay read(PacketWrapper<?> wrapper) {
+        boolean splitLines = !wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_4)
+                || wrapper.readBoolean();
         boolean hideTooltip = wrapper.readBoolean();
         Set<ComponentType<?>> hiddenComponents = wrapper.readCollection(LinkedHashSet::new,
                 ew -> ew.readMappedEntity(ComponentTypes.getRegistry()));
-        return new ItemTooltipDisplay(hideTooltip, hiddenComponents);
+        return new ItemTooltipDisplay(splitLines, hideTooltip, hiddenComponents);
     }
 
     public static void write(PacketWrapper<?> wrapper, ItemTooltipDisplay tooltipDisplay) {
+        if (wrapper.getServerVersion().isNewerThanOrEquals(ServerVersion.V_26_4)) {
+            wrapper.writeBoolean(tooltipDisplay.splitLines);
+        }
         wrapper.writeBoolean(tooltipDisplay.hideTooltip);
         wrapper.writeCollection(tooltipDisplay.hiddenComponents, PacketWrapper::writeMappedEntity);
+    }
+
+    /**
+     * @versions 26.4+
+     */
+    public boolean isSplitLines() {
+        return this.splitLines;
+    }
+
+    /**
+     * @versions 26.4+
+     */
+    public void setSplitLines(boolean splitLines) {
+        this.splitLines = splitLines;
     }
 
     public boolean isHideTooltip() {
@@ -68,12 +100,13 @@ public class ItemTooltipDisplay {
     public boolean equals(Object obj) {
         if (!(obj instanceof ItemTooltipDisplay)) return false;
         ItemTooltipDisplay that = (ItemTooltipDisplay) obj;
+        if (this.splitLines != that.splitLines) return false;
         if (this.hideTooltip != that.hideTooltip) return false;
         return this.hiddenComponents.equals(that.hiddenComponents);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(this.hideTooltip, this.hiddenComponents);
+        return Objects.hash(this.splitLines, this.hideTooltip, this.hiddenComponents);
     }
 }

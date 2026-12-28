@@ -6,8 +6,8 @@ gson = "2.14.0"
 java-diff-utils = "4.15"
 shadow = "8.3.11"
 mod-publish = "2.0.0"
-runtask = "3.0.2"
-fabric-loom = "1.17.8"
+runtask = "3.1.0"
+fabric-loom = "1.19.7"
 
 [libraries]
 shadow = { group = "com.gradleup.shadow", name = "shadow-gradle-plugin", version.ref = "shadow" }

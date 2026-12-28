@@ -30,7 +30,7 @@ import org.jspecify.annotations.NullMarked;
 @NullMarked
 public interface BlockStateProviderType<T extends BlockStateProvider> extends MappedEntity {
 
-    NbtCodec<BlockStateProviderType<?>> CODEC = NbtCodecs.forRegistry(BlockStateProviderTypes.getRegistry());
+    NbtCodec<BlockStateProviderType<?>> CODEC = NbtCodecs.forRegistry(BlockStateProviderTypes::getRegistry);
 
     NbtMapCodec<T> getCodec();
 }

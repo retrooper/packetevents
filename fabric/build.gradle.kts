@@ -48,10 +48,11 @@ configure<ModPublishExtension> {
 
 tasks {
     register<ServerProductionRunTask>("prodServer") {
+        description = "Run Fabric server"
         // always run this task if asked to
         outputs.upToDateWhen { false }
 
-        minecraftVersion = "26.3"
+        minecraftVersion = "26.4"
         loaderVersion = libs.versions.fabric.loader
         runDir = project.layout.projectDirectory.dir("run").dir(minecraftVersion.get())
 

@@ -19,41 +19,77 @@
 package com.github.retrooper.packetevents.wrapper.play.server;
 
 import com.github.retrooper.packetevents.event.PacketSendEvent;
+import com.github.retrooper.packetevents.manager.server.ServerVersion;
+import com.github.retrooper.packetevents.protocol.chat.MessageSignature;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.Nullable;
 
 public class WrapperPlayServerDeleteChat extends PacketWrapper<WrapperPlayServerDeleteChat> {
-    private byte[] signature;
+    private MessageSignature.Packed messageSignature;
+    private byte @Nullable [] legacySignature;
 
     public WrapperPlayServerDeleteChat(PacketSendEvent event) {
         super(event);
     }
 
+    public WrapperPlayServerDeleteChat(MessageSignature.Packed messageSignature) {
+        super(PacketType.Play.Server.DELETE_CHAT);
+        this.messageSignature = messageSignature;
+        this.legacySignature = messageSignature != null
+                ? messageSignature.getFullSignature().map(MessageSignature::getBytes).orElse(null)
+                : null;
+    }
+
     public WrapperPlayServerDeleteChat(byte[] signature) {
         super(PacketType.Play.Server.DELETE_CHAT);
-        this.signature = signature;
+        this.legacySignature = signature;
+        this.messageSignature = signature != null ? new MessageSignature.Packed(new MessageSignature(signature)) : null;
     }
 
     @Override
     public void read() {
-        signature = readByteArray();
+        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19_3)) {
+            this.messageSignature = readMessageSignaturePacked();
+            this.legacySignature = this.messageSignature.getFullSignature().map(MessageSignature::getBytes).orElse(null);
+        } else {
+            this.legacySignature = readByteArray();
+            this.messageSignature = new MessageSignature.Packed(new MessageSignature(this.legacySignature));
+        }
     }
 
     @Override
     public void write() {
-        writeByteArray(signature);
+        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_19_3)) {
+            writeMessageSignaturePacked(this.messageSignature);
+        } else {
+            writeByteArray(this.legacySignature);
+        }
     }
 
     @Override
     public void copy(WrapperPlayServerDeleteChat wrapper) {
-        signature = wrapper.signature;
+        this.messageSignature = wrapper.messageSignature;
+        this.legacySignature = wrapper.legacySignature;
     }
 
-    public byte[] getSignature() {
-        return signature;
+    public MessageSignature.Packed getMessageSignature() {
+        return this.messageSignature;
+    }
+
+    public void setMessageSignature(MessageSignature.Packed messageSignature) {
+        this.messageSignature = messageSignature;
+        this.legacySignature = messageSignature != null
+                ? messageSignature.getFullSignature().map(MessageSignature::getBytes).orElse(null)
+                : null;
+    }
+
+    public byte @Nullable [] getSignature() {
+        return this.legacySignature;
     }
 
     public void setSignature(byte[] signature) {
-        this.signature = signature;
+        this.legacySignature = signature;
+        this.messageSignature = signature != null ? new MessageSignature.Packed(new MessageSignature(signature)) : null;
     }
 }

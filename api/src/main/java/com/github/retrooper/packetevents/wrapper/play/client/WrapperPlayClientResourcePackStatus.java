@@ -71,7 +71,7 @@ public class WrapperPlayClientResourcePackStatus extends PacketWrapper<WrapperPl
     @Override
     public void write() {
         if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_20_3)) {
-            this.writeUUID(this.packId);
+            this.writeUUID(this.packId != null ? this.packId : new UUID(0L, 0L));
         }
 
         if (serverVersion.isOlderThan(ServerVersion.V_1_10)) {

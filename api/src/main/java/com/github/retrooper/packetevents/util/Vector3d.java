@@ -24,9 +24,13 @@ import com.github.retrooper.packetevents.protocol.nbt.NBTList;
 import com.github.retrooper.packetevents.protocol.nbt.NBTNumber;
 import com.github.retrooper.packetevents.protocol.nbt.NBTType;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
+import com.github.retrooper.packetevents.protocol.util.NbtCodec;
+import com.github.retrooper.packetevents.protocol.util.NbtCodecs;
 import com.github.retrooper.packetevents.protocol.world.BlockFace;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -38,6 +42,21 @@ import java.util.Objects;
  * @since 1.8
  */
 public class Vector3d {
+
+    public static final NbtCodec<Vector3d> CODEC = NbtCodecs.GENERIC_LIST
+            .validate(l -> l.size() == 3)
+            .apply(list -> {
+                double x = list.get(0).castOrThrow(NBTNumber.class).getAsDouble();
+                double y = list.get(1).castOrThrow(NBTNumber.class).getAsDouble();
+                double z = list.get(2).castOrThrow(NBTNumber.class).getAsDouble();
+                return new Vector3d(x, y, z);
+            }, vec -> {
+                List<NBT> list = new ArrayList<>(3);
+                list.add(new NBTDouble(vec.x));
+                list.add(new NBTDouble(vec.y));
+                list.add(new NBTDouble(vec.z));
+                return list;
+            });
 
     private static final Vector3d ZERO = new Vector3d();
 

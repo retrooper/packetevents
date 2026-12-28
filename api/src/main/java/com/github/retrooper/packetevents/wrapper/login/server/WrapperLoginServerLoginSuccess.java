@@ -25,6 +25,7 @@ import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.player.TextureProperty;
 import com.github.retrooper.packetevents.protocol.player.UserProfile;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import com.github.retrooper.packetevents.util.UUIDUtil;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.UUID;
@@ -48,6 +49,12 @@ public class WrapperLoginServerLoginSuccess extends PacketWrapper<WrapperLoginSe
      */
     @ApiStatus.Obsolete
     private boolean strictErrorHandling;
+    /**
+     * Bit flags for connection options.
+     *
+     * @versions 26.4+
+     */
+    private byte options;
 
     public WrapperLoginServerLoginSuccess(PacketSendEvent event) {
         super(event);
@@ -82,7 +89,10 @@ public class WrapperLoginServerLoginSuccess extends PacketWrapper<WrapperLoginSe
         if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_16)) {
             uuid = readUUID();
         } else {
-            uuid = UUID.fromString(readString(36));
+            String uuidString = readString(36);
+            uuid = uuidString.length() == 32
+                    ? UUIDUtil.fromStringWithoutDashes(uuidString)
+                    : UUID.fromString(uuidString);
         }
         String username = readString(16);
         this.userProfile = new UserProfile(uuid, username);
@@ -102,6 +112,10 @@ public class WrapperLoginServerLoginSuccess extends PacketWrapper<WrapperLoginSe
             this.sessionId = this.readUUID();
         }
 
+        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_26_4)) {
+            this.options = this.readByte();
+        }
+
         if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_20_5)
                 && this.serverVersion.isOlderThan(ServerVersion.V_1_21_2)) {
             this.strictErrorHandling = this.readBoolean();
@@ -112,8 +126,10 @@ public class WrapperLoginServerLoginSuccess extends PacketWrapper<WrapperLoginSe
     public void write() {
         if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_16)) {
             writeUUID(userProfile.getUUID());
-        } else {
+        } else if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_7_6)) {
             writeString(userProfile.getUUID().toString(), 36);
+        } else {
+            writeString(UUIDUtil.toStringWithoutDashes(userProfile.getUUID()), 32);
         }
         writeString(userProfile.getName(), 16);
 
@@ -130,6 +146,10 @@ public class WrapperLoginServerLoginSuccess extends PacketWrapper<WrapperLoginSe
             this.writeUUID(this.sessionId);
         }
 
+        if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_26_4)) {
+            this.writeByte(this.options);
+        }
+
         if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_20_5)
                 && this.serverVersion.isOlderThan(ServerVersion.V_1_21_2)) {
             this.writeBoolean(this.strictErrorHandling);
@@ -141,6 +161,7 @@ public class WrapperLoginServerLoginSuccess extends PacketWrapper<WrapperLoginSe
         this.userProfile = wrapper.userProfile;
         this.sessionId = wrapper.sessionId;
         this.strictErrorHandling = wrapper.strictErrorHandling;
+        this.options = wrapper.options;
     }
 
     public UserProfile getUserProfile() {
@@ -183,5 +204,33 @@ public class WrapperLoginServerLoginSuccess extends PacketWrapper<WrapperLoginSe
     @ApiStatus.Obsolete
     public void setStrictErrorHandling(boolean strictErrorHandling) {
         this.strictErrorHandling = strictErrorHandling;
+    }
+
+    /**
+     * @versions 26.4+
+     */
+    public byte getOptions() {
+        return this.options;
+    }
+
+    /**
+     * @versions 26.4+
+     */
+    public void setOptions(byte options) {
+        this.options = options;
+    }
+
+    /**
+     * @versions 26.4+
+     */
+    public boolean isEncryptionEnabled() {
+        return (this.options & WrapperLoginServerApplyOptions.FLAG_ENCRYPTION) != 0;
+    }
+
+    /**
+     * @versions 26.4+
+     */
+    public boolean isCompressionEnabled() {
+        return (this.options & WrapperLoginServerApplyOptions.FLAG_COMPRESSION) != 0;
     }
 }

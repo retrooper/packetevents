@@ -190,13 +190,38 @@ public class NBTCodec {
                 Object slicedBuffer = ByteBufHelper.readSlice(byteBuf, length);
                 try (DataInputStream stream = new DataInputStream(
                         new GZIPInputStream(new ByteBufInputStream(slicedBuffer)))) {
-                    return DefaultNBTSerializer.INSTANCE.deserializeTag(limiter, stream);
+                    return DefaultNBTSerializer.INSTANCE.deserializeTag(forCompressedStream(limiter), stream);
                 }
             }
             catch (IOException ex) {
                 throw new IllegalStateException(ex);
             }
         }
+    }
+
+    private static NBTLimiter forCompressedStream(NBTLimiter limiter) {
+        return new NBTLimiter() {
+            @Override
+            public void checkReadability(int length) {
+                // The packet buffer cannot report how many decompressed bytes remain.
+                // DataInput reports truncation when reading the stream.
+            }
+
+            @Override
+            public void increment(int amount) {
+                limiter.increment(amount);
+            }
+
+            @Override
+            public void enterDepth() {
+                limiter.enterDepth();
+            }
+
+            @Override
+            public void exitDepth() {
+                limiter.exitDepth();
+            }
+        };
     }
 
     public static void writeNBTToBuffer(Object byteBuf, ServerVersion serverVersion, NBTCompound tag) {

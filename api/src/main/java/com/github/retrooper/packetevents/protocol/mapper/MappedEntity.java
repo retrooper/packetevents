@@ -20,7 +20,9 @@ package com.github.retrooper.packetevents.protocol.mapper;
 
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.resources.ResourceLocation;
+import org.jspecify.annotations.NullMarked;
 
+@NullMarked
 public interface MappedEntity {
 
     ResourceLocation getName();

@@ -25,7 +25,7 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.NullMarked;
 
 /**
- * Less/low precision encoding/decoding for {@link Vector3d}.
+ * Low precision encoding/decoding for {@link Vector3d}.
  *
  * @versions 1.21.9+
  */

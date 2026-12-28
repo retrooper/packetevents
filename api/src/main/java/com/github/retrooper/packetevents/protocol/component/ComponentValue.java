@@ -39,7 +39,7 @@ public final class ComponentValue<T> {
 
     private static <T> ComponentValue<T> read0(PacketWrapper<?> wrapper, ComponentType<T> type) {
         // additional method required here for proper handling because of how generics work
-        return new ComponentValue<>(type, type.read(wrapper));
+        return new ComponentValue<>(type, wrapper.readComponentValue(type));
     }
 
     public static <T> void write(PacketWrapper<?> wrapper, ComponentValue<T> value) {

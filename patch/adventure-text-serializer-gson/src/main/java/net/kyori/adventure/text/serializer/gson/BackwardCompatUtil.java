@@ -48,84 +48,40 @@ public final class BackwardCompatUtil {
     public static final boolean IS_4_26_0_OR_NEWER;
 
     static {
-        boolean is4_10_0OrNewer = false;
-        try {
-            // some methods were renamed in 4.10.0
-            BinaryTagHolder.binaryTagHolder("");
-            is4_10_0OrNewer = true;
-        } catch (Throwable ignored) {
-        }
-        IS_4_10_0_OR_NEWER = is4_10_0OrNewer;
-
-        boolean is4_13_0OrNewer = false;
-        try {
-            // translatable fallback support was added in 4.13.0
-            Component.translatable().fallback("");
-            is4_13_0OrNewer = true;
-        } catch (Throwable ignored) {
-        }
-        IS_4_13_0_OR_NEWER = is4_13_0OrNewer;
-
-        boolean is4_15_0OrNewer = false;
-        try {
-            Component.translatable().arguments(Component.empty()); // TranslatableComponent#arguments method was added in 4.15.0
-            is4_15_0OrNewer = true;
-        } catch (Throwable ignored) {
-        }
-        IS_4_15_0_OR_NEWER = is4_15_0OrNewer;
-
-        boolean is4_17_0OrNewer = false;
-        try {
-            // data components support was added in 4.17.0
-            HoverEvent.ShowItem.showItem(Key.key("air"), 1, Collections.emptyMap());
-            is4_17_0OrNewer = true;
-        } catch (Throwable ignored) {
-        }
-        IS_4_17_0_OR_NEWER = is4_17_0OrNewer;
-
-        boolean is4_18_0OrNewer = false;
-        try {
-            // shadow color support was added in 4.18.0
-            Style.empty().shadowColor();
-            is4_18_0OrNewer = true;
-        } catch (Throwable ignored) {
-        }
-        IS_4_18_0_OR_NEWER = is4_18_0OrNewer;
-
-        boolean is4_23_0OrNewer = false;
-        try {
-            ClickEvent.custom(Key.key("test"), BinaryTagHolder.binaryTagHolder("{test:true}"));
-            is4_23_0OrNewer = true;
-        } catch (Throwable ignored) {
-        }
-        IS_4_23_0_OR_NEWER = is4_23_0OrNewer;
-
-        boolean is4_22_0OrNewer = is4_23_0OrNewer;
-        try {
-            // support for 1.21.6+ clickevent payloads was added in 4.22.0
-            ClickEvent.custom(Key.key("test"), "{test:true}");
-            is4_22_0OrNewer = true;
-        } catch (Throwable ignored) {
-        }
-        IS_4_22_0_OR_NEWER = is4_22_0OrNewer;
-
-        boolean is4_25_0OrNewer = false;
-        try {
-            // object contents support was added in 4.25.0
-            ObjectContents.playerHead();
-            is4_25_0OrNewer = true;
-        } catch (Throwable ignored) {
-        }
-        IS_4_25_0_OR_NEWER = is4_25_0OrNewer;
-
-        boolean is4_26_0OrNewer = false;
-        try {
+        // Component#toBuilder was added in 4.26.0 (must keep Component as the receiver type)
+        IS_4_26_0_OR_NEWER = checkIf(() -> {
             Component component = Component.text(42);
             component.toBuilder();
-            is4_26_0OrNewer = true;
-        } catch (Throwable ignored) {
+        });
+        // object contents support was added in 4.25.0
+        // (must stay a lambda, not a method reference, so that it isn't resolved before the try-catch)
+        //noinspection Convert2MethodRef
+        IS_4_25_0_OR_NEWER = IS_4_26_0_OR_NEWER || checkIf(() -> ObjectContents.playerHead());
+        // BinaryTagHolder overload for custom click events was added in 4.23.0
+        IS_4_23_0_OR_NEWER = IS_4_25_0_OR_NEWER || checkIf(() -> ClickEvent.custom(Key.key("test"), BinaryTagHolder.binaryTagHolder("{test:true}")));
+        // support for 1.21.6+ click event payloads was added in 4.22.0
+        // no longer present, per https://github.com/PaperMC/adventure/blob/main/5/api/src/main/java/net/kyori/adventure/text/event/ClickEvent.java#L208
+        // custom(Key, String) no longer exists
+        IS_4_22_0_OR_NEWER = IS_4_23_0_OR_NEWER || checkIf(() -> ClickEvent.custom(Key.key("test"), "{test:true}"));
+        // shadow color support was added in 4.18.0
+        IS_4_18_0_OR_NEWER = IS_4_22_0_OR_NEWER || checkIf(() -> Style.empty().shadowColor());
+        // data components support was added in 4.17.0
+        IS_4_17_0_OR_NEWER = IS_4_18_0_OR_NEWER || checkIf(() -> HoverEvent.ShowItem.showItem(Key.key("air"), 1, Collections.emptyMap()));
+        // TranslatableComponent.Builder#arguments was added in 4.15.0
+        IS_4_15_0_OR_NEWER = IS_4_17_0_OR_NEWER || checkIf(() -> Component.translatable().arguments(Component.empty()));
+        // translatable fallback support was added in 4.13.0
+        IS_4_13_0_OR_NEWER = IS_4_15_0_OR_NEWER || checkIf(() -> Component.translatable().fallback(""));
+        // some methods were renamed in 4.10.0
+        IS_4_10_0_OR_NEWER = IS_4_13_0_OR_NEWER || checkIf(() -> BinaryTagHolder.binaryTagHolder(""));
+    }
+
+    private static boolean checkIf(Runnable check) {
+        try {
+            check.run();
+            return true;
+        } catch (LinkageError | RuntimeException ignored) {
+            return false;
         }
-        IS_4_26_0_OR_NEWER = is4_26_0OrNewer;
     }
 
     private BackwardCompatUtil() {

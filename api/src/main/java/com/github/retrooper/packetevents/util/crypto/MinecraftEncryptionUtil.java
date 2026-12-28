@@ -18,17 +18,24 @@
 
 package com.github.retrooper.packetevents.util.crypto;
 
-import org.jetbrains.annotations.ApiStatus;
-
 import javax.crypto.BadPaddingException;
 import javax.crypto.Cipher;
 import javax.crypto.IllegalBlockSizeException;
-import javax.crypto.NoSuchPaddingException;
-import java.security.*;
+import java.security.GeneralSecurityException;
+import java.security.KeyFactory;
+import java.security.PrivateKey;
+import java.security.PublicKey;
 import java.security.spec.EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
 
+/**
+ * @deprecated packetevents is a packet library and should not expose
+ * network implementation-specific crypto methods to API consumers, especially not like done here.<br>
+ * This also doesn't support the encryption changes introduced with 26.4.
+ */
+@Deprecated
 public class MinecraftEncryptionUtil {
+
     /**
      * This decrypts the specified byte data using RSA PKCS#1 padding.
      *
@@ -66,7 +73,7 @@ public class MinecraftEncryptionUtil {
             Cipher cipher = Cipher.getInstance(algorithm);
             cipher.init(Cipher.DECRYPT_MODE, privateKey);
             return cipher.doFinal(data);
-        } catch (NoSuchPaddingException | NoSuchAlgorithmException | InvalidKeyException | IllegalBlockSizeException | BadPaddingException ex) {
+        } catch (GeneralSecurityException ex) {
             ex.printStackTrace();
             return null;
         }
@@ -77,7 +84,7 @@ public class MinecraftEncryptionUtil {
             Cipher cipher = Cipher.getInstance(algorithm);
             cipher.init(Cipher.ENCRYPT_MODE, publicKey);
             return cipher.doFinal(data);
-        } catch (NoSuchPaddingException | NoSuchAlgorithmException | InvalidKeyException | IllegalBlockSizeException | BadPaddingException ex) {
+        } catch (GeneralSecurityException ex) {
             ex.printStackTrace();
             return null;
         }
@@ -94,7 +101,6 @@ public class MinecraftEncryptionUtil {
             KeyFactory keyFactory = KeyFactory.getInstance("RSA");
             return keyFactory.generatePublic(encodedKeySpec);
         } catch (Exception ex) {
-            ex.printStackTrace();
             return null;
         }
     }

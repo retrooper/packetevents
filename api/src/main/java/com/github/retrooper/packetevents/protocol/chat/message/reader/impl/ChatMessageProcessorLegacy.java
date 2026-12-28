@@ -24,8 +24,11 @@ import com.github.retrooper.packetevents.protocol.chat.message.ChatMessage;
 import com.github.retrooper.packetevents.protocol.chat.message.ChatMessageLegacy;
 import com.github.retrooper.packetevents.protocol.chat.message.reader.ChatMessageProcessor;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import com.google.gson.JsonObject;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 public class ChatMessageProcessorLegacy implements ChatMessageProcessor {
     @Override
@@ -37,7 +40,27 @@ public class ChatMessageProcessorLegacy implements ChatMessageProcessor {
 
     @Override
     public void writeChatMessage(@NotNull PacketWrapper<?> wrapper, @NotNull ChatMessage data) {
-        wrapper.writeComponent(data.getChatContent());
+        Component content = data.getChatContent();
+        if (data.getType() == ChatTypes.GAME_INFO && isPureTextComponent(content)) {
+            String legacyChatContent = wrapper.getSerializers().asLegacy(content);
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.addProperty("text", legacyChatContent);
+            wrapper.writeString(jsonObject.toString(), wrapper.getMaxMessageLength());
+        } else {
+            wrapper.writeComponent(content);
+        }
         wrapper.writeMappedEntity(data.getType());
+    }
+
+    private static boolean isPureTextComponent(@Nullable Component component) {
+        if (!(component instanceof TextComponent)) {
+            return false;
+        }
+        for (Component child : component.children()) {
+            if (!isPureTextComponent(child)) {
+                return false;
+            }
+        }
+        return true;
     }
 }
