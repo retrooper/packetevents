@@ -25,7 +25,6 @@ import net.kyori.adventure.text.ComponentBuilder;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.Style;
-import net.kyori.adventure.text.object.ObjectContents;
 import net.kyori.adventure.util.Codec;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -56,7 +55,7 @@ public final class BackwardCompatUtil {
         // object contents support was added in 4.25.0
         // (must stay a lambda, not a method reference, so that it isn't resolved before the try-catch)
         //noinspection Convert2MethodRef
-        IS_4_25_0_OR_NEWER = IS_4_26_0_OR_NEWER || checkIf(() -> ObjectContents.playerHead());
+        IS_4_25_0_OR_NEWER = IS_4_26_0_OR_NEWER || checkIf(() -> Component.object());
         // BinaryTagHolder overload for custom click events was added in 4.23.0
         IS_4_23_0_OR_NEWER = IS_4_25_0_OR_NEWER || checkIf(() -> ClickEvent.custom(Key.key("test"), BinaryTagHolder.binaryTagHolder("{test:true}")));
         // support for 1.21.6+ click event payloads was added in 4.22.0
