@@ -115,7 +115,8 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
                     @At(
                             // pre 1.21.9
                             value = "INVOKE",
-                            target = "Lnet/minecraft/client/multiplayer/ClientPacketListener;startWaitingForNewLevel(Lnet/minecraft/client/player/LocalPlayer;Lnet/minecraft/client/multiplayer/ClientLevel;Lnet/minecraft/client/gui/screens/ReceivingLevelScreen$Reason;)V"
+                            target = "Lnet/minecraft/class_634;method_54133(Lnet/minecraft/class_746;Lnet/minecraft/class_638;Lnet/minecraft/class_434$class_9678;)V",
+                            remap = false
                     ),
                     @At(
                             // post 1.21.9
