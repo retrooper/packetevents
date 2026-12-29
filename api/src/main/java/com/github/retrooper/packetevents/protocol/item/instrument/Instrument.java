@@ -47,7 +47,7 @@ public interface Instrument extends MappedEntity, CopyableEntity<Instrument>, De
      * Use duration measured in ticks
      */
     default int getUseDuration() {
-        return MathUtil.floor(this.getUseSeconds() * 20);
+        return MathUtil.floor(this.getUseSeconds() / 20);
     }
 
     float getRange();
