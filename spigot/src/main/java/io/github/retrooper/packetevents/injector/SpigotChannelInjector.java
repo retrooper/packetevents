@@ -305,6 +305,10 @@ public class SpigotChannelInjector implements ChannelInjector {
             if (encoder != null) {
                 encoder.relocateOnCompression = true;
             }
+            PacketEventsDecoder decoder = this.getDecoder(channel, slot);
+            if (decoder != null) {
+                decoder.relocateOnCompression = true;
+            }
         }
     }
 
