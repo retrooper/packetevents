@@ -25,8 +25,8 @@ import io.github.retrooper.packetevents.factory.fabric.FabricPlayerManager;
 import io.github.retrooper.packetevents.factory.fabric.FabricServerManager;
 import io.github.retrooper.packetevents.impl.netty.manager.player.PlayerManagerAbstract;
 import net.fabricmc.api.EnvType;
+import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
-import net.minecraft.SharedConstants;
 import org.jspecify.annotations.NullMarked;
 
 @NullMarked
@@ -36,9 +36,7 @@ public class PacketEventsServerMod implements PreLaunchEntrypoint {
         return new FabricPacketEventsAPI(modid, EnvType.SERVER) {
             @Override
             protected ServerManager constructServerManager() {
-                SharedConstants.tryDetectVersion();
-                String version = SharedConstants.getCurrentVersion().id();
-                return new FabricServerManager(version);
+                return new FabricServerManager(FabricLoader.getInstance().getRawGameVersion());
             }
 
             @Override
