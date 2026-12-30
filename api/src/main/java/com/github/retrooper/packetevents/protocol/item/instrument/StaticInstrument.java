@@ -39,7 +39,7 @@ public class StaticInstrument extends AbstractMappedEntity implements Instrument
 
     @Deprecated // useDuration changed from ticks to seconds in 1.21.2
     public StaticInstrument(Sound sound, int useDuration, float range) {
-        this(sound, useDuration * 20f, range, Component.empty());
+        this(sound, useDuration / 20f, range, Component.empty());
     }
 
     public StaticInstrument(Sound sound, float useSeconds, float range, Component description) {
