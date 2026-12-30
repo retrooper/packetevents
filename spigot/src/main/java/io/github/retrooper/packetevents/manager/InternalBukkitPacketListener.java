@@ -13,6 +13,7 @@ import com.github.retrooper.packetevents.wrapper.handshaking.client.WrapperHands
 import com.github.retrooper.packetevents.wrapper.login.server.WrapperLoginServerLoginSuccess;
 import com.github.retrooper.packetevents.wrapper.login.server.WrapperLoginServerSetCompression;
 import io.github.retrooper.packetevents.injector.SpigotChannelInjector;
+import io.github.retrooper.packetevents.injector.connection.PacketHandlerRelocation;
 import io.github.retrooper.packetevents.manager.player.PlayerManagerImpl;
 import io.github.retrooper.packetevents.util.protocolsupport.ProtocolSupportUtil;
 import io.github.retrooper.packetevents.util.viaversion.ViaVersionUtil;
@@ -43,7 +44,13 @@ public class InternalBukkitPacketListener extends com.github.retrooper.packeteve
             if (packet.getThreshold() >= 0) {
                 // start handling compression relocation (both normal and client-versioned handlers)
                 SpigotChannelInjector injector = (SpigotChannelInjector) PacketEvents.getAPI().getInjector();
-                injector.setCompressionEnabled((Channel) event.getUser().getChannel());
+                Channel channel = (Channel) event.getUser().getChannel();
+                injector.setCompressionEnabled(channel);
+                // the server enables compression once this packet has been sent, relocate right after that. ViaVersion
+                // may otherwise move first, and the next packet of the server would reach it without reaching us
+                User user = event.getUser();
+                event.getTasksAfterSend().add(() -> channel.eventLoop().execute(() ->
+                        PacketHandlerRelocation.relocateAfterCompression(channel, user)));
             }
         }
     }

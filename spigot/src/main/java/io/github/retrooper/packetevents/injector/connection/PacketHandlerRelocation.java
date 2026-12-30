@@ -172,6 +172,32 @@ public final class PacketHandlerRelocation {
         }
     }
 
+    /**
+     * ViaVersion 5.13+ moves its handlers behind the compression handlers while reading a packet, if the server enabled
+     * compression during a read (26.4+ clients on servers without Paper's compression event). Our encoder is then left
+     * in front of the compressor, where it only sees packets ViaVersion has already translated for the client.
+     */
+    public static boolean isInFrontOfRelocatedVia(ChannelPipeline pipeline) {
+        String viaEncoder = ViaVersionUtil.getEncoderName();
+        if (viaEncoder == null) {
+            return false;
+        }
+        List<String> handlers = pipeline.names();
+        int encoderIndex = handlers.indexOf(Slot.NORMAL.encoderName());
+        int compressIndex = handlers.indexOf(COMPRESS_NAME);
+        return encoderIndex != -1 && encoderIndex < compressIndex && compressIndex < handlers.indexOf(viaEncoder);
+    }
+
+    public static void relocateAfterCompression(Channel channel, User user) {
+        ChannelPipeline pipeline = channel.pipeline();
+        PacketEventsEncoder encoder = (PacketEventsEncoder) pipeline.get(Slot.NORMAL.encoderName());
+        if (!channel.isActive() || encoder == null || encoder.compressionHandled || !isCompressionEnabled(pipeline)) {
+            return;
+        }
+        encoder.compressionHandled = true;
+        inject(channel, user, Slot.NORMAL);
+    }
+
     public static boolean relocateForCompression(
             ChannelHandlerContext ctx, User user, Slot slot, ByteBuf buffer
     ) throws InvocationTargetException {
