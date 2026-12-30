@@ -23,16 +23,20 @@ import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.exception.InvalidDisconnectPacketSend;
 import com.github.retrooper.packetevents.exception.PacketProcessException;
 import com.github.retrooper.packetevents.protocol.ConnectionState;
+import com.github.retrooper.packetevents.protocol.packettype.PacketType;
+import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.player.User;
 import com.github.retrooper.packetevents.util.ExceptionUtil;
 import com.github.retrooper.packetevents.util.PacketEventsImplHelper;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerDisconnect;
 import io.github.retrooper.packetevents.injector.SpigotChannelInjector.PreViaState;
 import io.github.retrooper.packetevents.injector.connection.PacketHandlerRelocation;
+import io.github.retrooper.packetevents.injector.connection.ViaBackwardsLoginFraming;
 import io.github.retrooper.packetevents.util.SpigotReflectionUtil;
 import io.github.retrooper.packetevents.util.folia.FoliaScheduler;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.Channel;
+import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelOutboundHandlerAdapter;
 import io.netty.channel.ChannelPromise;
@@ -70,6 +74,8 @@ public class PacketEventsEncoder extends ChannelOutboundHandlerAdapter {
 
     public boolean relocateOnCompression;
     public boolean compressionHandled = PacketHandlerRelocation.COMPRESSION_ENABLED_EVENT != null;
+    // ViaBackwards gave the client a plain Set Compression for a 26.4+ server, so it frames the rest of the login itself
+    public boolean viaBackwardsFramedLogin;
     private ChannelPromise promise;
 
     private final Queue<QueuedMessage> queuedMessages = new ArrayDeque<>();
@@ -85,6 +91,7 @@ public class PacketEventsEncoder extends ChannelOutboundHandlerAdapter {
         this.player = source.player;
         this.relocateOnCompression = source.relocateOnCompression;
         this.compressionHandled = source.compressionHandled;
+        this.viaBackwardsFramedLogin = source.viaBackwardsFramedLogin;
         this.hold = source.hold;
     }
 
@@ -162,6 +169,12 @@ public class PacketEventsEncoder extends ChannelOutboundHandlerAdapter {
             // handed ownership to the next handler (or released it) so failures don't leak it.
             boolean handled = false;
             try {
+                if (this.passViaBackwardsFramedLogin(ctx, (ByteBuf) msg)) {
+                    ctx.write(msg, promise);
+                    handled = true;
+                    return;
+                }
+                this.maybeExpectViaBackwardsFramedLogin(ctx, (ByteBuf) msg);
                 boolean needsRecompression = this.maybeRelocateForCompression(ctx, (ByteBuf) msg);
                 ConnectionState connectionState = this.preVia == PreViaState.PRE_VIA ? this.user.getClientEncoderState() : this.user.getEncoderState();
                 this.handleClientBoundPacket(ctx.channel(), this.user, this.player, (ByteBuf) msg,
@@ -269,6 +282,45 @@ public class PacketEventsEncoder extends ChannelOutboundHandlerAdapter {
         this.compressionHandled = true;
         return PacketHandlerRelocation.relocateForCompression(
                 ctx, this.user, PacketHandlerRelocation.slotOf(this.preVia), buffer);
+    }
+
+    private void maybeExpectViaBackwardsFramedLogin(ChannelHandlerContext ctx, ByteBuf buffer) {
+        if (this.preVia == PreViaState.PRE_VIA
+                && this.user.getClientEncoderState() == ConnectionState.LOGIN
+                && !PacketHandlerRelocation.isCompressionEnabled(ctx.pipeline())
+                && ViaBackwardsLoginFraming.bridgesLateCompression(this.user)
+                && ViaBackwardsLoginFraming.peekPacketId(buffer)
+                == PacketType.Login.Server.SET_COMPRESSION.getId(this.user.getClientVersion())) {
+            this.viaBackwardsFramedLogin = true;
+        }
+    }
+
+    // ViaBackwards writes Login Finished already in the compressed format, so its id here is the uncompressed length
+    // in front of it. Read it through the frame to move the client side on like a plain Login Success would, and pass
+    // the bytes along as they are
+    private boolean passViaBackwardsFramedLogin(ChannelHandlerContext ctx, ByteBuf buffer) {
+        if (!this.viaBackwardsFramedLogin
+                || this.user.getClientEncoderState() != ConnectionState.LOGIN
+                || PacketHandlerRelocation.isCompressionEnabled(ctx.pipeline())) {
+            return false;
+        }
+        ClientVersion version = this.user.getClientVersion();
+        if (ViaBackwardsLoginFraming.peekFramedPacketId(buffer) != PacketType.Login.Server.LOGIN_SUCCESS.getId(version)) {
+            return false;
+        }
+        this.viaBackwardsFramedLogin = false;
+        if (version.isNewerThanOrEquals(ClientVersion.V_1_20_2)) {
+            this.user.setClientEncoderState(ConnectionState.CONFIGURATION);
+            // ViaBackwards reads the client's Login Acknowledged from that format next, the pre-via decoder has to too
+            ChannelHandler decoder = ctx.pipeline().get(PacketHandlerRelocation.Slot.PRE_VIA.decoderName());
+            if (decoder instanceof PacketEventsDecoder) {
+                ((PacketEventsDecoder) decoder).viaBackwardsFramedAcknowledgement = true;
+            }
+        } else {
+            this.user.setClientEncoderState(ConnectionState.PLAY);
+            this.user.setClientDecoderState(ConnectionState.PLAY);
+        }
+        return true;
     }
 
     private static final class QueuedMessage {

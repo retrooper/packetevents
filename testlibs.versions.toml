@@ -4,8 +4,10 @@ mockbukkit = "4.98.0"
 paper = "1.21.10-R0.1-SNAPSHOT"
 slf4j = "2.0.16"
 junit = "5.11.2"
+mockito = "5.22.0"
 
 [libraries]
+mockito = { group = "org.mockito", name = "mockito-core", version.ref = "mockito" }
 adventure-api = { group = "net.kyori", name = "adventure-api", version.ref = "adventure" }
 adventure-nbt = { group = "net.kyori", name = "adventure-nbt", version.ref = "adventure" }
 adventure-text-serializer-gson = { group = "net.kyori", name = "adventure-text-serializer-gson", version.ref = "adventure" }

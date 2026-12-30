@@ -162,6 +162,10 @@ public final class PacketHandlerRelocation {
         return pipeline.get(COMPRESS_NAME) != null;
     }
 
+    public static boolean isDecompressionEnabled(ChannelPipeline pipeline) {
+        return pipeline.get(DECOMPRESS_NAME) != null;
+    }
+
     public static void handleCompressionEnabledEvent(Channel channel, User user, Slot slot) {
         if (slot != Slot.NORMAL) {
             return;

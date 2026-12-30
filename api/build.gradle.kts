@@ -43,6 +43,7 @@ dependencies {
     testImplementation(libs.adventure.text.logger.slf4j)
     testImplementation(project(":netty-common"))
     testImplementation(testlibs.mockbukkit)
+    testImplementation(testlibs.mockito)
     testImplementation(testlibs.paper.api)
     testImplementation(testlibs.slf4j)
     testImplementation(testlibs.bundles.junit)
