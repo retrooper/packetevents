@@ -36,6 +36,12 @@ import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelPipeline;
 import org.spongepowered.api.entity.living.player.server.ServerPlayer;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.GenericSignatureFormatError;
+import java.lang.reflect.MalformedParameterizedTypeException;
+import java.lang.reflect.Modifier;
+import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.Type;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -48,6 +54,7 @@ public class SpongeChannelInjector implements ChannelInjector {
     public final Set<Channel> injectedConnectionChannels = new HashSet<>();
     public List<Object> networkManagers;
     private int connectionChannelsListIndex = -1;
+    private InjectedList<ChannelFuture> wrappedChannels;
 
     public void updatePlayer(User user, Object player) {
         Object channel = user.getChannel();
@@ -57,34 +64,92 @@ public class SpongeChannelInjector implements ChannelInjector {
         setPlayer(channel, player);
     }
 
-    @Override
-    public boolean isServerBound() {
-        //We want to check if the server has been bound to the port already.
-        Object serverConnection = SpongeReflectionUtil.getMinecraftServerConnectionInstance();
-        if (serverConnection != null) {
-            ReflectionObject reflectServerConnection = new ReflectionObject(serverConnection);
-            //There should only be 2 lists.
-            for (int i = 0; i < 2; i++) {
-                List<?> list = reflectServerConnection.readList(i);
-                for (Object value : list) {
-                    if (value instanceof ChannelFuture) {
-                        connectionChannelsListIndex = i;
-                        //Found the right list.
-                        //It has connection channels, so the server has been bound.
-                        return true;
-                    }
+    private static Type elementType(Field field) {
+        try {
+            if (field.getGenericType() instanceof ParameterizedType type) {
+                return type.getActualTypeArguments()[0];
+            }
+        } catch (TypeNotPresentException | MalformedParameterizedTypeException | GenericSignatureFormatError unavailable) {
+            // The runtime may have removed or rewritten the generic signature.
+        }
+        return Object.class;
+    }
+
+    private record ServerLists(int channelIndex, List<ChannelFuture> channels, List<Object> connections) {
+    }
+
+    private static ServerLists findLists(Object listener) {
+        if (listener == null) return null;
+        ReflectionObject server = new ReflectionObject(listener);
+        int channels = -1, connections = -1, untyped = -1;
+        int index = -1, instanceLists = 0;
+        for (Field field : listener.getClass().getDeclaredFields()) {
+            if (field.getType() != List.class) {
+                continue;
+            }
+            // ReflectionObject indexes every declared List, even a static field.
+            index++;
+            if (Modifier.isStatic(field.getModifiers())) {
+                continue;
+            }
+            instanceLists++;
+            Type element = elementType(field);
+            if (!(element instanceof Class<?>) || element == Object.class) {
+                List<?> list = server.readList(index);
+                if (list == null || list.isEmpty()) {
+                    untyped = index;
+                    continue;
+                }
+                Object first = list.get(0);
+                if (first instanceof ChannelFuture) {
+                    element = ChannelFuture.class;
+                } else if (SpongeReflectionUtil.NETWORK_MANAGER_CLASS.isInstance(first)) {
+                    element = SpongeReflectionUtil.NETWORK_MANAGER_CLASS;
                 }
             }
+            if (element == ChannelFuture.class) {
+                if (channels >= 0) return null;
+                channels = index;
+            } else if (element == SpongeReflectionUtil.NETWORK_MANAGER_CLASS) {
+                if (connections >= 0) return null;
+                connections = index;
+            }
         }
-        return false;
+        if (channels < 0) return null;
+        List<ChannelFuture> futures = server.readList(channels);
+        if (futures == null) return null;
+        // For the original two-list layout without signatures, a bound channel
+        // identifies the other list even before the first player connects.
+        if (connections < 0 && instanceLists == 2 && !futures.isEmpty()) {
+            connections = untyped;
+        }
+        if (connections < 0) return null;
+        List<Object> managers = server.readList(connections);
+        return managers == null ? null : new ServerLists(channels, futures, managers);
+    }
+
+    @Override
+    public boolean isServerBound() {
+        ServerLists lists = findLists(SpongeReflectionUtil.getMinecraftServerConnectionInstance());
+        return lists != null && !lists.channels().isEmpty();
     }
 
     @Override
     public void inject() {
+        tryInject();
+    }
+
+    public boolean tryInject() {
         Object serverConnection = SpongeReflectionUtil.getMinecraftServerConnectionInstance();
-        if (serverConnection != null) {
+        ServerLists lists = findLists(serverConnection);
+        if (lists != null) {
             ReflectionObject reflectServerConnection = new ReflectionObject(serverConnection);
-            List<ChannelFuture> connectionChannelFutures = reflectServerConnection.readList(connectionChannelsListIndex);
+            List<ChannelFuture> connectionChannelFutures = lists.channels();
+            if (connectionChannelFutures instanceof InjectedList) {
+                return connectionChannelFutures == wrappedChannels;
+            }
+            connectionChannelsListIndex = lists.channelIndex();
+            networkManagers = lists.connections();
             InjectedList<ChannelFuture> wrappedList = new InjectedList<>(connectionChannelFutures, future -> {
                 //Each time a channel future is added, we run this.
                 //This is automatically also ran for the elements already added before we wrapped the list.
@@ -97,12 +162,9 @@ public class SpongeChannelInjector implements ChannelInjector {
 
             //Replace the list with our wrapped one.
             reflectServerConnection.writeList(connectionChannelsListIndex, wrappedList);
+            wrappedChannels = wrappedList;
 
             //Player channels might have been registered already. Let us add our handlers. We are a little late though.
-            if (networkManagers == null) {
-                networkManagers = SpongeReflectionUtil.getNetworkManagers();
-            }
-
             synchronized (networkManagers) {
                 if (!networkManagers.isEmpty()) {
                     PacketEvents.getAPI().getLogManager().debug("Late bind not enabled, injecting into existing channel");
@@ -122,7 +184,9 @@ public class SpongeChannelInjector implements ChannelInjector {
                     }
                 }
             }
+            return true;
         }
+        return false;
     }
 
     @Override
@@ -134,15 +198,15 @@ public class SpongeChannelInjector implements ChannelInjector {
 
         injectedConnectionChannels.clear();
         Object serverConnection = SpongeReflectionUtil.getMinecraftServerConnectionInstance();
-        if (serverConnection != null) {
-            ReflectionObject reflectServerConnection = new ReflectionObject(serverConnection);
-            List<ChannelFuture> connectionChannelFutures = reflectServerConnection.readList(connectionChannelsListIndex);
-            if (connectionChannelFutures instanceof InjectedList) {
-                //Let us unwrap this. We no longer want to listen to connecting channels.
-                reflectServerConnection.writeList(connectionChannelsListIndex,
-                        ((InjectedList<ChannelFuture>) connectionChannelFutures).originalList());
+        if (serverConnection != null && wrappedChannels != null) {
+            ReflectionObject server = new ReflectionObject(serverConnection);
+            if (server.<ChannelFuture>readList(connectionChannelsListIndex) == wrappedChannels) {
+                server.writeList(connectionChannelsListIndex, wrappedChannels.originalList());
             }
         }
+        wrappedChannels = null;
+        connectionChannelsListIndex = -1;
+        networkManagers = null;
     }
 
     private void injectServerChannel(Channel serverChannel) {
@@ -159,10 +223,6 @@ public class SpongeChannelInjector implements ChannelInjector {
         //Otherwise, make sure we are first.
         else {
             pipeline.addFirst(PacketEvents.CONNECTION_HANDLER_NAME, new ServerChannelHandler());
-        }
-
-        if (networkManagers == null) {
-            networkManagers = SpongeReflectionUtil.getNetworkManagers();
         }
 
         //Make sure we handled all connected clients.
