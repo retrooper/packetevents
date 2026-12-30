@@ -70,7 +70,6 @@ public class PacketEventsEncoder extends ChannelOutboundHandlerAdapter {
 
     public boolean relocateOnCompression;
     public boolean compressionHandled = PacketHandlerRelocation.COMPRESSION_ENABLED_EVENT != null;
-    private ChannelPromise promise;
 
     private final Queue<QueuedMessage> queuedMessages = new ArrayDeque<>();
     private boolean hold = false;
@@ -90,7 +89,6 @@ public class PacketEventsEncoder extends ChannelOutboundHandlerAdapter {
 
     public PacketEventsEncoder(PacketEventsEncoder encoder) {
         this(encoder.user, encoder.preVia, encoder);
-        this.promise = encoder.promise;
         QueuedMessage entry;
         while ((entry = encoder.queuedMessages.poll()) != null) {
             this.queuedMessages.add(entry);
@@ -122,20 +120,25 @@ public class PacketEventsEncoder extends ChannelOutboundHandlerAdapter {
         }
     }
 
-    private @Nullable PacketSendEvent handleClientBoundPacket(
+    private ChannelPromise handleClientBoundPacket(
             Channel channel, User user, Object player, ByteBuf buffer, boolean autoProtocolTranslation,
             ConnectionState connectionState, boolean clientListeners, ChannelPromise promise
     ) throws Exception {
         PacketSendEvent packetSendEvent = PacketEventsImplHelper.handleClientBoundPacket(
                 channel, user, player, buffer, autoProtocolTranslation, connectionState, clientListeners);
         if (packetSendEvent != null && packetSendEvent.hasTasksAfterSend()) {
-            promise.addListener((p) -> {
+            if (NETTY_4_1_0) {
+                // "unvoid" will just make sure we can actually add listeners to this promise...
+                // since 1.21.6, mojang will give us void promises when they don't care about the result
+                promise = promise.unvoid();
+            }
+            promise.addListener(p -> {
                 for (Runnable task : packetSendEvent.getTasksAfterSend()) {
                     task.run();
                 }
             });
         }
-        return packetSendEvent;
+        return promise;
     }
 
     @Override
@@ -146,17 +149,6 @@ public class PacketEventsEncoder extends ChannelOutboundHandlerAdapter {
             return;
         }
 
-        // We must restore the old promise (in case we are stacking promises such as sending packets on send event)
-        // If the old promise was successful, set it to null to avoid memory leaks.
-        ChannelPromise oldPromise = this.promise != null && !this.promise.isSuccess() ? this.promise : null;
-        if (NETTY_4_1_0) {
-            // "unvoid" will just make sure we can actually add listeners to this promise...
-            // since 1.21.6, mojang will give us void promises when they don't care about the result
-            promise = promise.unvoid();
-        }
-        promise.addListener(p -> this.promise = oldPromise);
-        this.promise = promise;
-
         if (msg instanceof ByteBuf) {
             // Netty does not release an outbound message when a handler throws. Track whether we
             // handed ownership to the next handler (or released it) so failures don't leak it.
@@ -164,8 +156,8 @@ public class PacketEventsEncoder extends ChannelOutboundHandlerAdapter {
             try {
                 boolean needsRecompression = this.maybeRelocateForCompression(ctx, (ByteBuf) msg);
                 ConnectionState connectionState = this.preVia == PreViaState.PRE_VIA ? this.user.getClientEncoderState() : this.user.getEncoderState();
-                this.handleClientBoundPacket(ctx.channel(), this.user, this.player, (ByteBuf) msg,
-                        this.preVia != PreViaState.PRE_VIA, connectionState, this.preVia == PreViaState.PRE_VIA, this.promise);
+                promise = this.handleClientBoundPacket(ctx.channel(), this.user, this.player, (ByteBuf) msg,
+                        this.preVia != PreViaState.PRE_VIA, connectionState, this.preVia == PreViaState.PRE_VIA, promise);
 
                 // check if the packet got canceled
                 if (!((ByteBuf) msg).isReadable()) {
@@ -177,8 +169,8 @@ public class PacketEventsEncoder extends ChannelOutboundHandlerAdapter {
 
                 // no viaversion present, still call fallback handlers
                 if (this.preVia == PreViaState.FALLBACK) {
-                    this.handleClientBoundPacket(ctx.channel(), this.user, this.player, (ByteBuf) msg,
-                            true, this.user.getClientEncoderState(), true, this.promise);
+                    promise = this.handleClientBoundPacket(ctx.channel(), this.user, this.player, (ByteBuf) msg,
+                            true, this.user.getClientEncoderState(), true, promise);
 
                     // check if the packet got canceled by a client-versioned listener
                     if (!((ByteBuf) msg).isReadable()) {

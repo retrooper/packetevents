@@ -31,11 +31,14 @@ import java.util.Map;
 @ApiStatus.NonExtendable
 public class NBTSerializer<IN, OUT> implements NBTReader<NBT, IN>, NBTWriter<NBT, OUT> {
 
+    private static final int FAST_ID_LOOKUP_SIZE = 16;
+
     protected final IdReader<IN> idReader;
     protected final IdWriter<OUT> idWriter;
     protected final NameReader<IN> nameReader;
     protected final NameWriter<OUT> nameWriter;
     protected final Map<Integer, NBTType<? extends NBT>> idToType = new HashMap<>();
+    private final NBTType<?>[] fastIdToType = new NBTType<?>[FAST_ID_LOOKUP_SIZE];
     protected final Map<NBTType<? extends NBT>, Integer> typeToId = new HashMap<>();
     protected final Map<NBTType<? extends NBT>, TagReader<IN, ? extends NBT>> typeReaders = new HashMap<>();
     protected final Map<NBTType<? extends NBT>, TagWriter<OUT, ? extends NBT>> typeWriters = new HashMap<>();
@@ -90,11 +93,18 @@ public class NBTSerializer<IN, OUT> implements NBTReader<NBT, IN>, NBTWriter<NBT
         typeToId.put(type, id);
         typeReaders.put(type, typeReader);
         typeWriters.put(type, typeWriter);
+
+        if (id >= 0 && id < fastIdToType.length) {
+            fastIdToType[id] = type;
+        }
     }
 
     NBTType<?> readTagType(NBTLimiter limiter, IN from) throws IOException {
         int id = idReader.readId(limiter, from);
-        NBTType<?> type = idToType.get(id);
+        NBTType<?> type = id >= 0 && id < fastIdToType.length
+                ? fastIdToType[id]
+                : idToType.get(id);
+
         if (type == null) {
             throw new IOException(MessageFormat.format("Unknown nbt type id {0}", id));
         }
