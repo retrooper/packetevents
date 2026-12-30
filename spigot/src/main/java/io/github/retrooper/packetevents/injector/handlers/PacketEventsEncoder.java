@@ -162,6 +162,7 @@ public class PacketEventsEncoder extends ChannelOutboundHandlerAdapter {
             // handed ownership to the next handler (or released it) so failures don't leak it.
             boolean handled = false;
             try {
+                this.maybeRelocateForViaCompressionOptions(ctx);
                 boolean needsRecompression = this.maybeRelocateForCompression(ctx, (ByteBuf) msg);
                 ConnectionState connectionState = this.preVia == PreViaState.PRE_VIA ? this.user.getClientEncoderState() : this.user.getEncoderState();
                 this.handleClientBoundPacket(ctx.channel(), this.user, this.player, (ByteBuf) msg,
@@ -259,6 +260,18 @@ public class PacketEventsEncoder extends ChannelOutboundHandlerAdapter {
         }
 
         super.exceptionCaught(ctx, cause);
+    }
+
+    private void maybeRelocateForViaCompressionOptions(ChannelHandlerContext ctx) {
+        // ViaVersion adds its compression options handler right in front of its own encoder while a 26.4+ client
+        // logs into an older server, which puts it between Via's encoder and ours. The first packet through it is
+        // the compression packet itself, still unframed, so move back next to Via's encoder before a framed one arrives
+        if (this.preVia != PreViaState.PRE_VIA
+                || this.user.getClientEncoderState() != ConnectionState.LOGIN
+                || !PacketHandlerRelocation.isBehindViaCompressionOptions(ctx.pipeline(), PacketHandlerRelocation.Slot.PRE_VIA)) {
+            return;
+        }
+        PacketHandlerRelocation.inject(ctx.channel(), this.user, PacketHandlerRelocation.Slot.PRE_VIA);
     }
 
     private boolean maybeRelocateForCompression(ChannelHandlerContext ctx, ByteBuf buffer) throws InvocationTargetException {
