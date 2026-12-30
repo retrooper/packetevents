@@ -19,6 +19,7 @@
 package com.github.retrooper.packetevents.protocol.world.generation.provider;
 
 import com.github.retrooper.packetevents.protocol.mapper.AbstractMappedEntity;
+import com.github.retrooper.packetevents.protocol.mapper.MappedEntityRef;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
 import com.github.retrooper.packetevents.protocol.util.NbtCodec;
 import com.github.retrooper.packetevents.protocol.util.NbtCodecException;
@@ -46,7 +47,7 @@ public final class RuleBasedStateProvider extends AbstractMappedEntity implement
     public static final NbtMapCodec<RuleBasedStateProvider> MAP_CODEC = new NbtMapCodec<RuleBasedStateProvider>() {
         @Override
         public RuleBasedStateProvider decode(NBTCompound tag, PacketWrapper<?> wrapper) throws NbtCodecException {
-            BlockStateProvider fallback = tag.getOrNull("fallback", BlockStateProvider.CODEC, wrapper);
+            MappedEntityRef<BlockStateProvider> fallback = tag.getOrNull("fallback", BlockStateProvider.REF_CODEC, wrapper);
             List<Rule> rules = tag.getListOrEmpty("rules", Rule.CODEC, wrapper);
             return new RuleBasedStateProvider(null, fallback, rules);
         }
@@ -54,23 +55,23 @@ public final class RuleBasedStateProvider extends AbstractMappedEntity implement
         @Override
         public void encode(NBTCompound tag, PacketWrapper<?> wrapper, RuleBasedStateProvider value) throws NbtCodecException {
             if (value.fallback != null) {
-                tag.set("fallback", value.fallback, BlockStateProvider.CODEC, wrapper);
+                tag.set("fallback", value.fallback, BlockStateProvider.REF_CODEC, wrapper);
             }
             tag.setList("rules", value.rules, Rule.CODEC, wrapper);
         }
     };
 
-    private final @Nullable BlockStateProvider fallback;
+    private final @Nullable MappedEntityRef<BlockStateProvider> fallback;
     private final List<Rule> rules;
 
     public RuleBasedStateProvider(@Nullable BlockStateProvider fallback, List<Rule> rules) {
-        this(null, fallback, rules);
+        this(null, fallback != null ? new MappedEntityRef.Static<>(fallback) : null, rules);
     }
 
     @ApiStatus.Internal
     public RuleBasedStateProvider(
             @Nullable TypesBuilderData data,
-            @Nullable BlockStateProvider fallback,
+            @Nullable MappedEntityRef<BlockStateProvider> fallback,
             List<Rule> rules
     ) {
         super(data);
@@ -79,7 +80,7 @@ public final class RuleBasedStateProvider extends AbstractMappedEntity implement
     }
 
     public @Nullable BlockStateProvider getFallback() {
-        return this.fallback;
+        return this.fallback != null ? this.fallback.get() : null;
     }
 
     public List<Rule> getRules() {
@@ -100,13 +101,13 @@ public final class RuleBasedStateProvider extends AbstractMappedEntity implement
     public boolean deepEquals(@Nullable Object obj) {
         if (!(obj instanceof RuleBasedStateProvider)) return false;
         RuleBasedStateProvider that = (RuleBasedStateProvider) obj;
-        if (!Objects.equals(this.fallback, that.fallback)) return false;
+        if (!Objects.equals(this.getFallback(), that.getFallback())) return false;
         return this.rules.equals(that.rules);
     }
 
     @Override
     public int deepHashCode() {
-        return Objects.hash(this.fallback, this.rules);
+        return Objects.hash(this.getFallback(), this.rules);
     }
 
     public static final class Rule {
@@ -115,21 +116,25 @@ public final class RuleBasedStateProvider extends AbstractMappedEntity implement
             @Override
             public Rule decode(NBTCompound tag, PacketWrapper<?> wrapper) throws NbtCodecException {
                 BlockPredicate ifTrue = tag.getOrThrow("if_true", BlockPredicate.CODEC, wrapper);
-                BlockStateProvider then = tag.getOrThrow("then", BlockStateProvider.CODEC, wrapper);
+                MappedEntityRef<BlockStateProvider> then = tag.getOrThrow("then", BlockStateProvider.REF_CODEC, wrapper);
                 return new Rule(ifTrue, then);
             }
 
             @Override
             public void encode(NBTCompound tag, PacketWrapper<?> wrapper, Rule value) throws NbtCodecException {
                 tag.set("if_true", value.ifTrue, BlockPredicate.CODEC, wrapper);
-                tag.set("then", value.then, BlockStateProvider.CODEC, wrapper);
+                tag.set("then", value.then, BlockStateProvider.REF_CODEC, wrapper);
             }
         }.codec();
 
         private final BlockPredicate ifTrue;
-        private final BlockStateProvider then;
+        private final MappedEntityRef<BlockStateProvider> then;
 
         public Rule(BlockPredicate ifTrue, BlockStateProvider then) {
+            this(ifTrue, new MappedEntityRef.Static<>(then));
+        }
+
+        private Rule(BlockPredicate ifTrue, MappedEntityRef<BlockStateProvider> then) {
             this.ifTrue = ifTrue;
             this.then = then;
         }
@@ -139,7 +144,7 @@ public final class RuleBasedStateProvider extends AbstractMappedEntity implement
         }
 
         public BlockStateProvider getThen() {
-            return this.then;
+            return this.then.get();
         }
 
         @Override
@@ -148,12 +153,12 @@ public final class RuleBasedStateProvider extends AbstractMappedEntity implement
             if (obj == null || this.getClass() != obj.getClass()) return false;
             Rule that = (Rule) obj;
             if (!this.ifTrue.equals(that.ifTrue)) return false;
-            return this.then.equals(that.then);
+            return this.getThen().equals(that.getThen());
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(this.ifTrue, this.then);
+            return Objects.hash(this.ifTrue, this.getThen());
         }
     }
 }

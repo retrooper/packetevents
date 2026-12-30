@@ -19,6 +19,7 @@
 package com.github.retrooper.packetevents.protocol.world.generation.provider;
 
 import com.github.retrooper.packetevents.protocol.mapper.AbstractMappedEntity;
+import com.github.retrooper.packetevents.protocol.mapper.MappedEntityRef;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
 import com.github.retrooper.packetevents.protocol.util.NbtCodecException;
 import com.github.retrooper.packetevents.protocol.util.NbtMapCodec;
@@ -43,31 +44,31 @@ public final class RotatedBlockProvider extends AbstractMappedEntity implements 
     public static final NbtMapCodec<RotatedBlockProvider> MAP_CODEC = new NbtMapCodec<RotatedBlockProvider>() {
         @Override
         public RotatedBlockProvider decode(NBTCompound tag, PacketWrapper<?> wrapper) throws NbtCodecException {
-            BlockStateProvider state = tag.getOrThrow("state", BlockStateProvider.CODEC, wrapper);
+            MappedEntityRef<BlockStateProvider> state = tag.getOrThrow("state", BlockStateProvider.REF_CODEC, wrapper);
             Direction direction = tag.getOrNull("direction", Direction.CODEC, wrapper);
             return new RotatedBlockProvider(null, state, direction);
         }
 
         @Override
         public void encode(NBTCompound tag, PacketWrapper<?> wrapper, RotatedBlockProvider value) throws NbtCodecException {
-            tag.set("state", value.state, BlockStateProvider.CODEC, wrapper);
+            tag.set("state", value.state, BlockStateProvider.REF_CODEC, wrapper);
             if (value.direction != null) {
                 tag.set("direction", value.direction, Direction.CODEC, wrapper);
             }
         }
     };
 
-    private final BlockStateProvider state;
+    private final MappedEntityRef<BlockStateProvider> state;
     private final @Nullable Direction direction;
 
     public RotatedBlockProvider(BlockStateProvider state, @Nullable Direction direction) {
-        this(null, state, direction);
+        this(null, new MappedEntityRef.Static<>(state), direction);
     }
 
     @ApiStatus.Internal
     public RotatedBlockProvider(
             @Nullable TypesBuilderData data,
-            BlockStateProvider state, @Nullable Direction direction
+            MappedEntityRef<BlockStateProvider> state, @Nullable Direction direction
     ) {
         super(data);
         this.state = state;
@@ -75,7 +76,7 @@ public final class RotatedBlockProvider extends AbstractMappedEntity implements 
     }
 
     public BlockStateProvider getState() {
-        return this.state;
+        return this.state.get();
     }
 
     public @Nullable Direction getDirection() {
@@ -96,12 +97,12 @@ public final class RotatedBlockProvider extends AbstractMappedEntity implements 
     public boolean deepEquals(@Nullable Object obj) {
         if (!(obj instanceof RotatedBlockProvider)) return false;
         RotatedBlockProvider that = (RotatedBlockProvider) obj;
-        if (!this.state.equals(that.state)) return false;
+        if (!this.getState().equals(that.getState())) return false;
         return this.direction == that.direction;
     }
 
     @Override
     public int deepHashCode() {
-        return Objects.hash(this.state, this.direction);
+        return Objects.hash(this.getState(), this.direction);
     }
 }

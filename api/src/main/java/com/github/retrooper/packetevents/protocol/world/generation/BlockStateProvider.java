@@ -21,8 +21,11 @@ package com.github.retrooper.packetevents.protocol.world.generation;
 import com.github.retrooper.packetevents.protocol.mapper.CopyableEntity;
 import com.github.retrooper.packetevents.protocol.mapper.DeepComparableEntity;
 import com.github.retrooper.packetevents.protocol.mapper.MappedEntity;
+import com.github.retrooper.packetevents.protocol.mapper.MappedEntityRef;
 import com.github.retrooper.packetevents.protocol.nbt.NBT;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
+import com.github.retrooper.packetevents.protocol.nbt.NBTString;
+import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.util.NbtCodec;
 import com.github.retrooper.packetevents.protocol.util.NbtCodecException;
 import com.github.retrooper.packetevents.protocol.util.NbtCodecs;
@@ -30,7 +33,9 @@ import com.github.retrooper.packetevents.protocol.util.NbtMapCodec;
 import com.github.retrooper.packetevents.protocol.world.generation.provider.SimpleStateProvider;
 import com.github.retrooper.packetevents.protocol.world.states.BlockStateCodec;
 import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState;
+import com.github.retrooper.packetevents.util.mappings.IRegistry;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.NullMarked;
 
 /**
@@ -74,6 +79,28 @@ public interface BlockStateProvider extends MappedEntity, CopyableEntity<BlockSt
         }
     };
     NbtCodec<BlockStateProvider> CODEC = NbtCodecs.registryOrDirect(DIRECT_CODEC, BlockStateProviders::getRegistry);
+    /**
+     * Used for providers inside of other providers; these may reference a provider which
+     * hasn't been registered yet, so references are only looked up once they are accessed.
+     */
+    @ApiStatus.Internal
+    NbtCodec<MappedEntityRef<BlockStateProvider>> REF_CODEC = new NbtCodec<MappedEntityRef<BlockStateProvider>>() {
+        @Override
+        public MappedEntityRef<BlockStateProvider> decode(NBT tag, PacketWrapper<?> wrapper) throws NbtCodecException {
+            if (tag instanceof NBTString) {
+                String name = ((NBTString) tag).getValue();
+                ClientVersion version = wrapper.getServerVersion().toClientVersion();
+                IRegistry<BlockStateProvider> registry = wrapper.replaceRegistry(BlockStateProviders.getRegistry());
+                return new MappedEntityRef.Nbt<>(tag, () -> registry.getByNameOrThrow(version, name));
+            }
+            return new MappedEntityRef.Static<>(DIRECT_CODEC.decode(tag, wrapper));
+        }
+
+        @Override
+        public NBT encode(PacketWrapper<?> wrapper, MappedEntityRef<BlockStateProvider> value) throws NbtCodecException {
+            return CODEC.encode(wrapper, value.get());
+        }
+    };
 
     BlockStateProviderType<?> getType();
 }

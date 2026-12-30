@@ -19,6 +19,7 @@
 package com.github.retrooper.packetevents.protocol.world.generation.provider;
 
 import com.github.retrooper.packetevents.protocol.mapper.AbstractMappedEntity;
+import com.github.retrooper.packetevents.protocol.mapper.MappedEntityRef;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
 import com.github.retrooper.packetevents.protocol.util.NbtCodecException;
 import com.github.retrooper.packetevents.protocol.util.NbtMapCodec;
@@ -42,30 +43,30 @@ public final class CopyPropertiesProvider extends AbstractMappedEntity implement
     public static final NbtMapCodec<CopyPropertiesProvider> MAP_CODEC = new NbtMapCodec<CopyPropertiesProvider>() {
         @Override
         public CopyPropertiesProvider decode(NBTCompound tag, PacketWrapper<?> wrapper) throws NbtCodecException {
-            BlockStateProvider source = tag.getOrThrow("source", BlockStateProvider.CODEC, wrapper);
+            MappedEntityRef<BlockStateProvider> source = tag.getOrThrow("source", BlockStateProvider.REF_CODEC, wrapper);
             return new CopyPropertiesProvider(null, source);
         }
 
         @Override
         public void encode(NBTCompound tag, PacketWrapper<?> wrapper, CopyPropertiesProvider value) throws NbtCodecException {
-            tag.set("source", value.source, BlockStateProvider.CODEC, wrapper);
+            tag.set("source", value.source, BlockStateProvider.REF_CODEC, wrapper);
         }
     };
 
-    private final BlockStateProvider source;
+    private final MappedEntityRef<BlockStateProvider> source;
 
     public CopyPropertiesProvider(BlockStateProvider source) {
-        this(null, source);
+        this(null, new MappedEntityRef.Static<>(source));
     }
 
     @ApiStatus.Internal
-    public CopyPropertiesProvider(@Nullable TypesBuilderData data, BlockStateProvider source) {
+    public CopyPropertiesProvider(@Nullable TypesBuilderData data, MappedEntityRef<BlockStateProvider> source) {
         super(data);
         this.source = source;
     }
 
     public BlockStateProvider getSource() {
-        return this.source;
+        return this.source.get();
     }
 
     @Override
@@ -82,11 +83,11 @@ public final class CopyPropertiesProvider extends AbstractMappedEntity implement
     public boolean deepEquals(@Nullable Object obj) {
         if (!(obj instanceof CopyPropertiesProvider)) return false;
         CopyPropertiesProvider that = (CopyPropertiesProvider) obj;
-        return this.source.equals(that.source);
+        return this.getSource().equals(that.getSource());
     }
 
     @Override
     public int deepHashCode() {
-        return Objects.hash(this.source);
+        return Objects.hash(this.getSource());
     }
 }
