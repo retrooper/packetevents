@@ -35,12 +35,16 @@ import com.github.retrooper.packetevents.protocol.player.User;
 import com.github.retrooper.packetevents.protocol.player.UserProfile;
 import com.github.retrooper.packetevents.settings.PacketEventsSettings;
 import com.github.retrooper.packetevents.util.PEVersions;
+import io.github.retrooper.packetevents.handlers.PacketEventsDecoder;
 import io.github.retrooper.packetevents.impl.netty.NettyManagerImpl;
 import io.github.retrooper.packetevents.impl.netty.manager.player.PlayerManagerAbstract;
 import io.github.retrooper.packetevents.impl.netty.manager.protocol.ProtocolManagerAbstract;
 import io.github.retrooper.packetevents.impl.netty.manager.server.ServerManagerAbstract;
 import io.github.retrooper.packetevents.injector.BungeePipelineInjector;
 import io.github.retrooper.packetevents.processor.InternalBungeeProcessor;
+import io.netty.channel.ChannelHandler;
+import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.ChannelPipeline;
 import net.md_5.bungee.api.ProxyServer;
 import net.md_5.bungee.api.connection.ProxiedPlayer;
 import net.md_5.bungee.api.connection.Server;
@@ -49,6 +53,7 @@ import net.md_5.bungee.protocol.ProtocolConstants;
 import org.bstats.bungeecord.Metrics;
 import org.bstats.charts.SimplePie;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
@@ -85,6 +90,16 @@ public class BungeePacketEventsBuilder {
                 @Override
                 public ProtocolVersion getPlatformVersion() {
                     return ProtocolVersion.UNKNOWN;
+                }
+
+                @Override
+                protected @Nullable ChannelHandlerContext getReceiveContext(ChannelPipeline pipeline, boolean silent) {
+                    // A plugin can receive a packet before the first compressed network read.
+                    ChannelHandler decoder = pipeline.get(PacketEvents.DECODER_NAME);
+                    if (decoder instanceof PacketEventsDecoder) {
+                        ((PacketEventsDecoder) decoder).ensureCompressionOrder(pipeline);
+                    }
+                    return super.getReceiveContext(pipeline, silent);
                 }
             };
             private final ServerManager serverManager = new ServerManagerAbstract() {

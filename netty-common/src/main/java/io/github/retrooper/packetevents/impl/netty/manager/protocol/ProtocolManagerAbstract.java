@@ -26,6 +26,9 @@ import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.player.User;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.Channel;
+import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.ChannelPipeline;
+import org.jetbrains.annotations.Nullable;
 
 public abstract class ProtocolManagerAbstract implements ProtocolManager {
     @Override
@@ -69,36 +72,57 @@ public abstract class ProtocolManagerAbstract implements ProtocolManager {
 
     @Override
     public void receivePacket(Object channel, Object byteBuf) {
-        if (!((Channel) channel).eventLoop().inEventLoop()) {
-            runInEventLoop(channel, byteBuf, () -> this.receivePacket0(channel, byteBuf));
-            return;
-        }
-        this.receivePacket0(channel, byteBuf);
-    }
-
-    private void receivePacket0(Object channel, Object byteBuf) {
-        if (ChannelHelper.isOpen(channel)) {
-            ChannelHelper.fireChannelRead(channel, byteBuf);
-        } else {
-            ((ByteBuf) byteBuf).release();
-        }
+        this.receivePacket0((Channel) channel, byteBuf, false);
     }
 
     @Override
     public void receivePacketSilently(Object channel, Object byteBuf) {
-        if (!((Channel) channel).eventLoop().inEventLoop()) {
-            runInEventLoop(channel, byteBuf, () -> this.receivePacketSilently0(channel, byteBuf));
-            return;
-        }
-        this.receivePacketSilently0(channel, byteBuf);
+        this.receivePacket0((Channel) channel, byteBuf, true);
     }
 
-    private void receivePacketSilently0(Object channel, Object byteBuf) {
-        if (ChannelHelper.isOpen(channel)) {
-            ChannelHelper.fireChannelReadInContext(channel, PacketEvents.DECODER_NAME, byteBuf);
-        } else {
-            ((ByteBuf) byteBuf).release();
+    private void receivePacket0(Channel channel, Object byteBuf, boolean silent) {
+        if (!channel.eventLoop().inEventLoop()) {
+            runInEventLoop(channel, byteBuf, () -> this.receivePacket0(channel, byteBuf, silent));
+            return;
         }
+        if (!channel.isOpen()) {
+            ((ByteBuf) byteBuf).release();
+            return;
+        }
+
+        ChannelPipeline pipeline = channel.pipeline();
+        ChannelHandlerContext context;
+        try {
+            context = this.getReceiveContext(pipeline, silent);
+        } catch (RuntimeException | Error t) {
+            ((ByteBuf) byteBuf).release();
+            throw t;
+        }
+        // Once the read starts the pipeline owns the buffer.
+        if (context != null) {
+            context.fireChannelRead(byteBuf);
+        } else {
+            pipeline.fireChannelRead(byteBuf);
+        }
+    }
+
+    /** The last handler to skip, or null for a pipeline with no transport codecs. */
+    protected @Nullable ChannelHandlerContext getReceiveContext(ChannelPipeline pipeline, boolean silent) {
+        if (silent) {
+            ChannelHandlerContext decoder = pipeline.context(PacketEvents.DECODER_NAME);
+            if (decoder == null) {
+                throw new IllegalStateException("PacketEvents decoder is missing");
+            }
+            return decoder;
+        }
+
+        // A proxy wrapper already contains a single uncompressed client-version packet.
+        // Keep PacketEvents and downstream translators in the inbound path.
+        ChannelHandlerContext context = pipeline.context("compression-decoder"); // Velocity
+        if (context == null) {
+            context = pipeline.context("decompress"); // BungeeCord
+        }
+        return context != null ? context : pipeline.context("frame-decoder");
     }
 
     private static void runInEventLoop(Object channel, Object byteBuf, Runnable task) {
