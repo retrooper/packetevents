@@ -19,11 +19,13 @@
 package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
 import com.github.retrooper.packetevents.resources.ResourceLocation;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
-public class ItemTooltipStyle {
+public class ItemTooltipStyle implements Copyable<ItemTooltipStyle> {
 
     private ResourceLocation tooltipLoc;
 
@@ -45,6 +47,11 @@ public class ItemTooltipStyle {
 
     public void setTooltipLoc(ResourceLocation tooltipLoc) {
         this.tooltipLoc = tooltipLoc;
+    }
+
+    @Override
+    public @NotNull ItemTooltipStyle copy() {
+        return new ItemTooltipStyle(this.tooltipLoc);
     }
 
     @Override

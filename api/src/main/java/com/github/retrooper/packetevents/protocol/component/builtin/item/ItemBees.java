@@ -20,12 +20,15 @@ package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
 import com.github.retrooper.packetevents.protocol.component.builtin.TypedEntityData;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class ItemBees {
+public class ItemBees implements Copyable<ItemBees> {
 
     private List<BeeEntry> bees;
 
@@ -55,6 +58,17 @@ public class ItemBees {
     }
 
     @Override
+    public @NotNull ItemBees copy() {
+        return new ItemBees(new ArrayList<>(this.bees));
+    }
+
+    @Override
+    public @NotNull ItemBees deepCopy() {
+        final List<BeeEntry> copy = Copyable.deepCopyAll(this.bees);
+        return new ItemBees(copy);
+    }
+
+    @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
         if (!(obj instanceof ItemBees)) return false;
@@ -67,7 +81,7 @@ public class ItemBees {
         return Objects.hashCode(this.bees);
     }
 
-    public static class BeeEntry {
+    public static class BeeEntry implements Copyable<BeeEntry> {
 
         private TypedEntityData entityData;
         private int ticksInHive;
@@ -127,6 +141,11 @@ public class ItemBees {
 
         public void setMinTicksInHive(int minTicksInHive) {
             this.minTicksInHive = minTicksInHive;
+        }
+
+        @Override
+        public @NotNull BeeEntry copy() {
+            return new BeeEntry(this.entityData, this.ticksInHive, this.minTicksInHive);
         }
 
         @Override

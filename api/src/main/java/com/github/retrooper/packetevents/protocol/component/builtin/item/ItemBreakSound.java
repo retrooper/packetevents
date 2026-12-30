@@ -19,11 +19,13 @@
 package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
 import com.github.retrooper.packetevents.protocol.sound.Sound;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
-public class ItemBreakSound {
+public class ItemBreakSound implements Copyable<ItemBreakSound> {
 
     private Sound sound;
 
@@ -46,6 +48,11 @@ public class ItemBreakSound {
 
     public void setSound(Sound sound) {
         this.sound = sound;
+    }
+
+    @Override
+    public @NotNull ItemBreakSound copy() {
+        return new ItemBreakSound(this.sound);
     }
 
     @Override

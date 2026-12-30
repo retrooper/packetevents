@@ -19,11 +19,13 @@
 package com.github.retrooper.packetevents.protocol.component.builtin;
 
 import com.github.retrooper.packetevents.protocol.color.DyeColor;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
-public class CatCollarComponent {
+public class CatCollarComponent implements Copyable<CatCollarComponent> {
 
     private DyeColor color;
 
@@ -46,6 +48,11 @@ public class CatCollarComponent {
 
     public void setDyeColor(DyeColor color) {
         this.color = color;
+    }
+
+    @Override
+    public @NotNull CatCollarComponent copy() {
+        return new CatCollarComponent(this.color);
     }
 
     @Override

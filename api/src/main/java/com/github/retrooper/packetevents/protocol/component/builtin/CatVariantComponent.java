@@ -20,11 +20,13 @@ package com.github.retrooper.packetevents.protocol.component.builtin;
 
 import com.github.retrooper.packetevents.protocol.entity.cat.CatVariant;
 import com.github.retrooper.packetevents.protocol.entity.cat.CatVariants;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
-public class CatVariantComponent {
+public class CatVariantComponent implements Copyable<CatVariantComponent> {
 
     private CatVariant variant;
 
@@ -47,6 +49,11 @@ public class CatVariantComponent {
 
     public void setVariant(CatVariant variant) {
         this.variant = variant;
+    }
+
+    @Override
+    public @NotNull CatVariantComponent copy() {
+        return new CatVariantComponent(this.variant);
     }
 
     @Override

@@ -20,10 +20,11 @@ package com.github.retrooper.packetevents.protocol.world;
 
 import com.github.retrooper.packetevents.protocol.world.dimension.DimensionType;
 import com.github.retrooper.packetevents.resources.ResourceLocation;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.util.Vector3i;
 import org.jetbrains.annotations.NotNull;
 
-public class WorldBlockPosition {
+public class WorldBlockPosition implements Copyable<WorldBlockPosition> {
 
     public static final ResourceLocation OVERWORLD_DIMENSION = ResourceLocation.minecraft("overworld");
 
@@ -63,5 +64,10 @@ public class WorldBlockPosition {
 
     public void setBlockPosition(Vector3i blockPosition) {
         this.blockPosition = blockPosition;
+    }
+
+    @Override
+    public @NotNull WorldBlockPosition copy() {
+        return new WorldBlockPosition(this.world, this.blockPosition);
     }
 }

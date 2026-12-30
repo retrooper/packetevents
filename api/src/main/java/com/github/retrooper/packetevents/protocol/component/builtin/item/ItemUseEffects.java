@@ -18,7 +18,9 @@
 
 package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.Objects;
@@ -27,7 +29,7 @@ import java.util.Objects;
  * @versions 1.21.11+
  */
 @NullMarked
-public class ItemUseEffects {
+public class ItemUseEffects implements Copyable<ItemUseEffects> {
 
     private boolean canSprint;
     private boolean interactVibrations;
@@ -74,6 +76,11 @@ public class ItemUseEffects {
 
     public void setSpeedMultiplier(float speedMultiplier) {
         this.speedMultiplier = speedMultiplier;
+    }
+
+    @Override
+    public @NotNull ItemUseEffects copy() {
+        return new ItemUseEffects(this.canSprint, this.interactVibrations, this.speedMultiplier);
     }
 
     @Override

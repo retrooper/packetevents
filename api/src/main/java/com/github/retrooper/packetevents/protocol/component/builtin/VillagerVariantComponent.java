@@ -20,11 +20,13 @@ package com.github.retrooper.packetevents.protocol.component.builtin;
 
 import com.github.retrooper.packetevents.protocol.entity.villager.type.VillagerType;
 import com.github.retrooper.packetevents.protocol.entity.villager.type.VillagerTypes;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
-public class VillagerVariantComponent {
+public class VillagerVariantComponent implements Copyable<VillagerVariantComponent> {
 
     private VillagerType villagerType;
 
@@ -47,6 +49,11 @@ public class VillagerVariantComponent {
 
     public void setVillagerType(VillagerType villagerType) {
         this.villagerType = villagerType;
+    }
+
+    @Override
+    public @NotNull VillagerVariantComponent copy() {
+        return new VillagerVariantComponent(this.villagerType);
     }
 
     @Override

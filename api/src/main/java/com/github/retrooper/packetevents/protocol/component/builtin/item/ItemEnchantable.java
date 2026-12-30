@@ -18,11 +18,13 @@
 
 package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
-public class ItemEnchantable {
+public class ItemEnchantable implements Copyable<ItemEnchantable> {
 
     private int value;
 
@@ -45,6 +47,11 @@ public class ItemEnchantable {
 
     public void setValue(int value) {
         this.value = value;
+    }
+
+    @Override
+    public @NotNull ItemEnchantable copy() {
+        return new ItemEnchantable(this.value);
     }
 
     @Override

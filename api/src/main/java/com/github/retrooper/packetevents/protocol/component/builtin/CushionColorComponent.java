@@ -19,6 +19,7 @@
 package com.github.retrooper.packetevents.protocol.component.builtin;
 
 import com.github.retrooper.packetevents.protocol.color.DyeColor;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
@@ -29,7 +30,7 @@ import java.util.Objects;
  * @versions 26.3+
  */
 @NullMarked
-public class CushionColorComponent {
+public class CushionColorComponent implements Copyable<CushionColorComponent> {
 
     private DyeColor color;
 
@@ -52,6 +53,11 @@ public class CushionColorComponent {
 
     public void setDyeColor(DyeColor color) {
         this.color = color;
+    }
+
+    @Override
+    public CushionColorComponent copy() {
+        return new CushionColorComponent(this.color);
     }
 
     @Override

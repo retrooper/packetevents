@@ -18,7 +18,9 @@
 
 package com.github.retrooper.packetevents.protocol.entity.data;
 
-public class EntityData<T> {
+import com.github.retrooper.packetevents.util.Copyable;
+
+public class EntityData<T> implements Copyable<EntityData<T>> {
 
     private int index;
     private EntityDataType<T> type;
@@ -52,5 +54,21 @@ public class EntityData<T> {
 
     public void setValue(T value) {
         this.value = value;
+    }
+
+    /**
+     * Creates a copy of this entry. The value is shared, see {@link #deepCopy()} to copy mutable values.
+     */
+    @Override
+    public EntityData<T> copy() {
+        return new EntityData<>(this.index, this.type, this.value);
+    }
+
+    /**
+     * Creates a copy of this entry, also copying mutable values like item stacks or block states.
+     */
+    @Override
+    public EntityData<T> deepCopy() {
+        return new EntityData<>(this.index, this.type, Copyable.deepCopyOf(this.value));
     }
 }

@@ -21,14 +21,16 @@ package com.github.retrooper.packetevents.protocol.component.builtin.item;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.item.consumables.ConsumeEffect;
 import com.github.retrooper.packetevents.protocol.sound.Sound;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.UnknownNullability;
-import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class ItemConsumable {
+public class ItemConsumable implements Copyable<ItemConsumable> {
 
     private float consumeSeconds;
     private Animation animation;
@@ -119,6 +121,11 @@ public class ItemConsumable {
 
     public void setEffects(List<ConsumeEffect<?>> effects) {
         this.effects = effects;
+    }
+
+    @Override
+    public @NotNull ItemConsumable copy() {
+        return new ItemConsumable(this.consumeSeconds, this.animation, this.sound, this.consumeParticles, new ArrayList<>(this.effects));
     }
 
     @Override

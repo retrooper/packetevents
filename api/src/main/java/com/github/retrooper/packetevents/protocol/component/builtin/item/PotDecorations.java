@@ -23,8 +23,10 @@ import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.protocol.item.ItemStackSerialization;
 import com.github.retrooper.packetevents.protocol.item.type.ItemType;
 import com.github.retrooper.packetevents.protocol.item.type.ItemTypes;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayDeque;
@@ -37,7 +39,7 @@ import java.util.Queue;
 /**
  * @versions 1.20.5+
  */
-public class PotDecorations {
+public class PotDecorations implements Copyable<PotDecorations> {
 
     private @Nullable ItemStack back;
     private @Nullable ItemStack left;
@@ -249,6 +251,21 @@ public class PotDecorations {
     @ApiStatus.Obsolete
     public void setFront(@Nullable ItemType front) {
         this.front = front != null ? ItemStack.builder().type(front).build() : null;
+    }
+
+    @Override
+    public @NotNull PotDecorations copy() {
+        return new PotDecorations(this.back, this.left, this.right, this.front);
+    }
+
+    @Override
+    public @NotNull PotDecorations deepCopy() {
+        return new PotDecorations(
+                Copyable.deepCopyOf(this.back),
+                Copyable.deepCopyOf(this.left),
+                Copyable.deepCopyOf(this.right),
+                Copyable.deepCopyOf(this.front)
+        );
     }
 
     @Override

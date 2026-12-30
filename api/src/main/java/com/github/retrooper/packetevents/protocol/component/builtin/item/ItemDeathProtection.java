@@ -19,12 +19,15 @@
 package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
 import com.github.retrooper.packetevents.protocol.item.consumables.ConsumeEffect;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class ItemDeathProtection {
+public class ItemDeathProtection implements Copyable<ItemDeathProtection> {
 
     private List<ConsumeEffect<?>> deathEffects;
 
@@ -47,6 +50,11 @@ public class ItemDeathProtection {
 
     public void setDeathEffects(List<ConsumeEffect<?>> deathEffects) {
         this.deathEffects = deathEffects;
+    }
+
+    @Override
+    public @NotNull ItemDeathProtection copy() {
+        return new ItemDeathProtection(new ArrayList<>(this.deathEffects));
     }
 
     @Override

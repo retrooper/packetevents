@@ -21,12 +21,14 @@ package com.github.retrooper.packetevents.protocol.component.builtin.item;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.item.trimmaterial.TrimMaterial;
 import com.github.retrooper.packetevents.protocol.item.trimpattern.TrimPattern;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
-public class ArmorTrim {
+public class ArmorTrim implements Copyable<ArmorTrim> {
 
     private TrimMaterial material;
     private TrimPattern pattern;
@@ -95,6 +97,11 @@ public class ArmorTrim {
     @ApiStatus.Obsolete
     public void setShowInTooltip(boolean showInTooltip) {
         this.showInTooltip = showInTooltip;
+    }
+
+    @Override
+    public @NotNull ArmorTrim copy() {
+        return new ArmorTrim(this.material, this.pattern, this.showInTooltip);
     }
 
     @Override

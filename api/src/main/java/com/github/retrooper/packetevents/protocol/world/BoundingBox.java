@@ -18,13 +18,14 @@
 //TODO Credit Bukkit
 package com.github.retrooper.packetevents.protocol.world;
 
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.util.Vector3d;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-public class BoundingBox {
+public class BoundingBox implements Copyable<BoundingBox> {
     private double minX;
     private double minY;
     private double minZ;
@@ -423,13 +424,19 @@ public class BoundingBox {
         return builder;
     }
 
-    @NotNull
-    public BoundingBox clone() {
-        try {
-            return (BoundingBox) super.clone();
-        } catch (CloneNotSupportedException var2) {
-            throw new Error(var2);
-        }
+    @Override
+    public @NotNull BoundingBox copy() {
+        return new BoundingBox(this.minX, this.minY, this.minZ, this.maxX, this.maxY, this.maxZ);
+    }
+
+    /**
+     * @deprecated use {@link #copy()}
+     */
+    @Deprecated
+    @Override
+    public @NotNull BoundingBox clone() {
+        // BoundingBox never implemented Cloneable, so super.clone() always threw
+        return this.copy();
     }
 
     @NotNull

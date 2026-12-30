@@ -20,11 +20,13 @@ package com.github.retrooper.packetevents.protocol.component.builtin;
 
 import com.github.retrooper.packetevents.protocol.entity.tropicalfish.TropicalFishPattern;
 import com.github.retrooper.packetevents.protocol.entity.tropicalfish.TropicalFishPatterns;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
-public class TropicalFishPatternComponent {
+public class TropicalFishPatternComponent implements Copyable<TropicalFishPatternComponent> {
 
     private TropicalFishPattern variant;
 
@@ -47,6 +49,11 @@ public class TropicalFishPatternComponent {
 
     public void setVariant(TropicalFishPattern variant) {
         this.variant = variant;
+    }
+
+    @Override
+    public @NotNull TropicalFishPatternComponent copy() {
+        return new TropicalFishPatternComponent(this.variant);
     }
 
     @Override

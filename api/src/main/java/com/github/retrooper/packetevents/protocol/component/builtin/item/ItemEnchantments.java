@@ -22,15 +22,19 @@ import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.item.enchantment.type.EnchantmentType;
 import com.github.retrooper.packetevents.protocol.item.enchantment.type.EnchantmentTypes;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Objects;
 
-public class ItemEnchantments implements Iterable<Map.Entry<EnchantmentType, Integer>> {
+public class ItemEnchantments implements Copyable<ItemEnchantments>, Iterable<Map.Entry<EnchantmentType, Integer>> {
 
     public static final ItemEnchantments EMPTY = new ItemEnchantments(
             Collections.emptyMap(), true) {
@@ -61,7 +65,7 @@ public class ItemEnchantments implements Iterable<Map.Entry<EnchantmentType, Int
      */
     @ApiStatus.Obsolete
     public ItemEnchantments(Map<EnchantmentType, Integer> enchantments, boolean showInTooltip) {
-        this.enchantments = Collections.unmodifiableMap(enchantments);
+        this.enchantments = enchantments;
         this.showInTooltip = showInTooltip;
     }
 
@@ -130,8 +134,13 @@ public class ItemEnchantments implements Iterable<Map.Entry<EnchantmentType, Int
     }
 
     @Override
-    public Iterator<Map.Entry<EnchantmentType, Integer>> iterator() {
+    public @NonNull Iterator<Map.Entry<EnchantmentType, Integer>> iterator() {
         return this.enchantments.entrySet().iterator();
+    }
+
+    @Override
+    public @NotNull ItemEnchantments copy() {
+        return new ItemEnchantments(new HashMap<>(this.enchantments), this.showInTooltip);
     }
 
     @Override

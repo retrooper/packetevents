@@ -19,11 +19,13 @@
 package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
 import com.github.retrooper.packetevents.resources.ResourceLocation;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
-public class ItemModel {
+public class ItemModel implements Copyable<ItemModel> {
 
     private ResourceLocation modelLocation;
 
@@ -45,6 +47,11 @@ public class ItemModel {
 
     public void setModelLocation(ResourceLocation modelLocation) {
         this.modelLocation = modelLocation;
+    }
+
+    @Override
+    public @NotNull ItemModel copy() {
+        return new ItemModel(this.modelLocation);
     }
 
     @Override

@@ -20,11 +20,13 @@ package com.github.retrooper.packetevents.protocol.component.builtin;
 
 import com.github.retrooper.packetevents.protocol.entity.wolfvariant.WolfVariant;
 import com.github.retrooper.packetevents.protocol.entity.wolfvariant.WolfVariants;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
-public class WolfVariantComponent {
+public class WolfVariantComponent implements Copyable<WolfVariantComponent> {
 
     private WolfVariant variant;
 
@@ -47,6 +49,11 @@ public class WolfVariantComponent {
 
     public void setVariant(WolfVariant variant) {
         this.variant = variant;
+    }
+
+    @Override
+    public @NotNull WolfVariantComponent copy() {
+        return new WolfVariantComponent(this.variant);
     }
 
     @Override

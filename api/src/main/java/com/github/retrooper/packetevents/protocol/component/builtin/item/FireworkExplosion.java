@@ -18,12 +18,15 @@
 
 package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class FireworkExplosion {
+public class FireworkExplosion implements Copyable<FireworkExplosion> {
 
     private Shape shape;
     private List<Integer> colors;
@@ -105,6 +108,11 @@ public class FireworkExplosion {
 
     public void setHasTwinkle(boolean hasTwinkle) {
         this.hasTwinkle = hasTwinkle;
+    }
+
+    @Override
+    public @NotNull FireworkExplosion copy() {
+        return new FireworkExplosion(this.shape, new ArrayList<>(this.colors), new ArrayList<>(this.fadeColors), this.hasTrail, this.hasTwinkle);
     }
 
     @Override

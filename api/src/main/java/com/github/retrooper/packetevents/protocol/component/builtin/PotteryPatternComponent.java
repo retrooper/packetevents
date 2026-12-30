@@ -19,7 +19,9 @@
 package com.github.retrooper.packetevents.protocol.component.builtin;
 
 import com.github.retrooper.packetevents.protocol.world.blockentity.decopot.DecoratedPotPattern;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.Objects;
@@ -28,7 +30,7 @@ import java.util.Objects;
  * @versions 26.3+
  */
 @NullMarked
-public class PotteryPatternComponent {
+public class PotteryPatternComponent implements Copyable<PotteryPatternComponent> {
 
     private DecoratedPotPattern pattern;
 
@@ -51,6 +53,11 @@ public class PotteryPatternComponent {
 
     public void setPattern(DecoratedPotPattern pattern) {
         this.pattern = pattern;
+    }
+
+    @Override
+    public @NotNull PotteryPatternComponent copy() {
+        return new PotteryPatternComponent(this.pattern);
     }
 
     @Override

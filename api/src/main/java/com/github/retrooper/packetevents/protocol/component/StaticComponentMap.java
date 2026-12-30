@@ -22,6 +22,7 @@ import com.github.retrooper.packetevents.protocol.component.builtin.item.ItemAtt
 import com.github.retrooper.packetevents.protocol.component.builtin.item.ItemEnchantments;
 import com.github.retrooper.packetevents.protocol.component.builtin.item.ItemLore;
 import com.github.retrooper.packetevents.protocol.component.builtin.item.ItemRarity;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.util.mappings.GlobalRegistryHolder;
 import com.github.retrooper.packetevents.util.mappings.IRegistryHolder;
 import org.jetbrains.annotations.ApiStatus;
@@ -60,9 +61,19 @@ public final class StaticComponentMap implements IComponentMap {
     }
 
     public StaticComponentMap(Map<ComponentType<?>, ?> delegate, IRegistryHolder registries) {
+        this(delegate, registries, false);
+    }
+
+    private StaticComponentMap(Map<ComponentType<?>, ?> delegate, IRegistryHolder registries, boolean owned) {
         this.empty = delegate.isEmpty();
         this.delegate = this.empty ? Collections.emptyMap()
-                : Collections.unmodifiableMap(new HashMap<>(delegate));
+                : Collections.unmodifiableMap(owned ? delegate : new HashMap<>(delegate));
+        this.registries = registries;
+    }
+
+    private StaticComponentMap(StaticComponentMap other, IRegistryHolder registries) {
+        this.empty = other.empty;
+        this.delegate = other.delegate;
         this.registries = registries;
     }
 
@@ -75,9 +86,26 @@ public final class StaticComponentMap implements IComponentMap {
         return !this.empty && this.delegate.containsKey(type);
     }
 
-    @SuppressWarnings("unchecked")
+    /**
+     * Returns a copy of the value of the given component type, see {@link Copyable#deepCopyOf(Object)}.
+     * <p>
+     * Static component maps are shared, e.g. as the default components of an item type, so mutable
+     * values are copied to prevent modifying the shared value. Changes to the returned value
+     * are not reflected in this map.
+     */
     @Override
     public <T> @Nullable T get(ComponentType<T> type) {
+        T value = this.getShared(type);
+        return value != null ? Copyable.deepCopyOf(value) : null;
+    }
+
+    /**
+     * Returns the value of the given component type as stored in this map, without copying it.
+     * The returned value must not be modified.
+     */
+    @ApiStatus.Internal
+    @SuppressWarnings("unchecked")
+    public <T> @Nullable T getShared(ComponentType<T> type) {
         Object v = this.delegate.get(type);
         if (v instanceof ComponentValueRef) {
             v = ((ComponentValueRef<?>) v).resolve(this.registries);
@@ -93,7 +121,7 @@ public final class StaticComponentMap implements IComponentMap {
     @Override
     public StaticComponentMap withRegistries(IRegistryHolder registries) {
         if (this.registries != registries) {
-            return new StaticComponentMap(this.delegate, registries);
+            return new StaticComponentMap(this, registries);
         }
         return this;
     }
@@ -135,14 +163,24 @@ public final class StaticComponentMap implements IComponentMap {
 
     public static class Builder {
 
-        private final Map<ComponentType<?>, Object> map = new HashMap<>();
+        private Map<ComponentType<?>, Object> map = new HashMap<>();
         private IRegistryHolder registries = GlobalRegistryHolder.INSTANCE;
+        private boolean handedOver;
 
         public Builder() {
         }
 
         public StaticComponentMap build() {
-            return new StaticComponentMap(this.map, this.registries);
+            this.handedOver = true;
+            return new StaticComponentMap(this.map, this.registries, true);
+        }
+
+        private Map<ComponentType<?>, Object> mutableMap() {
+            if (this.handedOver) {
+                this.map = new HashMap<>(this.map);
+                this.handedOver = false;
+            }
+            return this.map;
         }
 
         public Builder setRegistries(IRegistryHolder registries) {
@@ -171,20 +209,22 @@ public final class StaticComponentMap implements IComponentMap {
         }
 
         public <T> Builder set(ComponentType<T> type, @Nullable T value) {
+            Map<ComponentType<?>, Object> map = this.mutableMap();
             if (value == null) {
-                this.map.remove(type);
+                map.remove(type);
             } else {
-                this.map.put(type, value);
+                map.put(type, value);
             }
             return this;
         }
 
         public <T> Builder set(ComponentType<T> type, @Nullable ComponentValueRef<T> ref) {
+            Map<ComponentType<?>, Object> map = this.mutableMap();
             if (ref == null) {
-                this.map.remove(type);
+                map.remove(type);
             } else {
                 // needs special handling on get
-                this.map.put(type, ref);
+                map.put(type, ref);
             }
             return this;
         }

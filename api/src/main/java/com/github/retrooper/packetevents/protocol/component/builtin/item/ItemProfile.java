@@ -28,6 +28,7 @@ import com.github.retrooper.packetevents.protocol.util.NbtCodecException;
 import com.github.retrooper.packetevents.protocol.util.NbtCodecs;
 import com.github.retrooper.packetevents.protocol.util.NbtMapCodec;
 import com.github.retrooper.packetevents.resources.ResourceLocation;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import net.kyori.adventure.text.object.PlayerHeadObjectContents;
 import net.kyori.adventure.text.object.PlayerHeadObjectContents.ProfileProperty;
@@ -44,7 +45,7 @@ import java.util.UUID;
 import static net.kyori.adventure.text.object.PlayerHeadObjectContents.property;
 
 @NullMarked
-public final class ItemProfile {
+public final class ItemProfile implements Copyable<ItemProfile> {
 
     private @Nullable String name;
     private @Nullable UUID id;
@@ -205,6 +206,17 @@ public final class ItemProfile {
     }
 
     @Override
+    public ItemProfile copy() {
+        return new ItemProfile(this.name, this.id, new ArrayList<>(this.properties), this.skinPatch);
+    }
+
+    @Override
+    public ItemProfile deepCopy() {
+        final List<Property> copy = Copyable.deepCopyAll(this.properties);
+        return new ItemProfile(this.name, this.id, copy, this.skinPatch);
+    }
+
+    @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
         if (!(obj instanceof ItemProfile)) return false;
@@ -220,7 +232,7 @@ public final class ItemProfile {
         return Objects.hash(this.name, this.id, this.properties, this.skinPatch);
     }
 
-    public static class Property {
+    public static class Property implements Copyable<Property> {
 
         public static final NbtCodec<Property> CODEC = new NbtMapCodec<Property>() {
             @Override
@@ -319,6 +331,11 @@ public final class ItemProfile {
 
         public void setSignature(@Nullable String signature) {
             this.signature = signature;
+        }
+
+        @Override
+        public Property copy() {
+            return new Property(this.name, this.value, this.signature);
         }
 
         @Override

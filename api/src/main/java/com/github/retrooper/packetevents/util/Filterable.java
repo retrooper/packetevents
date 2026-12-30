@@ -20,12 +20,13 @@ package com.github.retrooper.packetevents.util;
 
 
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 import java.util.Optional;
 
-public class Filterable<T> {
+public class Filterable<T> implements Copyable<Filterable<T>> {
 
     private T raw;
     private @Nullable T filtered;
@@ -75,6 +76,16 @@ public class Filterable<T> {
 
     public void setFiltered(@Nullable T filtered) {
         this.filtered = filtered;
+    }
+
+    @Override
+    public @NotNull Filterable<T> copy() {
+        return new Filterable<>(this.raw, this.filtered);
+    }
+
+    @Override
+    public @NotNull Filterable<T> deepCopy() {
+        return new Filterable<>(Copyable.deepCopyOf(this.raw), Copyable.deepCopyOf(this.filtered));
     }
 
     @Override

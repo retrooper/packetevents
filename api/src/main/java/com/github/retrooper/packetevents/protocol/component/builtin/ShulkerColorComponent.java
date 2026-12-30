@@ -19,11 +19,13 @@
 package com.github.retrooper.packetevents.protocol.component.builtin;
 
 import com.github.retrooper.packetevents.protocol.color.DyeColor;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
-public class ShulkerColorComponent {
+public class ShulkerColorComponent implements Copyable<ShulkerColorComponent> {
 
     private DyeColor color;
 
@@ -46,6 +48,11 @@ public class ShulkerColorComponent {
 
     public void setDyeColor(DyeColor color) {
         this.color = color;
+    }
+
+    @Override
+    public @NotNull ShulkerColorComponent copy() {
+        return new ShulkerColorComponent(this.color);
     }
 
     @Override

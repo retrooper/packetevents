@@ -23,6 +23,7 @@ import com.github.retrooper.packetevents.protocol.mapper.MappedEntitySet;
 import com.github.retrooper.packetevents.protocol.world.damagetype.DamageType;
 import com.github.retrooper.packetevents.protocol.world.damagetype.DamageTypes;
 import com.github.retrooper.packetevents.resources.ResourceLocation;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jspecify.annotations.NullMarked;
 
@@ -32,7 +33,7 @@ import java.util.Objects;
  * @versions 1.21.2+
  */
 @NullMarked
-public class ItemDamageResistant {
+public class ItemDamageResistant implements Copyable<ItemDamageResistant> {
 
     /**
      * @versions 26.1+
@@ -86,6 +87,11 @@ public class ItemDamageResistant {
 
     public void setTypesTagKey(ResourceLocation types) {
         this.types = new MappedEntitySet<>(types);
+    }
+
+    @Override
+    public ItemDamageResistant copy() {
+        return new ItemDamageResistant(this.types);
     }
 
     @Override

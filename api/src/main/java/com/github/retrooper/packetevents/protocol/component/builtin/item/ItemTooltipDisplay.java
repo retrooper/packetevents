@@ -18,16 +18,19 @@
 
 package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
-import com.github.retrooper.packetevents.protocol.component.ComponentType;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
+import com.github.retrooper.packetevents.protocol.component.ComponentType;
 import com.github.retrooper.packetevents.protocol.component.ComponentTypes;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;
 
-public class ItemTooltipDisplay {
+public class ItemTooltipDisplay implements Copyable<ItemTooltipDisplay> {
 
     /**
      * @versions 26.4+
@@ -94,6 +97,11 @@ public class ItemTooltipDisplay {
 
     public void setHiddenComponents(Set<ComponentType<?>> hiddenComponents) {
         this.hiddenComponents = hiddenComponents;
+    }
+
+    @Override
+    public @NotNull ItemTooltipDisplay copy() {
+        return new ItemTooltipDisplay(this.hideTooltip, new HashSet<>(this.hiddenComponents));
     }
 
     @Override

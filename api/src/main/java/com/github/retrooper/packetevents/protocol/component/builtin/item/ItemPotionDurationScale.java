@@ -18,11 +18,13 @@
 
 package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
-public class ItemPotionDurationScale {
+public class ItemPotionDurationScale implements Copyable<ItemPotionDurationScale> {
 
     private float scale;
 
@@ -45,6 +47,11 @@ public class ItemPotionDurationScale {
 
     public void setScale(float scale) {
         this.scale = scale;
+    }
+
+    @Override
+    public @NotNull ItemPotionDurationScale copy() {
+        return new ItemPotionDurationScale(this.scale);
     }
 
     @Override

@@ -21,14 +21,16 @@ package com.github.retrooper.packetevents.protocol.component.builtin.item;
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.protocol.item.type.ItemType;
 import com.github.retrooper.packetevents.resources.ResourceLocation;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetCooldown;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 import java.util.Optional;
 
-public class ItemUseCooldown {
+public class ItemUseCooldown implements Copyable<ItemUseCooldown> {
 
     private float seconds;
     private Optional<ResourceLocation> cooldownGroup;
@@ -78,6 +80,11 @@ public class ItemUseCooldown {
 
     public void setCooldownGroup(Optional<ResourceLocation> cooldownGroup) {
         this.cooldownGroup = cooldownGroup;
+    }
+
+    @Override
+    public @NotNull ItemUseCooldown copy() {
+        return new ItemUseCooldown(this.seconds, this.cooldownGroup);
     }
 
     @Override

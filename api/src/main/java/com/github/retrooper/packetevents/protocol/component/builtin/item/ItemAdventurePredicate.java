@@ -24,15 +24,17 @@ import com.github.retrooper.packetevents.protocol.mapper.MappedEntitySet;
 import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class ItemAdventurePredicate {
+public class ItemAdventurePredicate implements Copyable<ItemAdventurePredicate> {
 
     private List<BlockPredicate> predicates;
     /**
@@ -96,6 +98,17 @@ public class ItemAdventurePredicate {
     }
 
     @Override
+    public @NotNull ItemAdventurePredicate copy() {
+        return new ItemAdventurePredicate(new ArrayList<>(this.predicates), this.showInTooltip);
+    }
+
+    @Override
+    public @NotNull ItemAdventurePredicate deepCopy() {
+        final List<BlockPredicate> copy = Copyable.deepCopyAll(this.predicates);
+        return new ItemAdventurePredicate(copy, this.showInTooltip);
+    }
+
+    @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
         if (!(obj instanceof ItemAdventurePredicate)) return false;
@@ -109,7 +122,29 @@ public class ItemAdventurePredicate {
         return Objects.hash(this.predicates, this.showInTooltip);
     }
 
-    public static class BlockPredicate {
+    public interface ValueMatcher extends Copyable<ValueMatcher> {
+
+        static ValueMatcher read(PacketWrapper<?> wrapper) {
+            if (wrapper.readBoolean()) {
+                return ExactValueMatcher.read(wrapper);
+            }
+            return RangedValueMatcher.read(wrapper);
+        }
+
+        static void write(PacketWrapper<?> wrapper, ValueMatcher matcher) {
+            if (matcher instanceof ExactValueMatcher) {
+                wrapper.writeBoolean(true);
+                ExactValueMatcher.write(wrapper, (ExactValueMatcher) matcher);
+            } else if (matcher instanceof RangedValueMatcher) {
+                wrapper.writeBoolean(false);
+                RangedValueMatcher.write(wrapper, (RangedValueMatcher) matcher);
+            } else {
+                throw new IllegalArgumentException("Illegal matcher implementation: " + matcher);
+            }
+        }
+    }
+
+    public static class BlockPredicate implements Copyable<BlockPredicate> {
 
         private @Nullable MappedEntitySet<StateType.Mapped> blocks;
         private @Nullable List<PropertyMatcher> properties;
@@ -206,6 +241,24 @@ public class ItemAdventurePredicate {
         }
 
         @Override
+        public @NotNull BlockPredicate copy() {
+            return new BlockPredicate(
+                    this.blocks,
+                    this.properties != null ? new ArrayList<>(this.properties) : null,
+                    this.nbt
+            );
+        }
+
+        @Override
+        public @NotNull BlockPredicate deepCopy() {
+            return new BlockPredicate(
+                    this.blocks,
+                    Copyable.deepCopyAll(this.properties),
+                    Copyable.deepCopyOf(this.nbt)
+            );
+        }
+
+        @Override
         public boolean equals(Object obj) {
             if (this == obj) return true;
             if (!(obj instanceof BlockPredicate)) return false;
@@ -222,7 +275,7 @@ public class ItemAdventurePredicate {
         }
     }
 
-    public static class PropertyMatcher {
+    public static class PropertyMatcher implements Copyable<PropertyMatcher> {
 
         private String name;
         private ValueMatcher matcher;
@@ -260,6 +313,11 @@ public class ItemAdventurePredicate {
         }
 
         @Override
+        public @NotNull PropertyMatcher copy() {
+            return new PropertyMatcher(this.name, this.matcher.copy());
+        }
+
+        @Override
         public boolean equals(Object obj) {
             if (this == obj) return true;
             if (!(obj instanceof PropertyMatcher)) return false;
@@ -274,28 +332,6 @@ public class ItemAdventurePredicate {
         }
     }
 
-    public interface ValueMatcher {
-
-        static ValueMatcher read(PacketWrapper<?> wrapper) {
-            if (wrapper.readBoolean()) {
-                return ExactValueMatcher.read(wrapper);
-            }
-            return RangedValueMatcher.read(wrapper);
-        }
-
-        static void write(PacketWrapper<?> wrapper, ValueMatcher matcher) {
-            if (matcher instanceof ExactValueMatcher) {
-                wrapper.writeBoolean(true);
-                ExactValueMatcher.write(wrapper, (ExactValueMatcher) matcher);
-            } else if (matcher instanceof RangedValueMatcher) {
-                wrapper.writeBoolean(false);
-                RangedValueMatcher.write(wrapper, (RangedValueMatcher) matcher);
-            } else {
-                throw new IllegalArgumentException("Illegal matcher implementation: " + matcher);
-            }
-        }
-    }
-
     public static class ExactValueMatcher implements ValueMatcher {
 
         private String value;
@@ -306,6 +342,11 @@ public class ItemAdventurePredicate {
 
         public static ExactValueMatcher read(PacketWrapper<?> wrapper) {
             return new ExactValueMatcher(wrapper.readString());
+        }
+
+        @Override
+        public @NotNull ExactValueMatcher copy() {
+            return new ExactValueMatcher(this.value);
         }
 
         public static void write(PacketWrapper<?> wrapper, ExactValueMatcher matcher) {
@@ -348,6 +389,11 @@ public class ItemAdventurePredicate {
             String minValue = wrapper.readOptional(PacketWrapper::readString);
             String maxValue = wrapper.readOptional(PacketWrapper::readString);
             return new RangedValueMatcher(minValue, maxValue);
+        }
+
+        @Override
+        public @NotNull RangedValueMatcher copy() {
+            return new RangedValueMatcher(this.minValue, this.maxValue);
         }
 
         public static void write(PacketWrapper<?> wrapper, RangedValueMatcher matcher) {

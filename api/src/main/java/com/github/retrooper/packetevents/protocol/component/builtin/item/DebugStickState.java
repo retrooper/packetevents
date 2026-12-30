@@ -23,14 +23,16 @@ import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
 import com.github.retrooper.packetevents.protocol.nbt.NBTString;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
 import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
-public class DebugStickState {
+public class DebugStickState implements Copyable<DebugStickState> {
 
     private Map<StateType, String> properties;
 
@@ -76,6 +78,11 @@ public class DebugStickState {
 
     public void setProperties(Map<StateType, String> properties) {
         this.properties = properties;
+    }
+
+    @Override
+    public @NotNull DebugStickState copy() {
+        return new DebugStickState(new HashMap<>(this.properties));
     }
 
     @Override

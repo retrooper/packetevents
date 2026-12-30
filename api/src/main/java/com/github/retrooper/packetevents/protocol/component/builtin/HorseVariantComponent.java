@@ -20,11 +20,13 @@ package com.github.retrooper.packetevents.protocol.component.builtin;
 
 import com.github.retrooper.packetevents.protocol.entity.horse.HorseVariant;
 import com.github.retrooper.packetevents.protocol.entity.horse.HorseVariants;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
-public class HorseVariantComponent {
+public class HorseVariantComponent implements Copyable<HorseVariantComponent> {
 
     private HorseVariant variant;
 
@@ -47,6 +49,11 @@ public class HorseVariantComponent {
 
     public void setVariant(HorseVariant variant) {
         this.variant = variant;
+    }
+
+    @Override
+    public @NotNull HorseVariantComponent copy() {
+        return new HorseVariantComponent(this.variant);
     }
 
     @Override

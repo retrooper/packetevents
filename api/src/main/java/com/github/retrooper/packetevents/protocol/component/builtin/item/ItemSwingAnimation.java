@@ -18,7 +18,9 @@
 
 package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
@@ -28,7 +30,7 @@ import java.util.Objects;
  * @versions 1.21.11+
  */
 @NullMarked
-public class ItemSwingAnimation {
+public class ItemSwingAnimation implements Copyable<ItemSwingAnimation> {
 
     private static final Type[] TYPES = Type.values();
 
@@ -65,6 +67,11 @@ public class ItemSwingAnimation {
 
     public void setDuration(int duration) {
         this.duration = duration;
+    }
+
+    @Override
+    public @NotNull ItemSwingAnimation copy() {
+        return new ItemSwingAnimation(this.type, this.duration);
     }
 
     @Override

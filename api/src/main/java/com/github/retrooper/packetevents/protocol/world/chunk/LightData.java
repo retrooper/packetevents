@@ -1,11 +1,12 @@
 package com.github.retrooper.packetevents.protocol.world.chunk;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 
 import java.util.BitSet;
 
-public class LightData implements Cloneable {
+public class LightData implements Cloneable, Copyable<LightData> {
     private boolean trustEdges;
     private BitSet blockLightMask;
     private BitSet skyLightMask;
@@ -31,20 +32,53 @@ public class LightData implements Cloneable {
         this.blockLightArray = blockLightArray;
     }
 
+    private static BitSet copyBits(BitSet bits) {
+        return bits != null ? (BitSet) bits.clone() : null;
+    }
+
+    private static byte[][] copyArrays(byte[][] arrays) {
+        if (arrays == null) {
+            return null;
+        }
+        byte[][] copy = new byte[arrays.length][];
+        for (int i = 0; i < arrays.length; i++) {
+            copy[i] = arrays[i] != null ? arrays[i].clone() : null;
+        }
+        return copy;
+    }
+
+    /**
+     * Copies the masks and the outer light arrays; the per-section light arrays are shared.
+     */
+    @Override
+    public LightData copy() {
+        return new LightData(this.trustEdges,
+                copyBits(this.blockLightMask), copyBits(this.skyLightMask),
+                copyBits(this.emptyBlockLightMask), copyBits(this.emptySkyLightMask),
+                this.skyLightCount, this.blockLightCount,
+                this.skyLightArray != null ? this.skyLightArray.clone() : null,
+                this.blockLightArray != null ? this.blockLightArray.clone() : null);
+    }
+
+    /**
+     * Copies the masks and all light arrays, including the per-section light arrays.
+     */
+    @Override
+    public LightData deepCopy() {
+        return new LightData(this.trustEdges,
+                copyBits(this.blockLightMask), copyBits(this.skyLightMask),
+                copyBits(this.emptyBlockLightMask), copyBits(this.emptySkyLightMask),
+                this.skyLightCount, this.blockLightCount,
+                copyArrays(this.skyLightArray), copyArrays(this.blockLightArray));
+    }
+
+    /**
+     * @deprecated use {@link #copy()}
+     */
+    @Deprecated
     @Override
     public LightData clone() {
-        try {
-            LightData clone = (LightData) super.clone();
-            clone.blockLightMask = (BitSet) blockLightMask.clone();
-            clone.skyLightMask = (BitSet) skyLightMask.clone();
-            clone.emptyBlockLightMask = (BitSet) emptyBlockLightMask.clone();
-            clone.emptySkyLightMask = (BitSet) emptySkyLightMask.clone();
-            clone.skyLightArray = skyLightArray.clone();
-            clone.blockLightArray = blockLightArray.clone();
-            return clone;
-        } catch (CloneNotSupportedException e) {
-            throw new AssertionError();
-        }
+        return this.copy();
     }
 
     public boolean isTrustEdges() {

@@ -67,6 +67,6 @@ public class WrapperPlayServerUpdateLight extends PacketWrapper<WrapperPlayServe
     public void copy(WrapperPlayServerUpdateLight wrapper) {
         x = wrapper.x;
         z = wrapper.z;
-        lightData = wrapper.lightData.clone();
+        lightData = wrapper.lightData.copy();
     }
 }

@@ -18,14 +18,17 @@
 
 package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import net.kyori.adventure.text.Component;
+import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
-public class ItemLore {
+public class ItemLore implements Copyable<ItemLore> {
 
     public static final ItemLore EMPTY = new ItemLore(Collections.emptyList());
 
@@ -54,6 +57,11 @@ public class ItemLore {
 
     public void setLines(List<Component> lines) {
         this.lines = lines;
+    }
+
+    @Override
+    public @NotNull ItemLore copy() {
+        return new ItemLore(new ArrayList<>(this.lines));
     }
 
     @Override

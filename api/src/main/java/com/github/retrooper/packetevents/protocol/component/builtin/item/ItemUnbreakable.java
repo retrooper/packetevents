@@ -19,12 +19,14 @@
 package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
-public class ItemUnbreakable {
+public class ItemUnbreakable implements Copyable<ItemUnbreakable> {
 
     /**
      * Removed with 1.21.5
@@ -72,6 +74,11 @@ public class ItemUnbreakable {
     @ApiStatus.Obsolete
     public void setShowInTooltip(boolean showInTooltip) {
         this.showInTooltip = showInTooltip;
+    }
+
+    @Override
+    public @NotNull ItemUnbreakable copy() {
+        return new ItemUnbreakable(this.showInTooltip);
     }
 
     @Override

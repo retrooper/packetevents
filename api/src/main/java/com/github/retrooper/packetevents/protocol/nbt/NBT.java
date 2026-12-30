@@ -19,11 +19,12 @@
 package com.github.retrooper.packetevents.protocol.nbt;
 
 import com.github.retrooper.packetevents.protocol.util.NbtCodecException;
+import com.github.retrooper.packetevents.util.Copyable;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 @NullMarked
-public abstract class NBT {
+public abstract class NBT implements Copyable<NBT> {
 
     public abstract NBTType<?> getType();
 
@@ -38,6 +39,7 @@ public abstract class NBT {
         return "nbt";
     }
 
+    @Override
     public abstract NBT copy();
 
     @SuppressWarnings("unchecked")

@@ -19,12 +19,14 @@
 package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
-public class ItemDyeColor {
+public class ItemDyeColor implements Copyable<ItemDyeColor> {
 
     private int rgb;
     /**
@@ -81,6 +83,11 @@ public class ItemDyeColor {
     @ApiStatus.Obsolete
     public void setShowInTooltip(boolean showInTooltip) {
         this.showInTooltip = showInTooltip;
+    }
+
+    @Override
+    public @NotNull ItemDyeColor copy() {
+        return new ItemDyeColor(this.rgb, this.showInTooltip);
     }
 
     @Override

@@ -20,11 +20,13 @@ package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
 import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.protocol.item.ItemStackSerialization;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
-public class ItemUseRemainder {
+public class ItemUseRemainder implements Copyable<ItemUseRemainder> {
 
     private ItemStack target;
 
@@ -47,6 +49,16 @@ public class ItemUseRemainder {
 
     public void setTarget(ItemStack target) {
         this.target = target;
+    }
+
+    @Override
+    public @NotNull ItemUseRemainder copy() {
+        return new ItemUseRemainder(this.target);
+    }
+
+    @Override
+    public @NotNull ItemUseRemainder deepCopy() {
+        return new ItemUseRemainder(this.target.deepCopy());
     }
 
     @Override

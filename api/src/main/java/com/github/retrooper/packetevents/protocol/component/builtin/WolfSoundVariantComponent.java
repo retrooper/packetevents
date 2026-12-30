@@ -20,11 +20,13 @@ package com.github.retrooper.packetevents.protocol.component.builtin;
 
 import com.github.retrooper.packetevents.protocol.entity.wolfvariant.WolfSoundVariant;
 import com.github.retrooper.packetevents.protocol.entity.wolfvariant.WolfSoundVariants;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
-public class WolfSoundVariantComponent {
+public class WolfSoundVariantComponent implements Copyable<WolfSoundVariantComponent> {
 
     private WolfSoundVariant soundVariant;
 
@@ -47,6 +49,11 @@ public class WolfSoundVariantComponent {
 
     public void setSoundVariant(WolfSoundVariant soundVariant) {
         this.soundVariant = soundVariant;
+    }
+
+    @Override
+    public @NotNull WolfSoundVariantComponent copy() {
+        return new WolfSoundVariantComponent(this.soundVariant);
     }
 
     @Override

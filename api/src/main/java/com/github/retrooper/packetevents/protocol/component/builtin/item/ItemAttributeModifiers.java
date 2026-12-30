@@ -25,17 +25,20 @@ import com.github.retrooper.packetevents.protocol.attribute.AttributeOperation;
 import com.github.retrooper.packetevents.protocol.attribute.Attributes;
 import com.github.retrooper.packetevents.protocol.attribute.DefaultAttributeDisplay;
 import com.github.retrooper.packetevents.resources.ResourceLocation;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerUpdateAttributes.PropertyModifier;
 import net.kyori.adventure.util.Index;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-public class ItemAttributeModifiers {
+public class ItemAttributeModifiers implements Copyable<ItemAttributeModifiers> {
 
     public static final ItemAttributeModifiers EMPTY = new ItemAttributeModifiers(
             Collections.emptyList(), true) {
@@ -112,6 +115,17 @@ public class ItemAttributeModifiers {
     }
 
     @Override
+    public @NotNull ItemAttributeModifiers copy() {
+        return new ItemAttributeModifiers(new ArrayList<>(this.modifiers), this.showInTooltip);
+    }
+
+    @Override
+    public @NotNull ItemAttributeModifiers deepCopy() {
+        final List<ItemAttributeModifiers.ModifierEntry> copy = Copyable.deepCopyAll(this.modifiers);
+        return new ItemAttributeModifiers(copy, this.showInTooltip);
+    }
+
+    @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;
         if (!(obj instanceof ItemAttributeModifiers)) return false;
@@ -130,7 +144,7 @@ public class ItemAttributeModifiers {
         return "ItemAttributeModifiers{modifiers=" + this.modifiers + ", showInTooltip=" + this.showInTooltip + '}';
     }
 
-    public static class ModifierEntry {
+    public static class ModifierEntry implements Copyable<ModifierEntry> {
 
         private Attribute attribute;
         private Modifier modifier;
@@ -195,6 +209,11 @@ public class ItemAttributeModifiers {
         }
 
         @Override
+        public @NotNull ModifierEntry copy() {
+            return new ModifierEntry(this.attribute, this.modifier.copy(), this.slotGroup, this.display);
+        }
+
+        @Override
         public boolean equals(Object obj) {
             if (this == obj) return true;
             if (!(obj instanceof ModifierEntry)) return false;
@@ -215,7 +234,7 @@ public class ItemAttributeModifiers {
         }
     }
 
-    public static class Modifier {
+    public static class Modifier implements Copyable<Modifier> {
 
         private UUID id; // removed in 1.21
         private String name; // ResourceLocation since 1.21
@@ -303,6 +322,11 @@ public class ItemAttributeModifiers {
 
         public void setOperation(AttributeOperation operation) {
             this.operation = operation;
+        }
+
+        @Override
+        public @NotNull Modifier copy() {
+            return new Modifier(this.id, this.name, this.value, this.operation);
         }
 
         @Override

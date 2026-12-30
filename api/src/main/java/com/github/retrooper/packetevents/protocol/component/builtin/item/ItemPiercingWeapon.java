@@ -19,7 +19,9 @@
 package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
 import com.github.retrooper.packetevents.protocol.sound.Sound;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
@@ -29,7 +31,7 @@ import java.util.Objects;
  * @versions 1.21.11+
  */
 @NullMarked
-public class ItemPiercingWeapon {
+public class ItemPiercingWeapon implements Copyable<ItemPiercingWeapon> {
 
     private boolean dealsKnockback;
     private boolean dismounts;
@@ -91,6 +93,11 @@ public class ItemPiercingWeapon {
 
     public void setHitSound(@Nullable Sound hitSound) {
         this.hitSound = hitSound;
+    }
+
+    @Override
+    public @NotNull ItemPiercingWeapon copy() {
+        return new ItemPiercingWeapon(this.dealsKnockback, this.dismounts, this.sound, this.hitSound);
     }
 
     @Override

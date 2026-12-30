@@ -19,12 +19,13 @@
 package com.github.retrooper.packetevents.protocol.component.builtin;
 
 import com.github.retrooper.packetevents.protocol.world.painting.PaintingVariant;
-import com.github.retrooper.packetevents.protocol.world.painting.PaintingVariants;
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
-public class PaintingVariantComponent {
+public class PaintingVariantComponent implements Copyable<PaintingVariantComponent> {
 
     private PaintingVariant variant;
 
@@ -47,6 +48,11 @@ public class PaintingVariantComponent {
 
     public void setVariant(PaintingVariant variant) {
         this.variant = variant;
+    }
+
+    @Override
+    public @NotNull PaintingVariantComponent copy() {
+        return new PaintingVariantComponent(this.variant);
     }
 
     @Override

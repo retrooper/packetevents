@@ -18,15 +18,18 @@
 
 package com.github.retrooper.packetevents.protocol.component.builtin.item;
 
+import com.github.retrooper.packetevents.util.Copyable;
 import com.github.retrooper.packetevents.util.Filterable;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
 import net.kyori.adventure.text.Component;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class WrittenBookContent {
+public class WrittenBookContent implements Copyable<WrittenBookContent> {
 
     private Filterable<String> title;
     private String author;
@@ -110,6 +113,17 @@ public class WrittenBookContent {
 
     public void setResolved(boolean resolved) {
         this.resolved = resolved;
+    }
+
+    @Override
+    public @NotNull WrittenBookContent copy() {
+        return new WrittenBookContent(this.title.copy(), this.author, this.generation, new ArrayList<>(this.pages), this.resolved);
+    }
+
+    @Override
+    public @NotNull WrittenBookContent deepCopy() {
+        final List<Filterable<Component>> pagesCopy = Copyable.deepCopyAll(this.pages);
+        return new WrittenBookContent(this.title.copy(), this.author, this.generation, pagesCopy, this.resolved);
     }
 
     @Override
