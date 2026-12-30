@@ -52,6 +52,15 @@ public final class IdTable<T> {
         this.table[index] = newArray;
     }
 
+    public void put(int index, Object[] array, int length) {
+        this.assertMutable();
+        this.resize(index);
+        // array index 0 is index -1, so shift array parameter by one
+        Object[] newArray = new Object[length + 1];
+        System.arraycopy(array, 0, newArray, 1, length);
+        this.table[index] = newArray;
+    }
+
     public void put(int index, int id, T val) {
         this.assertMutable();
         if (id < -1) {

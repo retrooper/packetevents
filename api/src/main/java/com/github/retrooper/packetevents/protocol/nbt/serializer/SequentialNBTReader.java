@@ -22,6 +22,7 @@ import com.github.retrooper.packetevents.protocol.nbt.NBTCompound;
 import com.github.retrooper.packetevents.protocol.nbt.NBTLimiter;
 import com.github.retrooper.packetevents.protocol.nbt.NBTList;
 import com.github.retrooper.packetevents.protocol.nbt.NBTType;
+import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.ByteArrayOutputStream;
@@ -30,9 +31,8 @@ import java.io.DataInput;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
-import java.util.AbstractMap;
-import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
@@ -46,8 +46,9 @@ public final class SequentialNBTReader implements NBTReader<NBT, DataInputStream
 
     public static final SequentialNBTReader INSTANCE = new SequentialNBTReader();
 
-    private static final Map<NBTType<?>, TagSkip> TAG_SKIPS = new HashMap<>(16);
-    private static final Map<NBTType<?>, TagBinaryReader> TAG_BINARY_READERS = new HashMap<>(16);
+    private static final Runnable NOOP = () -> {};
+    private static final Map<NBTType<?>, TagSkip> TAG_SKIPS = new IdentityHashMap<>(16);
+    private static final Map<NBTType<?>, TagBinaryReader> TAG_BINARY_READERS = new IdentityHashMap<>(16);
 
     @Override
     public NBT deserializeTag(NBTLimiter limiter, DataInputStream from, boolean named) throws IOException {
@@ -61,9 +62,9 @@ public final class SequentialNBTReader implements NBTReader<NBT, DataInputStream
 
         NBT nbt;
         if (type == NBTType.COMPOUND) {
-            nbt = new Compound(from, limiter, () -> { /**/ });
+            nbt = new Compound(from, limiter, NOOP);
         } else if (type == NBTType.LIST) {
-            nbt = new List(from, limiter, () -> { /**/ });
+            nbt = new List(from, limiter, NOOP);
         } else {
             nbt = DefaultNBTSerializer.INSTANCE.readTag(limiter, from, type);
         }
@@ -83,9 +84,13 @@ public final class SequentialNBTReader implements NBTReader<NBT, DataInputStream
         private final DataInputStream stream;
         private final NBTLimiter limiter;
         private final Runnable onComplete;
+        private Runnable onChildComplete;
         private NBTType<?> nextType;
         private NBT lastRead;
         private boolean hasReadType;
+
+        // allocate at most once (lazily) to reduce memory allocations
+        private NbtEntry entry;
 
         private Compound(DataInputStream stream, NBTLimiter limiter, Runnable onComplete) {
             this.stream = stream;
@@ -93,6 +98,13 @@ public final class SequentialNBTReader implements NBTReader<NBT, DataInputStream
             this.onComplete = onComplete;
             limiter.increment(48);
             runCompleted();
+        }
+
+        private Runnable childCompletion() {
+            if (this.onChildComplete == null) {
+                this.onChildComplete = this::runCompleted;
+            }
+            return this.onChildComplete;
         }
 
         @Override
@@ -142,16 +154,22 @@ public final class SequentialNBTReader implements NBTReader<NBT, DataInputStream
                 String name = DefaultNBTSerializer.readString(limiter, stream);
 
                 if (nextType == NBTType.COMPOUND) {
-                    lastRead = new Compound(stream, limiter, this::runCompleted);
+                    lastRead = new Compound(stream, limiter, childCompletion());
                 } else if (nextType == NBTType.LIST) {
-                    lastRead = new List(stream, limiter, this::runCompleted);
+                    lastRead = new List(stream, limiter, childCompletion());
                 } else {
                     lastRead = DefaultNBTSerializer.INSTANCE.readTag(limiter, stream, nextType);
                     runCompleted();
                 }
                 limiter.increment(36);
 
-                return new AbstractMap.SimpleEntry<>(name, lastRead);
+                NbtEntry entry = this.entry;
+                if (entry == null) {
+                    this.entry = entry = new NbtEntry();
+                }
+                entry.name = name;
+                entry.tag = this.lastRead;
+                return entry;
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
@@ -283,6 +301,30 @@ public final class SequentialNBTReader implements NBTReader<NBT, DataInputStream
         public void close() throws IOException {
             stream.close();
         }
+
+        private static final class NbtEntry implements Map.Entry<String, NBT> {
+
+            private @MonotonicNonNull String name;
+            private @MonotonicNonNull NBT tag;
+
+            private NbtEntry() {
+            }
+
+            @Override
+            public String getKey() {
+                return this.name;
+            }
+
+            @Override
+            public NBT getValue() {
+                return this.tag;
+            }
+
+            @Override
+            public NBT setValue(NBT value) {
+                throw new UnsupportedOperationException();
+            }
+        }
     }
 
     public static class List extends NBT implements Iterator<NBT>, Iterable<NBT>, Skippable, Closeable {
@@ -290,6 +332,7 @@ public final class SequentialNBTReader implements NBTReader<NBT, DataInputStream
         private final DataInputStream stream;
         private final NBTLimiter limiter;
         private final Runnable onComplete;
+        private Runnable onChildComplete;
         private final NBTType<?> listType;
         private NBT lastRead;
         public int remaining;
@@ -307,6 +350,13 @@ public final class SequentialNBTReader implements NBTReader<NBT, DataInputStream
                 throw new RuntimeException(e);
             }
             runCompleted();
+        }
+
+        private Runnable childCompletion() {
+            if (this.onChildComplete == null) {
+                this.onChildComplete = this::runCompleted;
+            }
+            return this.onChildComplete;
         }
 
         @Override
@@ -344,9 +394,9 @@ public final class SequentialNBTReader implements NBTReader<NBT, DataInputStream
             try {
                 remaining--;
                 if (listType == NBTType.COMPOUND) {
-                    lastRead = new Compound(stream, limiter, this::runCompleted);
+                    lastRead = new Compound(stream, limiter, childCompletion());
                 } else if (listType == NBTType.LIST) {
-                    lastRead = new List(stream, limiter, this::runCompleted);
+                    lastRead = new List(stream, limiter, childCompletion());
                 } else {
                     lastRead = DefaultNBTSerializer.INSTANCE.readTag(limiter, stream, listType);
                     runCompleted();
@@ -632,7 +682,7 @@ public final class SequentialNBTReader implements NBTReader<NBT, DataInputStream
                 limiter.increment(OBJECT_HEADER_BYTES + OBJECT_REF_BYTES // list tag
                         + OBJECT_HEADER_BYTES + ARRAY_HEADER_BYTES + Integer.BYTES); // arraylist
                 byte type = in.readByte();
-                NBTType<? extends NBT> nbtType = DefaultNBTSerializer.INSTANCE.idToType.get((int) type);
+                NBTType<? extends NBT> nbtType = DefaultNBTSerializer.INSTANCE.getTagType(type);
 
                 int len = in.readInt();
                 limiter.increment(len * OBJECT_REF_BYTES);
@@ -663,7 +713,7 @@ public final class SequentialNBTReader implements NBTReader<NBT, DataInputStream
                         out.write(type);
                         String name = DefaultNBTSerializer.readString(limiter, in);
                         out.writeUTF(name);
-                        out.write(TAG_BINARY_READERS.get(DefaultNBTSerializer.INSTANCE.idToType.get((int) type)).read(limiter, in));
+                        out.write(TAG_BINARY_READERS.get(DefaultNBTSerializer.INSTANCE.getTagType(type)).read(limiter, in));
                         if (names.add(name)) {
                             limiter.increment(12 + OBJECT_HEADER_BYTES + Integer.BYTES + OBJECT_REF_BYTES + OBJECT_REF_BYTES + OBJECT_REF_BYTES);
                         }
