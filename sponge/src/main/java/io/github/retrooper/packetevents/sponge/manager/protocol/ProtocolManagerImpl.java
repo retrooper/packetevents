@@ -27,8 +27,6 @@ import com.github.retrooper.packetevents.protocol.player.User;
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.Channel;
 
-import java.util.List;
-
 public class ProtocolManagerImpl implements ProtocolManager {
     private ProtocolVersion platformVersion;
 
@@ -97,24 +95,14 @@ public class ProtocolManagerImpl implements ProtocolManager {
 
     private void receivePacket0(Object channel, Object byteBuf) {
         if (ChannelHelper.isOpen(channel)) {
-            List<String> handlerNames = ChannelHelper.pipelineHandlerNames(channel);
-            //Account for ViaVersion
-            if (handlerNames.contains("via-encoder")) {
+            if (ChannelHelper.getPipelineHandler(channel, "via-decoder") != null) {
                 ChannelHelper.fireChannelReadInContext(channel, "via-decoder", byteBuf);
-            } else if (handlerNames.contains("decompress")) {
-                //We will have to just skip through the minecraft server's decompression handler
+            } else if (ChannelHelper.getPipelineHandler(channel, "decompress") != null) {
                 ChannelHelper.fireChannelReadInContext(channel, "decompress", byteBuf);
             } else {
-                if (handlerNames.contains("decrypt")) {
-                    //We will have to just skip through the minecraft server's decryption handler
-                    //We don't have to deal with decompressing, as that handler isn't currently in the pipeline
-                    ChannelHelper.fireChannelReadInContext(channel, "decrypt", byteBuf);
-                } else {
-                    //No decompressing nor decrypting handlers are present
-                    //You cannot fill this buffer up with chunks of packets,
-                    //since we skip the packet-splitter handler.
-                    ChannelHelper.fireChannelReadInContext(channel, "splitter", byteBuf);
-                }
+                // The buffer starts with a packet ID. Even on encrypted connections the
+                // splitter follows decryption and would interpret that ID as a frame length.
+                ChannelHelper.fireChannelReadInContext(channel, "splitter", byteBuf);
             }
         } else {
             ((ByteBuf) byteBuf).release();
