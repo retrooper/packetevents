@@ -149,7 +149,9 @@ public class WrapperPlayServerSoundEffect extends PacketWrapper<WrapperPlayServe
         } else if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_9)) {
             this.writeVarInt(this.sound.getId(this.serverVersion.toClientVersion()));
         } else {
-            this.writeString(this.sound.getSoundId().getKey());
+            ResourceLocation soundName = this.sound.getSoundId();
+            this.writeString(ResourceLocation.VANILLA_NAMESPACE.equals(soundName.getNamespace())
+                    ? soundName.getKey() : soundName.toString());
         }
         if (this.serverVersion.isNewerThanOrEquals(ServerVersion.V_1_9)) {
             this.writeVarInt(this.soundCategory.ordinal());
