@@ -260,7 +260,9 @@ public class DataPalette {
 
         int prevBitsPerEntry = oldData != null ? oldData.getBitsPerEntry() : 0;
         this.palette = createPalette(prevBitsPerEntry + 1, this.paletteType);
-        this.storage = new BitStorage(this.palette.getBits(), this.paletteType.getStorageSize());
+        this.storage = oldData instanceof LegacyFlexibleStorage
+                ? new LegacyFlexibleStorage(this.palette.getBits(), this.paletteType.getStorageSize())
+                : new BitStorage(this.palette.getBits(), this.paletteType.getStorageSize());
 
         if (oldData != null) {
             // copy over storage
