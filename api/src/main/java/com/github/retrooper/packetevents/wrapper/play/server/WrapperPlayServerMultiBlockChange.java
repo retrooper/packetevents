@@ -47,7 +47,7 @@ public class WrapperPlayServerMultiBlockChange extends PacketWrapper<WrapperPlay
 
     @Override
     public void read() {
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_16)) {
+        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_16_2)) {
             long encodedPosition = readLong();
 
             int sectionX = (int) (encodedPosition >> 42);
@@ -83,7 +83,7 @@ public class WrapperPlayServerMultiBlockChange extends PacketWrapper<WrapperPlay
 
     @Override
     public void write() {
-        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_16)) {
+        if (serverVersion.isNewerThanOrEquals(ServerVersion.V_1_16_2)) {
             long encodedPos = 0;
             encodedPos |= (chunkPosition.getX() & 0x3FFFFFL) << 42;
             encodedPos |= (chunkPosition.getZ() & 0x3FFFFFL) << 20;
